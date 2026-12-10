@@ -1,0 +1,43 @@
+# Traceability rules (read before writing any document)
+
+## ID types and where each is defined (its "home")
+
+| Prefix | Meaning | Home file | Must link to (in its row) |
+|---|---|---|---|
+| `D-###` | Decision from an MCQ answer | `02-prd.md` (Appendix A) | MCQ question ref (e.g. `Q2.1 [TECH-01]`) |
+| `KPI-###` | Success metric | `01-business-case-gtm.md` | `D-` |
+| `RISK-###` | Business/tech risk | `01-business-case-gtm.md` | `D-`/`BR-` |
+| `BR-###` | Business requirement (outcome) | `02-prd.md` | `D-` (source), `KPI-` |
+| `FR-###` | Functional requirement | `02-prd.md` | `BR-` (source) |
+| `NFR-###` | Non-functional requirement | `02-prd.md` | `BR-` or `D-` (source) |
+| `AC-###` | Acceptance criterion | `02-prd.md` | `FR-`/`NFR-` |
+| `FLOW-###` | User flow | `04-ux-ui-spec.md` | `FR-`, `SCR-` |
+| `SCR-###` | Screen | `04-ux-ui-spec.md` | `FR-` |
+| `ENT-###` | Data entity | `03-srs-tech-design.md` | `FR-` |
+| `API-###` | API endpoint | `03-srs-tech-design.md` | `FR-`, `ENT-` |
+| `EP-##` | Epic | `05-backlog-test-plan.md` | `BR-` |
+| `US-###` | User story | `05-backlog-test-plan.md` | `EP-`, `FR-`/`NFR-`, `AC-` |
+| `TC-###` | Test case | `05-backlog-test-plan.md` | `AC-`/`NFR-`, `US-` |
+
+## Format rules (the trace checker depends on them)
+1. An ID is **defined** by being the **first cell of a table row in its home file**. Define each ID exactly once.
+2. Links go in the same row, written as plain IDs, comma-separated (e.g. `BR-001, BR-003`). Ranges like `FR-001..005` are **not allowed**.
+3. Mentioning an ID anywhere else (other docs, prompts, matrix) is a reference. Every reference must point to a defined ID.
+4. Number IDs sequentially, with no gaps or reuse. If something is cut, mark the row `Status: Dropped (D-0xx)` instead of deleting it.
+
+## Required chain (checked by `scripts/trace-check.mjs`)
+- Every `KPI` is referenced by at least one `BR` row.
+- Every `BR` is referenced by at least one `FR` or `NFR` row.
+- Every `FR` is referenced by at least one `AC` row and at least one `US` row.
+- Every `NFR` is referenced by at least one `TC` row.
+- Every `AC` and every `US` is referenced by at least one `TC` row.
+- Every `SCR` and `API` row references at least one `FR`. Every `ENT` is referenced by at least one `API` row.
+- Every `FR` and `NFR` appears in at least one `prompts/phase-*.md`.
+- No duplicate definitions and no dangling references.
+
+## Writing quality (applies to every doc)
+- Every document starts with this header: `Project · Version 1.0 · Date · Owner · Status: Draft for Owner review`.
+- Write it specifically for this project: real names, numbers, flows, currencies. Don't use generic textbook sentences.
+- Use measurable language: "p95 < 500 ms on staging with 50 concurrent users", never "fast".
+- Use tables for anything with IDs, and short prose only for context and rationale.
+- Leave out a section that doesn't apply and give a one-line reason. Never pad.

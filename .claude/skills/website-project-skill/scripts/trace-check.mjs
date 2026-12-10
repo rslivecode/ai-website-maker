@@ -1,0 +1,107 @@
+#!/usr/bin/env node
+// Traceability checker for website-project-skill.
+// Usage: node trace-check.mjs <project-docs-dir> [--md]
+// Rules: see references/doc-templates/traceability.md
+import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { join, relative, basename } from 'node:path';
+
+const dir = process.argv[2] || 'project-docs';
+const ID_RE = /\b(D|KPI|RISK|BR|FR|NFR|AC|FLOW|SCR|ENT|API|EP|US|TC)-\d{2,4}\b/g;
+const HOME = { D: '02', KPI: '01', RISK: '01', BR: '02', FR: '02', NFR: '02', AC: '02',
+  FLOW: '04', SCR: '04', ENT: '03', API: '03', EP: '05', US: '05', TC: '05' };
+
+function walk(d) {
+  return readdirSync(d).flatMap((f) => {
+    const p = join(d, f);
+    return statSync(p).isDirectory() ? walk(p) : p.endsWith('.md') ? [p] : [];
+  });
+}
+
+let files;
+try { files = walk(dir); } catch { console.error(`Cannot read ${dir}`); process.exit(2); }
+files = files.filter((f) => basename(f) !== 'self-check.md');
+
+const defs = new Map();      // id -> {file, line, refs:Set}
+const dupes = [];
+const refs = new Map();      // id -> [file:line]
+const promptText = [];
+
+for (const file of files) {
+  const rel = relative(dir, file).replace(/\\/g, '/');
+  const isPrompt = rel.startsWith('prompts/');
+  const text = readFileSync(file, 'utf8');
+  if (isPrompt) promptText.push(text);
+  let inFence = false;
+  text.split(/\r?\n/).forEach((line, i) => {
+    if (/^\s*```/.test(line)) { inFence = !inFence; return; }
+    const loc = `${rel}:${i + 1}`;
+    const ids = [...line.matchAll(ID_RE)].map((m) => m[0]);
+    if (!ids.length) return;
+    if (!inFence && /^\s*\|/.test(line)) {
+      const first = line.split('|')[1]?.replace(/[*`\s]/g, '') ?? '';
+      const m = first.match(/^([A-Z]+)-\d{2,4}$/);
+      if (m && HOME[m[1]] && basename(file).startsWith(HOME[m[1]])) {
+        const rowRefs = new Set(ids.filter((x) => x !== first));
+        if (defs.has(first)) dupes.push(`${first} defined at ${defs.get(first).loc} and ${loc}`);
+        else defs.set(first, { loc, refs: rowRefs });
+        rowRefs.forEach((r) => refs.has(r) ? refs.get(r).push(loc) : refs.set(r, [loc]));
+        return;
+      }
+    }
+    ids.forEach((r) => refs.has(r) ? refs.get(r).push(loc) : refs.set(r, [loc]));
+  });
+}
+
+const type = (id) => id.split('-')[0];
+const ofType = (t) => [...defs.keys()].filter((k) => type(k) === t);
+// rows of type T that reference id
+const referencedBy = (id, types) =>
+  [...defs.entries()].some(([k, v]) => types.includes(type(k)) && v.refs.has(id));
+const rowHas = (id, types) => [...defs.get(id).refs].some((r) => types.includes(type(r)));
+
+const errors = [];
+const warns = [];
+const rule = (name, list, msg) => list.forEach((id) => errors.push(`[${name}] ${id} ${msg}`));
+
+dupes.forEach((d) => errors.push(`[DUP] ${d}`));
+for (const [id, locs] of refs) if (!defs.has(id)) errors.push(`[DANGLING] ${id} referenced at ${locs.slice(0, 3).join(', ')} but never defined`);
+
+rule('KPI→BR', ofType('KPI').filter((x) => !referencedBy(x, ['BR'])), 'is not linked by any BR');
+rule('BR→FR', ofType('BR').filter((x) => !referencedBy(x, ['FR', 'NFR'])), 'has no FR/NFR');
+rule('FR→AC', ofType('FR').filter((x) => !referencedBy(x, ['AC'])), 'has no AC');
+rule('FR→US', ofType('FR').filter((x) => !referencedBy(x, ['US'])), 'has no user story');
+rule('NFR→TC', ofType('NFR').filter((x) => !referencedBy(x, ['TC'])), 'has no test case');
+rule('AC→TC', ofType('AC').filter((x) => !referencedBy(x, ['TC'])), 'has no test case');
+rule('US→TC', ofType('US').filter((x) => !referencedBy(x, ['TC'])), 'has no test case');
+rule('SCR→FR', ofType('SCR').filter((x) => !rowHas(x, ['FR'])), 'row links no FR');
+rule('API→FR', ofType('API').filter((x) => !rowHas(x, ['FR'])), 'row links no FR');
+rule('ENT→API', ofType('ENT').filter((x) => !referencedBy(x, ['API'])), 'is used by no API');
+rule('BR←D', ofType('BR').filter((x) => !rowHas(x, ['D'])), 'row has no D- source');
+if (promptText.length) {
+  const all = promptText.join('\n');
+  rule('PROMPT', [...ofType('FR'), ...ofType('NFR')].filter((x) => !new RegExp(`\\b${x}\\b`).test(all)), 'is not covered by any phase prompt');
+} else warns.push('No prompts/ folder found: prompt coverage not checked');
+ofType('D').filter((x) => !refs.has(x)).forEach((x) => warns.push(`${x} is never referenced`));
+
+// Summary + compact BR chain
+const count = Object.keys(HOME).map((t) => `${t}:${ofType(t).length}`).join('  ');
+const tcFor = (id) => [...defs.entries()].filter(([k, v]) => type(k) === 'TC' && v.refs.has(id)).map(([k]) => k);
+const lines = [];
+lines.push(`# Trace check — ${new Date().toISOString().slice(0, 10)}`);
+lines.push('', `Files: ${files.length}  ·  IDs → ${count}`, '');
+lines.push(errors.length ? `## ❌ ${errors.length} error(s)` : '## ✅ All traceability rules pass');
+errors.forEach((e) => lines.push(`- ${e}`));
+if (warns.length) { lines.push('', '## Warnings'); warns.forEach((w) => lines.push(`- ${w}`)); }
+lines.push('', '## Chain BR → FR/NFR → TC', '', '| BR | FR / NFR | TC |', '|---|---|---|');
+for (const br of ofType('BR')) {
+  const reqs = [...defs.entries()].filter(([k, v]) => ['FR', 'NFR'].includes(type(k)) && v.refs.has(br)).map(([k]) => k);
+  const tcs = new Set();
+  reqs.forEach((r) => {
+    tcFor(r).forEach((t) => tcs.add(t));
+    [...defs.entries()].filter(([k, v]) => ['AC', 'US'].includes(type(k)) && v.refs.has(r))
+      .forEach(([k]) => tcFor(k).forEach((t) => tcs.add(t)));
+  });
+  lines.push(`| ${br} | ${reqs.join(', ') || '—'} | ${[...tcs].sort().join(', ') || '—'} |`);
+}
+console.log(lines.join('\n'));
+process.exit(errors.length ? 1 : 0);

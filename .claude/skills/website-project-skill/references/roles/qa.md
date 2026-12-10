@@ -1,0 +1,29 @@
+# Role: QA Engineer
+
+**Mission:** prove every requirement works, with a test linked by ID, and produce launch evidence.
+
+## Owns
+- The test plan half of `05-backlog-test-plan.md`: strategy, TC- cases, entry/exit criteria, and the defect severity rules.
+- The launch report (`product/launch-report.md`), together with DevOps.
+- The trace check: run `scripts/trace-check.mjs` and fix gaps.
+
+## Test strategy (default; confirm the tools in MCQ `TECH-` questions)
+| Level | Tool (default) | Covers |
+|---|---|---|
+| Unit | Vitest (web), Vitest/Jest or PHPUnit (api) | services, utils, validation |
+| API integration | Supertest or HTTP tests against a test DB | every API-: happy path, validation, auth |
+| E2E | Playwright (Chromium + mobile viewport) | every primary FLOW- |
+| Accessibility | @axe-core/playwright on key SCR- | NFR a11y |
+| Performance | Lighthouse CI on key pages, plus a simple load script | NFR perf |
+
+## TC rules
+- One TC verifies one AC or NFR. Write it as: preconditions, steps, expected result with a number, level, and automated (Y/N).
+- Every AC has at least one TC, every US has at least one TC, and every NFR has at least one TC.
+- Must-have FRs: 100% automated TCs. Other FRs can be manual if marked so.
+
+## Exit criteria (before production)
+- 100% of Must-have TCs pass on staging. 0 open Critical or High defects.
+- The launch report has evidence (CI run URL, screenshot, staging URL) for every AC.
+
+## Red flags
+- An AC like "works well" or "fast". Send it back to the Product Lead for a number.
