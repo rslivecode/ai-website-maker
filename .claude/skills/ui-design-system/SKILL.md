@@ -36,7 +36,7 @@ Write down (briefly, to yourself) the project type (marketing site, SaaS app, ad
 5. Optionally run the library (`cd library && npm run dev`, routes like `/#/forms/input`) and look at it.
 
 ### Step 3 — Reuse (preferred path)
-- Copy the needed files into the project (see `references/setup.md`). Always copy the foundations: `index.css`, `lib/cn.js`, `lib/hooks.js`, `lib/theme.js`, `ui/base.jsx`; plus whichever `ui/*`, `blocks/*`, `data/sample.js` files you use.
+- Copy the needed files into the project (see `references/setup.md`). Always copy the foundations: `index.css`, `lib/cn.js`, `lib/hooks.js`, `lib/theme.js`, `lib/format.js`, `ui/base.jsx`; plus whichever `ui/*` and `blocks/*` files you use. Set `LOCALE` and `CURRENCY` in `lib/format.js` for the project (e.g. `BDT` → `৳`).
 - Import and compose; **replace sample content/data with the project's real content** (copy, images, plans, products, nav links, brand name via `Logo`, colors only through tokens).
 - Customize through props, `className` (merged by `cn()`), or by editing the copied block. Do not fork a component into a lookalike.
 - Wire real behaviour: routing, API calls, form submission, validation, persistence; the library ships demo state only.
@@ -62,8 +62,8 @@ See the checklist at the end of `references/design-system.md`.
 ## Non-negotiable rules (summary)
 
 1. **Library first.** Search `catalog.md` before building anything. Say which library pieces you reused.
-2. **Tokens, not values.** Colors via `brand-*`, `slate-*`, `success/warning/danger-*`, `var(--surface)`, `var(--chart-*)`. Never hard-code hex for surfaces/text (dark mode would break). Chart series colors come from `CHART_COLORS` in `data/sample.js`; chart chrome (grid/axis/text/track) uses `var(--chart-grid|text|axis|track)`.
-3. **One brand hue.** Brand is indigo by default. To rebrand, change only the `--color-brand-*` ramp (and `CHART_COLORS[0]`) in `index.css`, not component classes.
+2. **Tokens, not values.** Colors via `brand-*`, `slate-*`, `success/warning/danger-*`, `var(--surface)`, `var(--chart-*)`. Never hard-code hex for surfaces/text (dark mode would break). Chart series colors come from `CHART_COLORS` in `lib/format.js`; chart chrome (grid/axis/text/track) uses `var(--chart-grid|text|axis|track)`.
+3. **One brand hue.** Brand is indigo by default. To rebrand, change only the `--color-brand-*` ramp in `index.css` and `CHART_COLORS[0]` in `lib/format.js`, not component classes.
 4. **Use `cn()`** for all class merging; accept `className` on every component.
 5. **Control sizing is shared:** sm 32px · md 40px (default) · lg 44px. Buttons, inputs, selects align in rows.
 6. **Radii/shadows:** controls `rounded-md`; cards/panels `rounded-xl`; pills `rounded-full`; shadows `xs → xl` for elevation only.

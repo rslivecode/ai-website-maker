@@ -8,7 +8,8 @@ import { Tabs, A, Breadcrumb, Pagination } from '../ui/nav.jsx'
 import { Sheet, useToast } from '../ui/overlays.jsx'
 import { Logo, SectionHeader, Band, Stars, ProductCard } from './common.jsx'
 import { CustomerReviews } from './marketing.jsx'
-import { products, money } from '../data/sample.js'
+import { products } from '../data/sample.js'
+import { money } from '../lib/format.js'
 
 /* ───────── Store header ───────── */
 export function StoreHeader({ cartCount = 2, onCart, sticky, categories = ['New', 'Women', 'Men', 'Footwear', 'Home', 'Tech', 'Sale'] }) {

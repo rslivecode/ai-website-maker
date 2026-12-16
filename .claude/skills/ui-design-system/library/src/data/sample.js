@@ -2,7 +2,8 @@
 let seed = 42
 const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646 }
 
-export const CHART_COLORS = ['#4f46e5', '#0d9488', '#d97706', '#e11d48', '#0284c7', '#7c3aed']
+// Formatters and chart colors live in lib/format.js; re-exported here for the preview pages.
+export { CHART_COLORS, money, compact } from '../lib/format.js'
 
 const start = new Date('2026-09-10')
 export const daily = Array.from({ length: 90 }, (_, i) => {
@@ -83,8 +84,6 @@ export const activity = [
   { id: 4, who: 'Sofia Alvarez', what: 'upgraded the plan to', target: 'Enterprise', time: '3 hr ago', type: 'success' },
   { id: 5, who: 'Kenji Watanabe', what: 'commented on', target: 'Onboarding flow v2', time: 'Yesterday', type: 'info' },
 ]
-export const money = (n) => n.toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: n % 1 ? 2 : 0 })
-export const compact = (n) => Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 }).format(n)
 
 /* ───────── Phase 1 samples (calendar, board, invoice) ───────── */
 const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`

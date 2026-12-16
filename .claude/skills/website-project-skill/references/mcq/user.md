@@ -14,4 +14,4 @@
 ## Rules
 - If USER-06 includes Bangla, record in the decision log that the ui-design-system library has no Bangla font. Add an NFR for a Bangla font stack (e.g. "Hind Siliguri" added to `--font-sans`).
 - If USER-04 includes phone OTP, ask the TECH SMS-provider question and add the `modules/personal-data.md` trigger check.
-- If USER-07 = C, propose 2 brand-hue options (from the token ramp) in the next round.
+- If USER-07 = B or C, propose 2–3 options in the next round: brand name (C only), tagline and brand hue (from the token ramp).

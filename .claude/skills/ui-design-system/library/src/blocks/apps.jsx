@@ -5,7 +5,7 @@ import { Button, Badge, Avatar, Placeholder, Separator } from '../ui/base.jsx'
 import { Field, Input, Textarea, DropSelect, SearchInput } from '../ui/forms.jsx'
 import { Stepper } from '../ui/flow.jsx'
 import { useToast } from '../ui/overlays.jsx'
-import { money } from '../data/sample.js'
+import { money } from '../lib/format.js'
 import { printElement } from './documents.jsx'
 
 const Qty = ({ q, set, name }) => (

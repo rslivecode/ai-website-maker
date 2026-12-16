@@ -13,11 +13,11 @@ One brand hue (indigo), one neutral ramp (slate), four semantic colors. Tailwind
 | Warning | `warning-50/600/700` (`#d97706`) | Cautions, pending |
 | Danger | `danger-50/600/700` (`#dc2626`) | Errors, destructive actions |
 | Info | `sky-50/200/600/900` | Informational alerts |
-| Chart series | `CHART_COLORS` in `data/sample.js`: `#4f46e5 #0d9488 #d97706 #e11d48 #0284c7 #7c3aed` | Chrome: `var(--chart-grid|text|axis|track)` |
+| Chart series | `CHART_COLORS` in `lib/format.js`: `#4f46e5 #0d9488 #d97706 #e11d48 #0284c7 #7c3aed` | Chrome: `var(--chart-grid|text|axis|track)` |
 | Map | `var(--map-land|water|park|road)` | |
 | Surface | `var(--surface)` (white / `#0f172a` in dark) | Use for custom backgrounds that must flip |
 
-Rules: use semantic tint pairs for status (`bg-success-50 text-success-700 ring-emerald-200`); never convey meaning with color alone (add icon/text); one primary button per view area; destructive = `danger`; do not introduce new hues. **Rebrand** = edit only `--color-brand-*` (and `CHART_COLORS[0]`) in `index.css`.
+Rules: use semantic tint pairs for status (`bg-success-50 text-success-700 ring-emerald-200`); never convey meaning with color alone (add icon/text); one primary button per view area; destructive = `danger`; do not introduce new hues. **Rebrand** = edit only `--color-brand-*` in `index.css` and `CHART_COLORS[0]` in `lib/format.js`. Currency and number format = `LOCALE` / `CURRENCY` in `lib/format.js`.
 
 ## 2. Typography
 Fonts: `Inter` (UI) and `JetBrains Mono` (code/numeric ids) via `--font-sans`, `--font-mono`. Weights 400/500/600/700. For other scripts (e.g. Bangla) prepend a suitable font to `--font-sans` (not bundled).

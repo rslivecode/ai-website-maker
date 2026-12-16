@@ -29,7 +29,7 @@ SCREENS TO BUILD (route · library source · API · states)
 SCR-005 My bookings · /app/bookings · ui/data.jsx DataTable + FilterToolbar · API-007, API-009 · loading, empty, error}}
 
 TASKS
-1. Panel layout in the shell from P01: {{starting template, e.g. AdminShell from templates/UserAdmin.jsx}}, with navigation for exactly these screens{{ and the screens of part 2 shown as disabled}}. Copy only the ui/* and blocks/* files you import. Remove TemplateBar, sample data and the Acme brand.
+1. Panel layout in the shell from P01: {{starting template, e.g. AdminShell from templates/UserAdmin.jsx}}, with navigation for exactly these screens{{ and the screens of part 2 shown as disabled}}. Copy only the ui/* and blocks/* files you import. Remove TemplateBar and the Acme brand. If a copied block imports records from data/sample.js, change it to take props or API data; never copy data/sample.js.
 2. web/src/api/: client functions for {{API IDs}} (base URL from VITE_API_URL, error shape mapped to field errors and toasts using the err.<CODE> texts from doc 07 §4).
 3. Build every screen above from its library source. Use the exact copy from doc 07. Custom parts only where the spec says "custom", built from ui/* per design-system.md.
 4. Every data screen: skeleton loading, empty state, error with retry, success toast. Every form: client validation matching the API schema, server field errors inline, disabled + spinner while submitting.
@@ -42,11 +42,11 @@ RULES
 - Only files in web/src/pages/{{panel folder}}, web/src/features/, web/src/api/ and e2e/. Don't edit other panels.
 
 DONE WHEN (every box needs evidence)
-[ ] Every SCR above is reachable at its route with real API data; no sample data is imported (grep for data/sample in web/src finds nothing).
+[ ] Every SCR above is reachable at its route with real API data; web/src has no data/sample.js and nothing imports it (git grep "data/sample" -- web/src finds nothing).
 [ ] Every FLOW above can be completed with the keyboard only, within its step target.
 [ ] No horizontal scroll at 375, 768 and 1280 px; dark mode has no white boxes or unreadable text; 0 console errors.
 [ ] axe: 0 serious or critical violations on every route of this panel.
-[ ] {{Public panel: Lighthouse mobile on {{key routes}} — Performance ≥ 90, Accessibility ≥ 95, Best Practices ≥ 90, SEO ≥ 90. Logged-in panels: Performance ≥ 85, Accessibility ≥ 95.}}
+[ ] {{Public panel: Lighthouse mobile (npx @lhci/cli autorun) on {{key routes}} — Performance ≥ 90, Accessibility ≥ 95, Best Practices ≥ 90, SEO ≥ 90. Logged-in panels: Performance ≥ 85, Accessibility ≥ 95.}}
 [ ] Tests exist and pass for {{TC IDs}}.
 [ ] npm run ci passes.
 

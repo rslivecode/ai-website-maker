@@ -4,7 +4,7 @@ import { cn } from '../lib/cn.js'
 import { Button, Badge, Separator } from '../ui/base.jsx'
 import { Logo } from './common.jsx'
 import { useToast } from '../ui/overlays.jsx'
-import { money } from '../data/sample.js'
+import { money } from '../lib/format.js'
 import { fromIso, fmtShort } from '../lib/date.js'
 
 /** Print only `el`: clones it into #print-root (so no parent overflow clips it), forces light theme, restores afterwards. */

@@ -36,7 +36,7 @@
 - Every `SCR` and `API` row references at least one `FR`. Every `ENT` is referenced by at least one `API` row.
 - Every `SCR` row references exactly one `PNL`, and every `PNL` is referenced by at least one `SCR` row.
 - Every `SCR` appears in `07-content-seo.md` (its copy).
-- Every `FR`, `NFR` and `PNL` appears in at least one `prompts/P*.md`.
+- Every `FR`, `NFR`, `PNL`, `SCR`, `ENT`, `API` and `TC` appears in at least one `prompts/P*.md`.
 - Every prompt file listed in `STATUS.md` exists, and every prompt file is listed there.
 - No duplicate definitions and no dangling references.
 

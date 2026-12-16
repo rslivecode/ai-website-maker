@@ -7,7 +7,8 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent, Badge, Progr
 import { DataTable, Trace } from '../ui/data.jsx'
 import { ChartCard, ComposedChartView, BarChartView, AreaChartView, FunnelChartView, Heatmap } from '../ui/charts.jsx'
 import { StateTabs } from '../preview/kit.jsx'
-import { monthly, daily, funnel, heat, money, CHART_COLORS as C } from '../data/sample.js'
+import { monthly, daily, funnel, heat } from '../data/sample.js'
+import { money, CHART_COLORS as C } from '../lib/format.js'
 
 const sections = [
   { title: 'Platform', items: [{ label: 'Overview', icon: LayoutDashboard }, { label: 'Tenants', icon: Building2 }, { label: 'Users', icon: Users }, { label: 'Roles', icon: ShieldCheck }] },

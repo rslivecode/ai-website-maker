@@ -11,7 +11,7 @@
 
 **Legal & Compliance**
 - [ ] Terms of Service and Privacy Policy pages (FR + SCR).
-- [ ] Applicable law and jurisdiction (e.g. Bangladesh Digital Security / data protection rules, or GDPR if EU users).
+- [ ] Applicable law and jurisdiction (e.g. Bangladesh's current cyber security and personal data protection law, or GDPR for EU users). Name the exact act with a source; laws change, so never rely on memory.
 - [ ] Cookie consent, needed only if non-essential cookies or analytics apply.
 
 **Sales** (only if there are B2B or high-touch customers)

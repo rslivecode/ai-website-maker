@@ -26,14 +26,15 @@ TASKS
 1. Git: make sure this is a git repo on branch main. If the remote origin points to github.com/rslivecode/ai-website-maker, remove that remote and add the Owner's repo under "Waiting for the Owner" (the Owner adds it with: git remote add origin <url>).
 2. Folder structure:
 {{tree from product/folder-structure.md adapted to the stack, as indented lines}}
-3. web/: Vite + React 19. Install react-router-dom framer-motion lucide-react recharts tailwind-merge, tailwindcss and @tailwindcss/vite. Copy from .claude/skills/ui-design-system/library/src: index.css, lib/*, ui/base.jsx. Add the no-flash theme script and fonts to index.html as in setup.md. Brand ramp: {{brand hue, D-0xx}}{{; Bangla font stack, D-0xx}}.
-4. web/ routing: one layout per panel with its base route and auth guard, each showing a placeholder page:
+3. web/: Vite + React 19. Install react-router-dom framer-motion lucide-react recharts tailwind-merge, tailwindcss and @tailwindcss/vite. Copy from .claude/skills/ui-design-system/library/src: index.css, lib/*, ui/base.jsx (not data/sample.js). Add the no-flash theme script and fonts to index.html as in setup.md. Brand ramp: {{brand hue, D-0xx}}; CHART_COLORS[0] to match; LOCALE and CURRENCY in lib/format.js: {{e.g. en-IN + BDT}}{{; Bangla font stack, D-0xx}}.
+4. web/ routing: one layout per panel with its base route and auth guard, each showing a placeholder page, plus a placeholder /login route that the guards redirect to:
 {{PNL-01 Public website → / (no auth); PNL-02 … → /app (role=…); …}}
 5. api/: {{backend stack, D-0xx}} with GET /api/v1/health → 200 {"status":"ok"}, a config loader that exits with a clear message when an env var is missing, the standard error shape, and structured JSON logging.
 6. DB: {{DB, D-0xx}} connection, migration tool, db:migrate and db:seed scripts, docker-compose.yml with app_dev and app_test databases.
 7. Local CI exactly as in local-ci.md: scripts/ci.mjs (full and --quick), scripts/smoke.mjs, .githooks/pre-push, root package.json scripts (dev, ci, ci:quick, smoke, db:migrate, db:seed, prepare). Playwright in e2e/ with one smoke test per panel shell and an axe check.
 8. .env.example with every variable from SRS §2 (names only, no real values). .gitignore covers .env, node_modules, dist, test reports.
-9. README.md for this project: what it is, setup (npm install, docker compose up -d, copy .env.example to .env), commands, and a "Continue building" section that says: open a new agent session and paste "project-docs/STATUS.md poro, Next phase-er prompt file khule oi prompt hubohu follow koro."
+9. README.md for this project: what it is, setup (npm install, docker compose up -d, copy .env.example to .env), commands, and a "Continue building" section that says: open a new agent session and paste this line:
+   project-docs/STATUS.md poro. "Next" e je phase ache, tar prompt file project-docs/prompts/ theke kholo ar oi file-er box-er prompt hubohu follow kore phase-ta shesh koro.
 10. Check that AGENTS.md and CLAUDE.md exist in the root and that their commands match what you built. Fix the commands table if needed.
 
 RULES

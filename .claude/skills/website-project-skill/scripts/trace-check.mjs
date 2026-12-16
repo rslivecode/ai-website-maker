@@ -87,7 +87,7 @@ rule('ENT→API', ofType('ENT').filter((x) => !referencedBy(x, ['API'])), 'is us
 rule('BR←D', ofType('BR').filter((x) => !rowHas(x, ['D'])), 'row has no D- source');
 if (promptText.length) {
   const all = promptText.join('\n');
-  rule('PROMPT', [...ofType('FR'), ...ofType('NFR'), ...ofType('PNL')].filter((x) => !new RegExp(`\\b${x}\\b`).test(all)), 'is not covered by any phase prompt');
+  rule('PROMPT', ['FR', 'NFR', 'PNL', 'SCR', 'ENT', 'API', 'TC'].flatMap(ofType).filter((x) => !new RegExp(`\\b${x}\\b`).test(all)), 'is not covered by any phase prompt');
   promptFiles.filter((f) => !/^prompts\/P\d{2}-[\w-]+\.md$/.test(f)).forEach((f) => errors.push(`[PROMPT-NAME] ${f} must be named prompts/PNN-<slug>.md`));
   promptFiles.filter((f) => /\{\{/.test(readFileSync(join(dir, f), 'utf8'))).forEach((f) => errors.push(`[PROMPT-FILL] ${f} still has {{…}} placeholders`));
 } else warns.push('No prompts/ folder found: prompt coverage not checked');

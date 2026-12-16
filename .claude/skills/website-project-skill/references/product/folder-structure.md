@@ -1,6 +1,6 @@
 # Standard folder structure
 
-This is the default monorepo. Adapt the `api/` internals to the chosen backend (D- decision), and keep the top level the same.
+This is the default monorepo. Adapt the `api/` internals to the chosen backend (D- decision), and keep the top level the same. Supabase replaces `api/` with `supabase/` (migrations, policies, functions). A content site with no backend has no `api/`.
 
 ```
 <project>/

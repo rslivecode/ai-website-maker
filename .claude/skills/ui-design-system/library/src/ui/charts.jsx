@@ -7,7 +7,7 @@ import { AlertCircle, RefreshCw, BarChart3, Table2 } from 'lucide-react'
 import { cn } from '../lib/cn.js'
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, Skeleton, EmptyState, Button } from './base.jsx'
 import { ToggleGroup } from './forms.jsx'
-import { CHART_COLORS, compact } from '../data/sample.js'
+import { CHART_COLORS, compact } from '../lib/format.js'
 
 const axis = { stroke: 'var(--chart-axis)', fontSize: 12, tickLine: false, axisLine: false }
 const grid = <CartesianGrid stroke="var(--chart-grid)" strokeDasharray="3 3" vertical={false} />

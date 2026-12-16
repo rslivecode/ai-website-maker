@@ -1,6 +1,6 @@
 # AGENTS.md template → project root `AGENTS.md` (+ `CLAUDE.md`)
 
-The skill writes these two files in the project root at the prompts step, before any build phase runs. Most AI coding agents (Codex, Cursor, Antigravity, Copilot and others) load `AGENTS.md` automatically. Claude Code loads `CLAUDE.md`, which only imports it, so the rules exist in one place:
+The skill writes these two files in the project root at the prompts step, before any build phase runs. Many AI coding agents (for example Codex, Cursor and GitHub Copilot) load `AGENTS.md` automatically; for any other agent, the phase prompts tell it to read the file. Claude Code loads `CLAUDE.md`, which only imports it, so the rules exist in one place:
 
 `CLAUDE.md`
 ```markdown
@@ -54,6 +54,7 @@ Write anything you're waiting for under "Waiting for the Owner" in STATUS.md, th
 | Dev (web + api) | `npm run dev` |
 | Quick check (lint + unit) | `npm run ci:quick` |
 | Full local CI (lint, unit, integration, build, e2e + axe, audit) | `npm run ci` |
+| Launch checks (CI + Lighthouse + load test) | `npm run ci:launch` |
 | DB migrate / seed | `npm run db:migrate` / `npm run db:seed` |
 | Smoke test a URL | `npm run smoke -- <url>` |
 | Deploy (only if the host doesn't auto-deploy) | `npm run deploy` |

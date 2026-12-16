@@ -2,6 +2,8 @@
 
 Make one file per backend phase from the phase plan (`product/phase-plan.md`), e.g. `P02-backend-accounts.md`, `P03-backend-bookings.md`. Wrap it in the frame from `common.md`. The first backend phase always contains auth, users and roles.
 
+Adapt task 3 to the stack: Laravel uses FormRequest + controllers + services; Supabase (TECH-01 = C) has no API layer, so the phase writes migrations, RLS policies per role and ownership, and RPC/edge functions for the API- rows, tested through `supabase-js` against `supabase start`.
+
 ````markdown
 # {{PNN}} · Backend: {{group name}} — {{Project}}
 Copy everything inside the box below and paste it to your AI agent in a NEW session.

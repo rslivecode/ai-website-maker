@@ -10,7 +10,8 @@
 - Reuse the library before building anything new. Use `cn()` for class merging, tokens only, and make sure dark mode works.
 - Every data view has loading, empty and error states. Every form has field-level errors and a disabled+spinner state while submitting.
 - Icons: lucide-react only. Icon-only buttons have `aria-label`.
-- Remove demo artifacts (`TemplateBar`, `data/sample.js` usage, `Acme`).
+- Remove demo artifacts (`TemplateBar`, `Acme`). Never copy `data/sample.js`; blocks that imported it take props or API data.
+- Set `LOCALE` and `CURRENCY` in `web/src/lib/format.js` once (e.g. `BDT` → `৳`).
 - All visible text comes from `project-docs/07-content-seo.md`.
 
 ## Backend

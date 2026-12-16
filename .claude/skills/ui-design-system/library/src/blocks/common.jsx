@@ -3,7 +3,7 @@ import { Layers, Star, StarHalf, Heart, ShoppingCart, Image as ImageIcon } from 
 import { cn } from '../lib/cn.js'
 import { Button, Badge, Placeholder, Card } from '../ui/base.jsx'
 import { A } from '../ui/nav.jsx'
-import { money } from '../data/sample.js'
+import { money } from '../lib/format.js'
 import { useToast } from '../ui/overlays.jsx'
 
 export const Logo = ({ name = 'Acme', className, light }) => (

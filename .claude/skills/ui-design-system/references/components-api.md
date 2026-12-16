@@ -2,6 +2,7 @@
 
 Auto-extracted from `library/src`. Import paths are relative to `src/`. All UI primitives use `cn()` from `lib/cn.js`, so `className` always overrides. Icons come from `lucide-react`.
 Toasts: wrap the app in `<ToastProvider>` (`ui/overlays.jsx`) and call `const toast = useToast()` then `toast({ variant: 'success', title, description, duration?, action? })` (variants: info, success, warning, error; returns id).
+Format: `lib/format.js` exports `LOCALE`, `CURRENCY` (set per project), `CHART_COLORS`, `money(n)`, `compact(n)`.
 Theme: `initTheme()` before first render + `useTheme()` / `<ThemeToggle/>` / `<ThemeSwitch/>`.
 
 Variants quick reference

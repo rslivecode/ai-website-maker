@@ -8,7 +8,8 @@ import { Tabs, Breadcrumb, A } from '../ui/nav.jsx'
 import { DropdownMenu, Dialog, useToast, Popover } from '../ui/overlays.jsx'
 import { DataTable, Table, THead, TH, TR, TD } from '../ui/data.jsx'
 import { ChartCard, AreaChartView, BarChartView, Sparkline, PieChartView, LineChartView } from '../ui/charts.jsx'
-import { daily, monthly, trafficSources, people, orders, activity, money, compact, CHART_COLORS as C } from '../data/sample.js'
+import { daily, monthly, trafficSources, people, orders, activity } from '../data/sample.js'
+import { money, compact, CHART_COLORS as C } from '../lib/format.js'
 import { statusBadge } from '../preview/pages/data-display.jsx'
 
 /* ───────── Dashboard header ───────── */

@@ -18,10 +18,10 @@ export default defineConfig({ plugins: [react(), tailwindcss()] })
 ```
 Copy from `library/`:
 - `src/index.css` (tokens, dark mode, headings, scrollbars, org-chart, print) — **always**
-- `src/lib/*` (`cn.js`, `hooks.js`, `theme.js`, `date.js`) — **always**
+- `src/lib/*` (`cn.js`, `hooks.js`, `theme.js`, `date.js`, `format.js`) — **always**. Set `LOCALE` and `CURRENCY` in `format.js` (e.g. `'en-IN'` + `'BDT'` → `৳1,50,000`).
 - `src/ui/base.jsx` — **always**; other `src/ui/*.jsx` as needed (`forms`, `nav`, `overlays`, `data`, `charts`, `flow`, `datetime`, `dnd`, `calendar`, `editor`, `tree`, `theme`)
-- `src/blocks/*.jsx` needed (check imports: blocks import `ui/*`, `blocks/common.jsx`, `data/sample.js`)
-- `src/data/sample.js` only if blocks/charts you copied import it (replace with real data afterwards)
+- `src/blocks/*.jsx` needed (check imports: blocks import `ui/*`, `blocks/common.jsx`, `lib/format.js`; a few demo blocks also import records from `data/sample.js`)
+- Never ship `src/data/sample.js`. If a copied block imports records from it (`dashboard.jsx`, `marketing.jsx`, `store.jsx`, `SuperAdmin.jsx`), change that block to take the data as props or from the API, then delete the import.
 - `src/templates/*` only when starting from a template (`shared.jsx` needed for the admin ones)
 
 `index.html` `<head>` (fonts + no-flash theme):
@@ -65,8 +65,8 @@ Open `http://localhost:5173/#/design-system`, `/#/components`, `/#/forms`, `/#/n
 4. Append a row to `references/catalog.md` and a signature to `references/components-api.md`.
 
 ## E. Dependency map (what needs what)
-- `charts.jsx` → recharts, `data/sample.js` (colors) · `calendar/dnd/editor/tree/flow/datetime` → only `base`, `forms`, `lib/*`
+- `charts.jsx` → recharts, `lib/format.js` (colors, compact numbers) · `calendar/dnd/editor/tree/flow/datetime` → only `base`, `forms`, `lib/*`
 - `overlays.jsx` / `nav.jsx` → framer-motion, `lib/hooks.js` (`useOutside`, `useEscape`, `useAutoPlace`)
-- `blocks/*` → `ui/*`, `blocks/common.jsx`, `data/sample.js`; `blocks/documents.jsx` → `printElement` (print stylesheet in `index.css`)
+- `blocks/*` → `ui/*`, `blocks/common.jsx`, `lib/format.js` (demo records from `data/sample.js` in dashboard/marketing/store); `blocks/documents.jsx` → `printElement` (print stylesheet in `index.css`)
 - `blocks/maps.jsx` → no network (illustrative SVG map). For real maps swap in Leaflet/Mapbox.
 - `editor.jsx` uses `contentEditable`/`execCommand`: sanitize HTML server-side before storing/rendering.

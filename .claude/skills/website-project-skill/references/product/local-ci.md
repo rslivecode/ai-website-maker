@@ -16,19 +16,26 @@ GitHub main ──(host auto-deploy, or npm run deploy)──▶ production ─�
     "dev": "concurrently -n api,web \"npm run dev --prefix api\" \"npm run dev --prefix web\"",
     "ci": "node scripts/ci.mjs",
     "ci:quick": "node scripts/ci.mjs --quick",
+    "ci:launch": "node scripts/ci.mjs --launch",
     "smoke": "node scripts/smoke.mjs",
     "db:migrate": "npm run migrate --prefix api",
     "db:seed": "npm run seed --prefix api"
   }
 }
 ```
-Laravel API: replace the `--prefix api` commands with `php artisan …` and `vendor/bin/pint --test` / `php artisan test`.
+Adapt the steps to the stack (D- decision), and keep the script names the same:
+| Stack | Change |
+|---|---|
+| Laravel API (TECH-01 = B) | `api` steps become `cd api && vendor/bin/pint --test`, `php artisan test`, `composer audit` |
+| Supabase (TECH-01 = C) | no `api/`: `supabase/` holds migrations, RLS policies and edge functions; run `supabase start` locally, `supabase db reset` before tests, and test RLS and RPCs with integration tests through `supabase-js` |
+| No backend (content site) | drop every `api` step and the DB scripts |
 
 ## `scripts/ci.mjs`
 Runs the steps in order, stops at the first failure, and prints a summary table.
 ```js
 import { execSync } from 'node:child_process';
 const quick = process.argv.includes('--quick');
+const launch = process.argv.includes('--launch');   // Launch phase only: adds Lighthouse + load test
 const env = { ...process.env, NODE_ENV: 'test' };
 if (process.env.TEST_DATABASE_URL) env.DATABASE_URL = process.env.TEST_DATABASE_URL;
 const steps = [
@@ -39,8 +46,8 @@ const steps = [
     ['build (web)', 'npm run build --prefix web'],
     ['e2e + axe', 'npx playwright test'],                       // webServer starts api + vite preview
     ['audit', 'npm audit --audit-level=high --prefix web && npm audit --audit-level=high --prefix api'],
-    // Launch phase adds: ['lighthouse', 'npx @lhci/cli autorun'], ['load', 'node e2e/load.mjs']
   ]),
+  ...(launch ? [['lighthouse', 'npx @lhci/cli autorun'], ['load test', 'node e2e/load.mjs']] : []),
 ];
 const results = [];
 for (const [name, cmd] of steps) {
