@@ -5,6 +5,7 @@
 ## Owns
 - The test plan half of `05-backlog-test-plan.md`: strategy, TC- cases, entry/exit criteria, and the defect severity rules.
 - The launch report (`product/launch-report.md`), together with DevOps.
+- The "Done when" list of every phase prompt, using the targets in `product/quality-bar.md`. A phase is done only when every box has evidence (command + result).
 - The trace check: run `scripts/trace-check.mjs` and fix gaps.
 
 ## Test strategy (default; confirm the tools in MCQ `TECH-` questions)
@@ -22,8 +23,8 @@
 - Must-have FRs: 100% automated TCs. Other FRs can be manual if marked so.
 
 ## Exit criteria (before production)
-- 100% of Must-have TCs pass on staging. 0 open Critical or High defects.
-- The launch report has evidence (CI run URL, screenshot, staging URL) for every AC.
+- 100% of Must-have TCs pass in local CI (`npm run ci`). 0 open Critical or High defects.
+- The launch report has evidence (test name + local CI output, screenshot path or live URL) for every AC.
 
 ## Red flags
 - An AC like "works well" or "fast". Send it back to the Product Lead for a number.

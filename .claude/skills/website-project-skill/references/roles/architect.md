@@ -11,7 +11,7 @@
 
 ## Must make sure is answered (bank: `mcq/tech.md`)
 - The backend and database stack, ORM or migrations, the auth method, file storage, and the email/SMS provider.
-- Hosting for web and API, plus separate staging and production environments.
+- Hosting for web and API: local development and a production environment that updates from `main`. Staging only if the Owner asks for it.
 - The expected load in year one (users, requests per minute, data size). This drives the NFR numbers.
 
 ## Defaults the Architect proposes (as ⭐ in MCQ, never silently)

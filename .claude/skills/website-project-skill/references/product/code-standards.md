@@ -1,16 +1,17 @@
 # Code standards (apply in every phase)
 
 ## General
-- Lint and format: ESLint + Prettier (web and Node API), or Laravel Pint (PHP). CI fails on lint errors.
-- Conventional commits (`feat:`, `fix:`, `test:`, `chore:`). Reference IDs in the PR description: `Implements FR-005, US-007`.
+- Lint and format: ESLint + Prettier (web and Node API), or Laravel Pint (PHP). Local CI fails on lint errors.
+- Conventional commits with the phase and IDs: `feat(P04): parent booking screens — FR-005, US-007`. Only `main`; no PRs.
 - No secrets, URLs or keys in code. Everything comes from environment variables, validated at startup.
-- No dead code, commented-out code, `console.log` or TODOs without an issue link in `main`.
+- No dead code, commented-out code, `console.log` or TODOs in `main`.
 
 ## Frontend (from ui-design-system, which is mandatory)
 - Reuse the library before building anything new. Use `cn()` for class merging, tokens only, and make sure dark mode works.
 - Every data view has loading, empty and error states. Every form has field-level errors and a disabled+spinner state while submitting.
 - Icons: lucide-react only. Icon-only buttons have `aria-label`.
 - Remove demo artifacts (`TemplateBar`, `data/sample.js` usage, `Acme`).
+- All visible text comes from `project-docs/07-content-seo.md`.
 
 ## Backend
 - Validate every request with a schema and reject unknown fields. Use the single error shape.

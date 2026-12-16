@@ -1,0 +1,60 @@
+# AGENTS.md template → project root `AGENTS.md` (+ `CLAUDE.md`)
+
+The skill writes these two files in the project root at the prompts step, before any build phase runs. Most AI coding agents (Codex, Cursor, Antigravity, Copilot and others) load `AGENTS.md` automatically. Claude Code loads `CLAUDE.md`, which only imports it, so the rules exist in one place:
+
+`CLAUDE.md`
+```markdown
+@AGENTS.md
+```
+
+`AGENTS.md`
+```markdown
+# <Project> — rules for AI agents
+
+<One-sentence description.> Planned with website-project-skill. The plan is in `project-docs/`, the progress is in `project-docs/STATUS.md`.
+
+## Start of every session
+1. Read `project-docs/STATUS.md`.
+2. Run only the phase the user pasted, or the phase that **Next** points to if the user asked to continue. If STATUS shows that phase stopped midway, continue from "Stopped mid-phase".
+3. Read the docs listed in that phase's prompt, not all of `project-docs/`.
+
+## How to work
+- Keep working until every "Done when" box of the phase is true. Don't stop between tasks to ask "shall I continue?".
+- Loop for every task: write the code and its tests → `npm run ci:quick` → fix → next task. Before the phase ends: `npm run ci` (full) must pass.
+- Never weaken, skip or delete a test to make it pass. Fix the code.
+- When the docs are ambiguous, choose the option that matches the docs best, record it in `project-docs/02-prd.md` Appendix A as a new `D-` row (reason: "agent default"), and continue.
+- If your context is about to run out: commit what works, write "Stopped mid-phase" in STATUS.md, commit, and tell the user to paste the "Next phase" prompt from the README in a new session.
+
+## Stop and ask the Owner only for
+- Spending money, or creating an account or paid service.
+- The first production deploy, a DNS change, or publishing anywhere public.
+- Destructive work on non-local data: dropping tables, deleting a bucket, irreversible migrations on production.
+- Sending real emails, SMS or notifications to real people.
+- A value only the Owner has. Never ask for a secret in the chat: name the variable and tell the Owner to put it in `.env` (or in the host's settings).
+Write anything you're waiting for under "Waiting for the Owner" in STATUS.md, then keep working on what doesn't need it.
+
+## Git and testing
+- Only the `main` branch. No other branches, no pull requests, no GitHub Actions. All checks run locally.
+- Commit after each finished task: `feat(P04): parent booking screens — FR-005, US-007` (Conventional Commits + phase + IDs).
+- At the end of a phase: `npm run ci` passes → update STATUS.md → commit → `git push origin main` (only if `origin` exists). The pre-push hook runs `npm run ci` again. Never use `--no-verify` or force-push.
+
+## Project facts
+| | |
+|---|---|
+| Stack | <web: React 19 + Vite + Tailwind v4 (ui-design-system) · api: … · db: …> |
+| Layout | `web/`, `api/`, `e2e/`, `scripts/`, `project-docs/` |
+| UI rules | `.claude/skills/ui-design-system/SKILL.md`: library first, tokens only, light + dark mode |
+| Copy | all visible text and SEO meta come from `project-docs/07-content-seo.md` |
+| Hosting | <host, how production updates from `main`> |
+
+## Commands
+| Task | Command |
+|---|---|
+| Install (also sets up git hooks) | `npm install` |
+| Dev (web + api) | `npm run dev` |
+| Quick check (lint + unit) | `npm run ci:quick` |
+| Full local CI (lint, unit, integration, build, e2e + axe, audit) | `npm run ci` |
+| DB migrate / seed | `npm run db:migrate` / `npm run db:seed` |
+| Smoke test a URL | `npm run smoke -- <url>` |
+| Deploy (only if the host doesn't auto-deploy) | `npm run deploy` |
+```

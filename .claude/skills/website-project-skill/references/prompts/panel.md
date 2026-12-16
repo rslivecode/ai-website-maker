@@ -1,0 +1,55 @@
+# Prompt template: panel phase (one panel's frontend, complete)
+
+Make one file per panel, or per part of a large panel (`product/phase-plan.md`), e.g. `P04-panel-public.md`, `P06-panel-admin-1.md`. Wrap it in the frame from `common.md`. A panel phase finishes every screen it lists: layout, real data, copy, states and tests. It never touches another panel's screens.
+
+````markdown
+# {{PNN}} · Panel: {{panel name}}{{ (part 1/2)}} — {{Project}}
+Copy everything inside the box below and paste it to your AI agent in a NEW session.
+
+```text
+{{opening from common.md}}
+
+GOAL
+Build the complete frontend of {{PNL-0x panel name}}{{, part 1/2: layout + flows …}}: every screen below working with real API data, final copy, all states, both themes, mobile to desktop, with tests.
+
+COVERS
+PNL: {{PNL ID}} · SCR: {{every SCR of this phase}} · FLOW: {{flows completed in this phase}}
+FR: {{user-facing FRs of these screens}} · NFR: {{a11y, responsive, SEO (public only), web performance, localisation}}
+TC: {{component and E2E TC IDs}}
+
+READ FIRST
+- project-docs/04-ux-ui-spec.md §2 row {{PNL ID}}, §3 flows {{FLOW IDs}}, §4 rows {{SCR IDs}}, §5 notes for them, §6 design rules
+- project-docs/07-content-seo.md §3 copy for {{SCR IDs}}, §4 microcopy{{, §2 SEO rows}}{{, §6 FAQ}}{{, §7 legal}}
+- project-docs/03-srs-tech-design.md §4 rows {{API IDs these screens call}}
+- project-docs/02-prd.md §7 ACs {{AC IDs}}
+- .claude/skills/ui-design-system/SKILL.md, then references/catalog.md, components-api.md, templates.md (design-system.md only for a custom component)
+
+SCREENS TO BUILD (route · library source · API · states)
+{{one line per SCR, e.g.:
+SCR-005 My bookings · /app/bookings · ui/data.jsx DataTable + FilterToolbar · API-007, API-009 · loading, empty, error}}
+
+TASKS
+1. Panel layout in the shell from P01: {{starting template, e.g. AdminShell from templates/UserAdmin.jsx}}, with navigation for exactly these screens{{ and the screens of part 2 shown as disabled}}. Copy only the ui/* and blocks/* files you import. Remove TemplateBar, sample data and the Acme brand.
+2. web/src/api/: client functions for {{API IDs}} (base URL from VITE_API_URL, error shape mapped to field errors and toasts using the err.<CODE> texts from doc 07 §4).
+3. Build every screen above from its library source. Use the exact copy from doc 07. Custom parts only where the spec says "custom", built from ui/* per design-system.md.
+4. Every data screen: skeleton loading, empty state, error with retry, success toast. Every form: client validation matching the API schema, server field errors inline, disabled + spinner while submitting.
+{{5. Public panel only: title, meta description, canonical and OG tags per route from doc 07 §2; sitemap.xml and robots.txt.}}
+6. Tests named with their TC ID: component tests for {{key components/hooks}}; Playwright E2E for {{FLOW IDs}} using the seed users; axe check on every route of this panel.
+
+RULES
+- Library first, tokens only, lucide icons only. Light and dark mode both work.
+- Don't change the API. If a screen needs data no endpoint gives, write it under "Waiting for the Owner" as a change request and build everything else.
+- Only files in web/src/pages/{{panel folder}}, web/src/features/, web/src/api/ and e2e/. Don't edit other panels.
+
+DONE WHEN (every box needs evidence)
+[ ] Every SCR above is reachable at its route with real API data; no sample data is imported (grep for data/sample in web/src finds nothing).
+[ ] Every FLOW above can be completed with the keyboard only, within its step target.
+[ ] No horizontal scroll at 375, 768 and 1280 px; dark mode has no white boxes or unreadable text; 0 console errors.
+[ ] axe: 0 serious or critical violations on every route of this panel.
+[ ] {{Public panel: Lighthouse mobile on {{key routes}} — Performance ≥ 90, Accessibility ≥ 95, Best Practices ≥ 90, SEO ≥ 90. Logged-in panels: Performance ≥ 85, Accessibility ≥ 95.}}
+[ ] Tests exist and pass for {{TC IDs}}.
+[ ] npm run ci passes.
+
+{{closing from common.md}}
+```
+````

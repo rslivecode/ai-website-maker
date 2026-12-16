@@ -1,4 +1,4 @@
-# Role: Business Ops (Finance · Legal · Compliance · Marketing · Sales · Support · Billing)
+# Role: Business Ops (Finance · Legal · Compliance · Sales · Support · Billing)
 
 **Mission:** a checklist role, not a team. It makes sure the business side of the launch isn't forgotten, and writes the short sections of `01-business-case-gtm.md`. Keep each area to a short section or a table. Expand only when a module (`modules/payment.md`, `modules/personal-data.md`) is on.
 
@@ -14,11 +14,6 @@
 - [ ] Applicable law and jurisdiction (e.g. Bangladesh Digital Security / data protection rules, or GDPR if EU users).
 - [ ] Cookie consent, needed only if non-essential cookies or analytics apply.
 
-**Marketing**
-- [ ] The top 2–3 acquisition channels, each with a target metric (KPI-).
-- [ ] Launch message: one-sentence value proposition and a landing-page headline.
-- [ ] SEO basics as NFR: meta tags, sitemap.xml, OG images, page speed.
-
 **Sales** (only if there are B2B or high-touch customers)
 - [ ] The sales motion (self-serve or assisted) and a short **telecaller / outreach script**: opener, 2 qualifying questions, value pitch, objection handling, close.
 
@@ -27,6 +22,13 @@
 
 **Billing** (only if money flows through the site; otherwise mark it N/A)
 - [ ] Who pays whom, when, and how (link to `modules/payment.md`).
+
+Marketing, SEO and all site copy belong to the Brand, Content & SEO role (`content-seo.md`).
+
+## Facts and disclaimers
+- Market sizes, competitor prices, fees and laws need a source: `[n] Title — URL (accessed YYYY-MM-DD)`. Use web search if the host has it.
+- If you can't verify a fact, write `ASSUMPTION` next to it and add an `ASM-` row (with how to validate it) to §11 of the business case. Never invent precise numbers.
+- §4 Finance, §6 Legal and §10 Billing start with: "Draft prepared by an AI agent. Not legal, tax or financial advice. Review with a professional."
 
 ## Output rule
 At most one page of output in the business case. If an item is N/A, say so in one line with the reason.

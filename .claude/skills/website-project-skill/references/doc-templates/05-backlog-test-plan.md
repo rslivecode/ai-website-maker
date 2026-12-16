@@ -14,8 +14,8 @@ Lead: QA · With: Frontend, Backend · Every story and test traces to PRD IDs.
 
 ### A2. User stories
 | ID | Epic | Story | Requirements | AC | Est. (pts) | Phase |
-| US-001 | EP-01 | As a parent, I want to register with email so that I can book tutors | FR-001 | AC-001 | 3 | 2, 3 |
-<Phase = execution prompt phase(s): 1 Foundation, 2 Backend, 3 Frontend, 4 Test/Deploy. Use Fibonacci points; split stories over 8.>
+| US-001 | EP-01 | As a parent, I want to register with email so that I can book tutors | FR-001 | AC-001 | 3 | P02, P04 |
+<Phase = the build phase(s) from the phase plan in `STATUS.md` (P01 Foundation, P02… backend, then one per panel, last Launch). Use Fibonacci points; split stories over 8.>
 
 ### A3. Release slice
 <Which stories form the MVP release, and total points.>
@@ -23,17 +23,17 @@ Lead: QA · With: Frontend, Backend · Every story and test traces to PRD IDs.
 ## Part B — Test plan
 
 ### B1. Strategy
-| Level | Tool | Scope | Runs in |
+| Level | Tool | Scope | Runs in (`npm run ci` step) |
 <From roles/qa.md, adjusted to the chosen stack (D- IDs).>
 
 ### B2. Test cases
 | ID | Verifies | Level | Preconditions | Steps → Expected | Automated |
 | TC-001 | AC-001, US-001 | E2E | no account for test email | register with valid data → 201, redirect to /app, verification email captured ≤ 60 s | Y |
-| TC-0xx | NFR-001 | Perf | staging seeded | k6 50 VUs 2 min on GET /tutors → p95 < 500 ms | Y |
+| TC-0xx | NFR-001 | Perf | local production build, seeded | k6 50 VUs 2 min on GET /tutors → p95 < 500 ms | Y |
 
 ### B3. Entry / exit criteria
-- Entry: feature merged to `main`, deployed to staging, seed data loaded.
-- Exit: 100% Must TCs pass on staging; 0 open Critical/High; launch report complete.
+- Entry: the phase's code is committed, seed data loaded, `npm run ci` runs.
+- Exit (per phase): every TC of the phase passes in `npm run ci`. Exit (launch): 100% Must TCs pass; 0 open Critical/High; launch report complete.
 
 ### B4. Defect severity
 | Severity | Definition | Fix before launch? |

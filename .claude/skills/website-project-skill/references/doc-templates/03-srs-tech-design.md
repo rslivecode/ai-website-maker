@@ -12,10 +12,11 @@ Lead: Architect · With: Backend, DevOps & Security · Uses: `product/folder-str
 | Web | React 19 + Vite + Tailwind v4 (ui-design-system) | <host> | D-0xx |
 
 ## 2. Environments
-| Env | Web URL | API URL | DB | Deployed by |
-| local | localhost:5173 | localhost:4000 | docker/local | dev |
-| staging | … | … | separate DB | CI on merge to `main` |
-| production | … | … | separate DB | CI on tag `v*` + Owner approval |
+| Env | Web URL | API URL | DB | How it runs |
+| local dev | localhost:5173 | localhost:4000 | docker/local `app_dev` | `npm run dev` |
+| local CI | localhost:4173 (preview build) | localhost:4000 | `app_test`, reset per run | `npm run ci` (also the git pre-push hook) |
+| production | … | … | separate managed DB | auto-deploy on push to `main`, or `npm run deploy` (see doc 06) |
+<No staging by default. Add one only if the Owner asked (D-0xx).>
 
 ## 3. Data model
 | ID | Entity | Key fields (type, constraint) | Relations | FR |

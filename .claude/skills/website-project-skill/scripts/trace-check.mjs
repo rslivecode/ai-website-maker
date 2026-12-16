@@ -2,13 +2,13 @@
 // Traceability checker for website-project-skill.
 // Usage: node trace-check.mjs <project-docs-dir> [--md]
 // Rules: see references/doc-templates/traceability.md
-import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join, relative, basename } from 'node:path';
 
 const dir = process.argv[2] || 'project-docs';
-const ID_RE = /\b(D|KPI|RISK|BR|FR|NFR|AC|FLOW|SCR|ENT|API|EP|US|TC)-\d{2,4}\b/g;
-const HOME = { D: '02', KPI: '01', RISK: '01', BR: '02', FR: '02', NFR: '02', AC: '02',
-  FLOW: '04', SCR: '04', ENT: '03', API: '03', EP: '05', US: '05', TC: '05' };
+const ID_RE = /\b(D|KPI|RISK|ASM|BR|FR|NFR|AC|PNL|FLOW|SCR|ENT|API|EP|US|TC)-\d{2,4}\b/g;
+const HOME = { D: '02', KPI: '01', RISK: '01', ASM: '01', BR: '02', FR: '02', NFR: '02', AC: '02',
+  PNL: '04', FLOW: '04', SCR: '04', ENT: '03', API: '03', EP: '05', US: '05', TC: '05' };
 
 function walk(d) {
   return readdirSync(d).flatMap((f) => {
@@ -25,12 +25,15 @@ const defs = new Map();      // id -> {file, line, refs:Set}
 const dupes = [];
 const refs = new Map();      // id -> [file:line]
 const promptText = [];
+const promptFiles = [];
+let statusText = null;
 
 for (const file of files) {
   const rel = relative(dir, file).replace(/\\/g, '/');
   const isPrompt = rel.startsWith('prompts/');
   const text = readFileSync(file, 'utf8');
-  if (isPrompt) promptText.push(text);
+  if (isPrompt) { promptText.push(text); promptFiles.push(rel); }
+  if (rel === 'STATUS.md') statusText = text;
   let inFence = false;
   text.split(/\r?\n/).forEach((line, i) => {
     if (/^\s*```/.test(line)) { inFence = !inFence; return; }
@@ -74,13 +77,25 @@ rule('NFR→TC', ofType('NFR').filter((x) => !referencedBy(x, ['TC'])), 'has no 
 rule('AC→TC', ofType('AC').filter((x) => !referencedBy(x, ['TC'])), 'has no test case');
 rule('US→TC', ofType('US').filter((x) => !referencedBy(x, ['TC'])), 'has no test case');
 rule('SCR→FR', ofType('SCR').filter((x) => !rowHas(x, ['FR'])), 'row links no FR');
+rule('SCR→PNL', ofType('SCR').filter((x) => [...defs.get(x).refs].filter((r) => type(r) === 'PNL').length !== 1), 'row must link exactly one PNL');
+rule('PNL←SCR', ofType('PNL').filter((x) => !referencedBy(x, ['SCR'])), 'has no screen');
+if (files.some((f) => basename(f).startsWith('07'))) {
+  rule('SCR→COPY', ofType('SCR').filter((x) => !(refs.get(x) || []).some((l) => l.startsWith('07'))), 'has no copy in 07-content-seo.md');
+} else warns.push('No 07-content-seo.md found: screen copy not checked');
 rule('API→FR', ofType('API').filter((x) => !rowHas(x, ['FR'])), 'row links no FR');
 rule('ENT→API', ofType('ENT').filter((x) => !referencedBy(x, ['API'])), 'is used by no API');
 rule('BR←D', ofType('BR').filter((x) => !rowHas(x, ['D'])), 'row has no D- source');
 if (promptText.length) {
   const all = promptText.join('\n');
-  rule('PROMPT', [...ofType('FR'), ...ofType('NFR')].filter((x) => !new RegExp(`\\b${x}\\b`).test(all)), 'is not covered by any phase prompt');
+  rule('PROMPT', [...ofType('FR'), ...ofType('NFR'), ...ofType('PNL')].filter((x) => !new RegExp(`\\b${x}\\b`).test(all)), 'is not covered by any phase prompt');
+  promptFiles.filter((f) => !/^prompts\/P\d{2}-[\w-]+\.md$/.test(f)).forEach((f) => errors.push(`[PROMPT-NAME] ${f} must be named prompts/PNN-<slug>.md`));
+  promptFiles.filter((f) => /\{\{/.test(readFileSync(join(dir, f), 'utf8'))).forEach((f) => errors.push(`[PROMPT-FILL] ${f} still has {{…}} placeholders`));
 } else warns.push('No prompts/ folder found: prompt coverage not checked');
+if (statusText !== null) {
+  const listed = new Set([...statusText.matchAll(/prompts\/P\d{2}-[\w-]+\.md/g)].map((m) => m[0]));
+  [...listed].filter((f) => !existsSync(join(dir, f))).forEach((f) => errors.push(`[STATUS] ${f} is listed in STATUS.md but missing`));
+  promptFiles.filter((f) => !listed.has(f)).forEach((f) => errors.push(`[STATUS] ${f} is not listed in STATUS.md`));
+} else warns.push('No STATUS.md found: phase list not checked');
 ofType('D').filter((x) => !refs.has(x)).forEach((x) => warns.push(`${x} is never referenced`));
 
 // Summary + compact BR chain

@@ -12,6 +12,7 @@
 - The smallest feature set that proves the value (MoSCoW). Anything that is "Could" or "Won't" goes out of the MVP.
 - How success is measured: 3–5 KPIs, each with a number, a time window and a data source.
 - Which events must be tracked to compute those KPIs. These become FRs or NFRs.
+- Which facts are verified and which are assumptions. Unverified facts get an `ASM-` row in the business case.
 
 ## Quality bar
 - Each BR states a business outcome, not a feature ("Reduce tutor-search time to under 10 min", not "Search page").

@@ -10,7 +10,8 @@
 
 ## Owns
 - The frontend user stories in `05-backlog-test-plan.md`, together with QA.
-- Frontend sections of the phase-3 prompt.
+- The panel phase prompts (one per panel, or per part of a large panel).
+- Uses the copy and SEO meta from `07-content-seo.md`. No invented text.
 
 ## Writes into the docs
 - For each SCR: route path, data it needs (API- IDs), client-side validation rules and state handling.
@@ -19,7 +20,7 @@
 ## Quality bar
 - Every API call has loading, error and empty states (library: `DataTable state=`, `ChartCard state=`, skeletons).
 - Forms validate on the client and also show server errors per field.
-- Lighthouse on key pages: Performance ≥ 85 on mobile, Accessibility ≥ 95 (link to NFRs).
+- Lighthouse and axe targets from `product/quality-bar.md` (link to NFRs).
 - No console errors. `npm run build` passes.
 
 ## Red flags

@@ -7,12 +7,14 @@
 | `D-###` | Decision from an MCQ answer | `02-prd.md` (Appendix A) | MCQ question ref (e.g. `Q2.1 [TECH-01]`) |
 | `KPI-###` | Success metric | `01-business-case-gtm.md` | `D-` |
 | `RISK-###` | Business/tech risk | `01-business-case-gtm.md` | `D-`/`BR-` |
+| `ASM-###` | Unverified assumption | `01-business-case-gtm.md` (§11) | where it is used |
 | `BR-###` | Business requirement (outcome) | `02-prd.md` | `D-` (source), `KPI-` |
 | `FR-###` | Functional requirement | `02-prd.md` | `BR-` (source) |
 | `NFR-###` | Non-functional requirement | `02-prd.md` | `BR-` or `D-` (source) |
 | `AC-###` | Acceptance criterion | `02-prd.md` | `FR-`/`NFR-` |
 | `FLOW-###` | User flow | `04-ux-ui-spec.md` | `FR-`, `SCR-` |
-| `SCR-###` | Screen | `04-ux-ui-spec.md` | `FR-` |
+| `PNL-##` | Panel (one layout + audience) | `04-ux-ui-spec.md` | — |
+| `SCR-###` | Screen | `04-ux-ui-spec.md` | `PNL-`, `FR-` |
 | `ENT-###` | Data entity | `03-srs-tech-design.md` | `FR-` |
 | `API-###` | API endpoint | `03-srs-tech-design.md` | `FR-`, `ENT-` |
 | `EP-##` | Epic | `05-backlog-test-plan.md` | `BR-` |
@@ -32,12 +34,16 @@
 - Every `NFR` is referenced by at least one `TC` row.
 - Every `AC` and every `US` is referenced by at least one `TC` row.
 - Every `SCR` and `API` row references at least one `FR`. Every `ENT` is referenced by at least one `API` row.
-- Every `FR` and `NFR` appears in at least one `prompts/phase-*.md`.
+- Every `SCR` row references exactly one `PNL`, and every `PNL` is referenced by at least one `SCR` row.
+- Every `SCR` appears in `07-content-seo.md` (its copy).
+- Every `FR`, `NFR` and `PNL` appears in at least one `prompts/P*.md`.
+- Every prompt file listed in `STATUS.md` exists, and every prompt file is listed there.
 - No duplicate definitions and no dangling references.
 
 ## Writing quality (applies to every doc)
 - Every document starts with this header: `Project · Version 1.0 · Date · Owner · Status: Draft for Owner review`.
 - Write it specifically for this project: real names, numbers, flows, currencies. Don't use generic textbook sentences.
-- Use measurable language: "p95 < 500 ms on staging with 50 concurrent users", never "fast".
+- Use measurable language: "p95 < 500 ms with 50 concurrent users on the local production build", never "fast".
+- Facts about the market, competitors, prices or law cite a source or are marked `ASSUMPTION` with an `ASM-` row.
 - Use tables for anything with IDs, and short prose only for context and rationale.
 - Leave out a section that doesn't apply and give a one-line reason. Never pad.

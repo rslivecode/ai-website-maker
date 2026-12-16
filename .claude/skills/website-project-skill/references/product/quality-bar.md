@@ -1,0 +1,17 @@
+# Quality bar (default targets)
+
+Use these numbers when writing NFRs in doc 02 and the "Done when" lists of the prompts. Change a number only with a `D-` decision that gives the reason. A phase is done only when each of its boxes has evidence: the command that was run and its result.
+
+| Area | Target | Checked by |
+|---|---|---|
+| Tests | All pass. Every Must FR has an automated test named with its TC ID. Service-layer line coverage ≥ 80%. | `npm run ci` |
+| Static checks | Lint and build: 0 errors. 0 console errors on every route. | `npm run ci`, Playwright console listener |
+| Dependencies | No high or critical advisories. | `npm audit --audit-level=high` (or `composer audit`) |
+| Security | OWASP Top 10 reviewed; secrets only in env; HTTPS + HSTS; security headers; rate limit on auth and public write endpoints; ownership checks (403 tested). | integration tests, `curl -I` |
+| Accessibility | WCAG 2.2 AA. axe: 0 serious or critical violations on every route. Every primary flow can be finished with the keyboard only. | `@axe-core/playwright`, E2E keyboard test |
+| Web performance (public pages) | Lighthouse mobile: Performance ≥ 90, Accessibility ≥ 95, Best Practices ≥ 90, SEO ≥ 90. LCP < 2.5 s, CLS < 0.1, TBT < 200 ms. | Lighthouse CI |
+| Web performance (logged-in panels) | Lighthouse mobile: Performance ≥ 85, Accessibility ≥ 95. | Lighthouse CI |
+| API performance | p95 < 500 ms for reads and < 800 ms for writes at the year-1 load (TECH-08), on the local production build with seed data. | k6 / autocannon |
+| Responsive and themes | No horizontal scroll at 375, 768 and 1280 px. Light and dark mode both readable. | Playwright viewports, screenshots |
+| Content | No lorem, sample data, "Acme" or TBD in the shipped app. All copy comes from doc 07. | `git grep` in `web/src` |
+| Operations (launch) | Uptime check, error tracking, daily DB backup with one tested restore, rehearsed rollback. | launch report |
