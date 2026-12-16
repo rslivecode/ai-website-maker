@@ -5,6 +5,7 @@ import { Check, ChevronDown, ChevronLeft, ChevronRight, ChevronsUpDown, Calendar
 import { cn } from '../lib/cn.js'
 import { useControlled, useOutside, useEscape, useAutoPlace } from '../lib/hooks.js'
 import { Button, Spinner } from './base.jsx'
+import { LOCALE } from '../lib/format.js'
 
 /* ───────── Label + Field ───────── */
 export function Label({ htmlFor, required, children, className }) {
@@ -153,7 +154,7 @@ export function Slider({ min = 0, max = 100, step = 1, value, defaultValue = 50,
     <div>
       <div className="mb-2 flex justify-between text-sm"><label htmlFor={id} className="font-medium text-slate-800">{label}</label><output className="text-slate-500">{format(v)}</output></div>
       <input id={id} type="range" className="slider w-full disabled:opacity-50" min={min} max={max} step={step} value={v} disabled={disabled} onChange={(e) => setV(+e.target.value)}
-        style={{ background: `linear-gradient(to right, var(--color-brand-600) ${pct}%, #e2e8f0 ${pct}%)` }} />
+        style={{ background: `linear-gradient(to right, var(--color-brand-600) ${pct}%, var(--color-slate-200) ${pct}%)` }} />
     </div>
   )
 }
@@ -329,7 +330,7 @@ export function Calendar({ value, onChange, min, max }) {
     </div>
   )
 }
-export const fmtDate = (d) => d?.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+export const fmtDate = (d) => d?.toLocaleDateString(LOCALE, { month: 'short', day: 'numeric', year: 'numeric' })
 
 export function DatePicker({ value, defaultValue, onChange, placeholder = 'Pick a date', id, invalid, disabled }) {
   const [v, setV] = useControlled(value, defaultValue ?? null, onChange)

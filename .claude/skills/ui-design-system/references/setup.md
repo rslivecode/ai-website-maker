@@ -33,15 +33,15 @@ Copy from `library/`:
 `src/main.jsx`:
 ```jsx
 import { createRoot } from 'react-dom/client'
-import { HashRouter } from 'react-router-dom'   // or BrowserRouter for real URLs
+import { BrowserRouter } from 'react-router-dom'   // real URLs; HashRouter is only for the static library preview
 import App from './App.jsx'
 import { ToastProvider } from './ui/overlays.jsx'
 import './index.css'
 import { initTheme } from './lib/theme.js'
 initTheme()
-createRoot(document.getElementById('root')).render(<HashRouter><ToastProvider><App /></ToastProvider></HashRouter>)
+createRoot(document.getElementById('root')).render(<BrowserRouter><ToastProvider><App /></ToastProvider></BrowserRouter>)
 ```
-`ToastProvider` is required wherever `useToast()` is used (also used inside some blocks).
+`ToastProvider` is required wherever `useToast()` is used (also used inside some blocks). `BrowserRouter` needs the host to serve `index.html` for unknown paths (SPA fallback); `vite preview` already does.
 
 ## B. Existing project
 - Already Tailwind v4 + React: merge `index.css` tokens (`@theme` block, `:root`/`.dark` blocks, `@layer base/components`) into the existing stylesheet without deleting the project's own rules; install missing deps.

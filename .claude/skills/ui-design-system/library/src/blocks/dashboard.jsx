@@ -9,7 +9,7 @@ import { DropdownMenu, Dialog, useToast, Popover } from '../ui/overlays.jsx'
 import { DataTable, Table, THead, TH, TR, TD } from '../ui/data.jsx'
 import { ChartCard, AreaChartView, BarChartView, Sparkline, PieChartView, LineChartView } from '../ui/charts.jsx'
 import { daily, monthly, trafficSources, people, orders, activity } from '../data/sample.js'
-import { money, compact, CHART_COLORS as C } from '../lib/format.js'
+import { money, compact, CHART_COLORS as C, LOCALE } from '../lib/format.js'
 import { statusBadge } from '../preview/pages/data-display.jsx'
 
 /* ───────── Dashboard header ───────── */
@@ -40,8 +40,8 @@ export function Welcome({ name = 'Amelia' }) {
     <div className="relative overflow-hidden rounded-xl bg-gradient-to-r from-brand-600 to-violet-600 p-6 text-white sm:p-8">
       <div className="absolute -right-8 -top-8 h-40 w-40 rounded-full bg-white/10" aria-hidden />
       <div className="relative flex flex-wrap items-center justify-between gap-4">
-        <div><p className="text-sm text-[#e0e7ff]">{new Date().toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'long' })}</p><h2 className="mt-1 text-2xl font-bold sm:text-3xl">{new Date().getHours() < 12 ? 'Good morning' : new Date().getHours() < 18 ? 'Good afternoon' : 'Good evening'}, {name} 👋</h2><p className="mt-2 max-w-lg text-[#e0e7ff]">Revenue is up 12.4% this week. You have 5 tasks due today and 3 new customer messages.</p></div>
-        <div className="flex gap-3"><Button className="bg-[#ffffff] text-[#4338ca] hover:bg-[#eef2ff] active:bg-[#e0e7ff]" leftIcon={Plus}>New report</Button><Button variant="ghost" className="text-white hover:bg-white/15 active:bg-white/25">View tasks</Button></div>
+        <div><p className="text-sm text-white/85">{new Date().toLocaleDateString(LOCALE, { weekday: 'long', day: 'numeric', month: 'long' })}</p><h2 className="mt-1 text-2xl font-bold sm:text-3xl">{new Date().getHours() < 12 ? 'Good morning' : new Date().getHours() < 18 ? 'Good afternoon' : 'Good evening'}, {name} 👋</h2><p className="mt-2 max-w-lg text-white/85">Revenue is up 12.4% this week. You have 5 tasks due today and 3 new customer messages.</p></div>
+        <div className="flex gap-3"><Button className="bg-[#ffffff] text-[var(--color-brand-700)] hover:bg-[#f1f5f9] active:bg-[#e2e8f0]" leftIcon={Plus}>New report</Button><Button variant="ghost" className="text-white hover:bg-white/15 active:bg-white/25">View tasks</Button></div>
       </div>
     </div>
   )

@@ -7,7 +7,7 @@
 - Library first: copy the foundations (`index.css`, `lib/*`, `ui/base.jsx`) and only the `ui/*` and `blocks/*` files that are used. Never copy `preview/`.
 - Use tokens only, never hard-coded hex for surfaces or text. Dark mode must work.
 - Remove all demo artifacts: `TemplateBar`, the `Acme` brand, and every import of `data/sample.js` (blocks take props or API data instead).
-- Currency and number format come from `lib/format.js` (`LOCALE`, `CURRENCY`).
+- Currency, number and date format come from `lib/format.js` (`LOCALE`, `CURRENCY`).
 
 ## Owns
 - The frontend user stories in `05-backlog-test-plan.md`, together with QA.

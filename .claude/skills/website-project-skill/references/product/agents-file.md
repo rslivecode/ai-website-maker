@@ -1,6 +1,6 @@
 # AGENTS.md template → project root `AGENTS.md` (+ `CLAUDE.md`)
 
-The skill writes these two files in the project root at the prompts step, before any build phase runs. Many AI coding agents (for example Codex, Cursor and GitHub Copilot) load `AGENTS.md` automatically; for any other agent, the phase prompts tell it to read the file. Claude Code loads `CLAUDE.md`, which only imports it, so the rules exist in one place:
+The skill writes these two files in the project root at the prompts step, before any build phase runs. Many AI coding agents (for example Codex, Cursor and GitHub Copilot) load `AGENTS.md` automatically; for any other agent, the phase prompts tell it to read the file. Claude Code loads `CLAUDE.md`, which only imports it, so the rules exist in one place. If either file already exists (an existing project), never overwrite it: add the rules below to `AGENTS.md` as a new section, and add `@AGENTS.md` to `CLAUDE.md` only if that line is missing.
 
 `CLAUDE.md`
 ```markdown
@@ -23,7 +23,7 @@ The skill writes these two files in the project root at the prompts step, before
 - Loop for every task: write the code and its tests → `npm run ci:quick` → fix → next task. Before the phase ends: `npm run ci` (full) must pass.
 - Never weaken, skip or delete a test to make it pass. Fix the code.
 - When the docs are ambiguous, choose the option that matches the docs best, record it in `project-docs/02-prd.md` Appendix A as a new `D-` row (reason: "agent default"), and continue.
-- If your context is about to run out: commit what works, write "Stopped mid-phase" in STATUS.md, commit, and tell the user to paste the "Next phase" prompt from the README in a new session.
+- If your context is about to run out: commit what works, write "Stopped mid-phase" in STATUS.md, commit, and tell the user to paste the "Continue building" line from README.md in a new session.
 
 ## Stop and ask the Owner only for
 - Spending money, or creating an account or paid service.

@@ -59,9 +59,9 @@
 }
 
 
-input[type="range"].slider { -webkit-appearance: none; appearance: none; height: 6px; border-radius: 999px; background: #e2e8f0; outline-offset: 6px; }
-input[type="range"].slider::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; border-radius: 999px; background: #fff; border: 2px solid var(--color-brand-600); box-shadow: var(--shadow-sm); cursor: grab; }
-input[type="range"].slider::-moz-range-thumb { width: 18px; height: 18px; border-radius: 999px; background: #fff; border: 2px solid var(--color-brand-600); }
+input[type="range"].slider { -webkit-appearance: none; appearance: none; height: 6px; border-radius: 999px; background: var(--color-slate-200); outline-offset: 6px; }
+input[type="range"].slider::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; border-radius: 999px; background: var(--surface); border: 2px solid var(--color-brand-600); box-shadow: var(--shadow-sm); cursor: grab; }
+input[type="range"].slider::-moz-range-thumb { width: 18px; height: 18px; border-radius: 999px; background: var(--surface); border: 2px solid var(--color-brand-600); }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }
 
@@ -94,8 +94,9 @@ input:-webkit-autofill, input:-webkit-autofill:hover, input:-webkit-autofill:foc
   --color-slate-800: #e2e8f0; --color-slate-900: #f1f5f9; --color-slate-950: #f8fafc;
 
   /* brand tints go deep, interactive brand stays vivid */
-  --color-brand-50: #1a1942; --color-brand-100: #232158; --color-brand-200: #312f7c;
-  --color-brand-600: #5558ee; --color-success-600: #059669; --color-warning-600: #d97706;
+  /* derived from the @theme brand ramp (300/400/500/700/800/900 are not overridden), so a rebrand edits only @theme */
+  --color-brand-50: color-mix(in oklab, var(--color-brand-900) 45%, #0a1020); --color-brand-100: color-mix(in oklab, var(--color-brand-900) 60%, #0a1020); --color-brand-200: var(--color-brand-900);
+  --color-brand-600: color-mix(in oklab, var(--color-brand-500) 70%, var(--color-brand-700)); --color-success-600: #059669; --color-warning-600: #d97706;
   --color-success-50: #06281f; --color-warning-50: #2c2106; --color-danger-50: #330f12;
 }
 .dark body { background-color: var(--color-slate-50); }
@@ -126,8 +127,8 @@ input:-webkit-autofill, input:-webkit-autofill:hover, input:-webkit-autofill:foc
 .dark .active\:bg-slate-950:active { background-color: #050a18; }
 
 /* brand/semantic text on tinted backgrounds needs to flip to the light end of the scale */
-.dark .text-brand-700, .dark .text-brand-800, .dark .text-brand-900, .dark .hover\:text-brand-700:hover, .dark .group-hover\:text-brand-700 { color: #a5b4fc; }
-.dark .text-brand-600 { color: #8b93f8; }
+.dark .text-brand-700, .dark .text-brand-800, .dark .text-brand-900, .dark .hover\:text-brand-700:hover, .dark .group-hover\:text-brand-700 { color: var(--color-brand-300); }
+.dark .text-brand-600 { color: var(--color-brand-400); }
 .dark .text-success-700, .dark .text-emerald-700, .dark .text-emerald-900 { color: #6ee7b7; }
 .dark .text-success-600 { color: #34d399; }
 .dark .text-warning-700, .dark .text-amber-700, .dark .text-amber-900 { color: #fcd34d; }
@@ -141,11 +142,11 @@ input:-webkit-autofill, input:-webkit-autofill:hover, input:-webkit-autofill:foc
 .dark .border-amber-200 { border-color: #78350f; }
 .dark .border-sky-200 { border-color: #075985; }
 .dark .bg-emerald-100, .dark .bg-amber-100, .dark .bg-violet-100, .dark .bg-sky-100, .dark .bg-sky-50 { background-color: #1e2b40; }
-.dark .ring-brand-200 { --tw-ring-color: #3b3999; }
+.dark .ring-brand-200 { --tw-ring-color: var(--color-brand-800); }
 
 /* media & misc */
 .dark img { filter: brightness(0.9); }
-.dark ::selection { background: #4f46e5; color: #fff; }
+.dark ::selection { background: var(--color-brand-600); color: #fff; }
 .dark input:-webkit-autofill, .dark input:-webkit-autofill:hover, .dark input:-webkit-autofill:focus { -webkit-box-shadow: 0 0 0 1000px #0f172a inset; -webkit-text-fill-color: #f1f5f9; }
 .dark *::-webkit-scrollbar-thumb { background-color: #334155; }
 .dark *::-webkit-scrollbar-thumb:hover { background-color: #475569; }

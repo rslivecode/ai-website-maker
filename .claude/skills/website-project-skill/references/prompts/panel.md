@@ -33,13 +33,13 @@ TASKS
 2. web/src/api/: client functions for {{API IDs}} (base URL from VITE_API_URL, error shape mapped to field errors and toasts using the err.<CODE> texts from doc 07 §4).
 3. Build every screen above from its library source. Use the exact copy from doc 07. Custom parts only where the spec says "custom", built from ui/* per design-system.md.
 4. Every data screen: skeleton loading, empty state, error with retry, success toast. Every form: client validation matching the API schema, server field errors inline, disabled + spinner while submitting.
-{{5. Public panel only: title, meta description, canonical and OG tags per route from doc 07 §2; sitemap.xml and robots.txt.}}
-6. Tests named with their TC ID: component tests for {{key components/hooks}}; Playwright E2E for {{FLOW IDs}} using the seed users; axe check on every route of this panel.
+{{5. Public panel only: title, meta description, canonical and OG tags per route from doc 07 §2; sitemap.xml and robots.txt in web/public/. Pre-render every indexable public route at build time (scripts/prerender.mjs runs after vite build: an SSR entry rendered with react-dom/server inside StaticRouter, written to web/dist/<route>/index.html with that route's head tags), so search and social crawlers get the meta and OG tags without running JavaScript.}}
+6. Tests named with their TC ID: component tests for {{key components/hooks}}; Playwright E2E for {{FLOW IDs}} using the seed users; axe check on every route of this panel. Add this panel's key routes to lighthouserc.cjs.
 
 RULES
 - Library first, tokens only, lucide icons only. Light and dark mode both work.
 - Don't change the API. If a screen needs data no endpoint gives, write it under "Waiting for the Owner" as a change request and build everything else.
-- Only files in web/src/pages/{{panel folder}}, web/src/features/, web/src/api/ and e2e/. Don't edit other panels.
+- Edit only: web/src/pages/{{panel folder}}/, this panel's layout in web/src/app/, web/src/features/, web/src/api/, web/tests/, e2e/, lighthouserc.cjs{{, web/public/ and scripts/prerender.mjs (public panel)}}. You may add ui/* and blocks/* files copied from the library and adapt them to take props. Never edit another panel's pages or layout.
 
 DONE WHEN (every box needs evidence)
 [ ] Every SCR above is reachable at its route with real API data; web/src has no data/sample.js and nothing imports it (git grep "data/sample" -- web/src finds nothing).
@@ -47,6 +47,7 @@ DONE WHEN (every box needs evidence)
 [ ] No horizontal scroll at 375, 768 and 1280 px; dark mode has no white boxes or unreadable text; 0 console errors.
 [ ] axe: 0 serious or critical violations on every route of this panel.
 [ ] {{Public panel: Lighthouse mobile (npx @lhci/cli autorun) on {{key routes}} — Performance ≥ 90, Accessibility ≥ 95, Best Practices ≥ 90, SEO ≥ 90. Logged-in panels: Performance ≥ 85, Accessibility ≥ 95.}}
+[ ] {{Public panel: the built HTML of every indexable route (web/dist/<route>/index.html) already contains its title, meta description and og:title.}}
 [ ] Tests exist and pass for {{TC IDs}}.
 [ ] npm run ci passes.
 

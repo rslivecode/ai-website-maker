@@ -10,7 +10,7 @@ Last updated: YYYY-MM-DD · Size: <S / M / L> (<n> ENT, <n> API, <n> SCR in <n> 
 ## Planning
 | Step | Status |
 |---|---|
-| MCQ + clarity gate | ✅ D-001 … D-0xx |
+| MCQ + clarity gate | ✅ <n> decisions (02-prd.md Appendix A) |
 | Docs 01–07 | ✅ |
 | Phase plan + prompts | ✅ |
 | Trace check | ✅ `self-check.md` |
@@ -20,7 +20,7 @@ Last updated: YYYY-MM-DD · Size: <S / M / L> (<n> ENT, <n> API, <n> SCR in <n> 
 |---|---|---|---|---|
 | P01 | `prompts/P01-foundation.md` | repo, tooling, local CI, app shells | ✅ done | 2026-12-20 · `abc1234` |
 | P02 | `prompts/P02-backend-accounts.md` | auth, users, roles · ENT-001, ENT-002 | ◐ in progress | |
-| P03 | `prompts/P03-backend-bookings.md` | bookings, reviews · ENT-003…ENT-005 | ☐ todo | |
+| P03 | `prompts/P03-backend-bookings.md` | bookings, reviews · ENT-003, ENT-004, ENT-005 | ☐ todo | |
 | P04 | `prompts/P04-panel-public.md` | PNL-01 Public website · 7 screens | ☐ todo | |
 | P05 | `prompts/P05-panel-parent.md` | PNL-02 Parent panel · 6 screens | ☐ todo | |
 | P06 | `prompts/P06-panel-admin.md` | PNL-03 Admin panel · 5 screens | ☐ todo | |

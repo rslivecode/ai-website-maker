@@ -13,5 +13,5 @@ Use these numbers when writing NFRs in doc 02 and the "Done when" lists of the p
 | Web performance (logged-in panels) | Lighthouse mobile: Performance ≥ 85, Accessibility ≥ 95. | Lighthouse CI |
 | API performance | p95 < 500 ms for reads and < 800 ms for writes at the year-1 load (TECH-08), on the local production build with seed data. | k6 / autocannon |
 | Responsive and themes | No horizontal scroll at 375, 768 and 1280 px. Light and dark mode both readable. | Playwright viewports, screenshots |
-| Content | No lorem, sample data, "Acme" or TBD in the shipped app. All copy comes from doc 07. | `git grep -n -i -E "data/sample\|lorem\|acme\|TBD" -- web/src` finds nothing |
+| Content | No lorem, sample data, "Acme" or TBD in the shipped app. All copy comes from doc 07. | `git grep -n -i -e data/sample -e lorem -e acme -e TBD -- web/src` finds nothing |
 | Operations (launch) | Uptime check, error tracking, daily DB backup with one tested restore, rehearsed rollback. | launch report |

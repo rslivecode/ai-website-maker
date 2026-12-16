@@ -4,8 +4,8 @@
 
 ## Effect: roles split back out
 | Lean role | Splits into (separate owner per doc section) |
-| Project Manager | Project manager (STATUS, phases) · Scrum master (sprints) |
 |---|---|
+| Project Manager | Project manager (STATUS, phases) · Scrum master (sprints) |
 | Product Lead | Product Manager (scope, backlog) · Business Analyst (requirements, AC) · Data/Analytics (KPI, events) |
 | Architect | CTO/Tech lead · DB designer · API designer |
 | DevOps & Security | DevOps/SRE · Security reviewer |

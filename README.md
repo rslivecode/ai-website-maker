@@ -47,7 +47,7 @@ The agent will then:
 3. Write the plan into `project-docs/`, plus `AGENTS.md` and `CLAUDE.md` (the rules every later agent session loads).
 4. Tell you which prompt to paste next.
 
-## 3. Prompt 2: build, one phase per session
+## 3. Prompt 2: continue building, one phase per session
 
 Open a **new** agent session for every phase and paste this. It is the same text every time, and it also continues a phase that stopped halfway:
 

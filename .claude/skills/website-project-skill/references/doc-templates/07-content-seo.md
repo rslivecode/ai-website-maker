@@ -15,7 +15,7 @@ Lead: Brand, Content & SEO · With: UI/UX, Product Lead · Write it after docs 0
 ## 2. SEO (public routes only)
 | SCR | Route | Primary keyword | Title (≤ 60 chars) | Meta description (≤ 155 chars) | H1 | Index? |
 | SCR-001 | `/` | home tutor dhaka | … | … | … | yes |
-Technical: `sitemap.xml` (indexable routes only), `robots.txt`, canonical URLs, `<html lang>`, OG image (1200×630) per route group, JSON-LD type <Organization / Product / LocalBusiness / none>.
+Technical: indexable routes pre-rendered at build time (meta and OG tags in the served HTML), `sitemap.xml` (indexable routes only), `robots.txt`, canonical URLs, `<html lang>`, OG image (1200×630) per route group, JSON-LD type <Organization / Product / LocalBusiness / none>.
 
 ## 3. Page copy
 <One block per SCR, grouped by PNL. Public pages get full section copy. Panel pages get page title, intro line, table/column labels where non-obvious, primary CTA, empty state and error state.>

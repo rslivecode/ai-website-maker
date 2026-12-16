@@ -6,6 +6,7 @@ import { Dialog } from './overlays.jsx'
 import { Field, Input, ToggleGroup } from './forms.jsx'
 import { TimePicker } from './datetime.jsx'
 import { addDays, addMonths, fmtLong, fmtTime, fromIso, isoDate, monthGrid, monthLabel, sameDay, sameMonth, startOfDay, startOfWeek, toMinutes, WEEKDAYS } from '../lib/date.js'
+import { LOCALE } from '../lib/format.js'
 
 export const EVENT_COLORS = {
   brand: { chip: 'border-brand-600 bg-brand-50 text-brand-700', dot: 'bg-brand-600' },
@@ -78,7 +79,7 @@ export function FullCalendar({ events, onChange, defaultView = 'month', classNam
 
   const byDay = useMemo(() => { const m = {}; events.forEach((e) => (m[e.date] ||= []).push(e)); Object.values(m).forEach((l) => l.sort((a, b) => a.start.localeCompare(b.start))); return m }, [events])
   const step = (n) => setCursor(view === 'month' ? addMonths(cursor, n) : addDays(cursor, n * (view === 'week' ? 7 : 1)))
-  const title = view === 'month' ? monthLabel(cursor) : view === 'week' ? `${startOfWeek(cursor).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} – ${addDays(startOfWeek(cursor), 6).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}` : fmtLong(cursor)
+  const title = view === 'month' ? monthLabel(cursor) : view === 'week' ? `${startOfWeek(cursor).toLocaleDateString(LOCALE, { month: 'short', day: 'numeric' })} – ${addDays(startOfWeek(cursor), 6).toLocaleDateString(LOCALE, { month: 'short', day: 'numeric', year: 'numeric' })}` : fmtLong(cursor)
   const create = (date, start = '09:00') => { const h = toMinutes(start); const end = `${String(Math.min(23, Math.floor((h + 60) / 60))).padStart(2, '0')}:${String((h + 60) % 60).padStart(2, '0')}`; setDraft({ title: '', date: isoDate(date), start, end, color: 'brand' }) }
   const save = (e) => { onChange(e.id ? events.map((x) => (x.id === e.id ? e : x)) : [...events, { ...e, id: 'e' + Math.random().toString(36).slice(2, 8) }]); setDraft(null) }
   const del = (id) => { onChange(events.filter((e) => e.id !== id)); setDraft(null) }

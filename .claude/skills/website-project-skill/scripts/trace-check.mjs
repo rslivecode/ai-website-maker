@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Traceability checker for website-project-skill.
-// Usage: node trace-check.mjs <project-docs-dir> [--md]
+// Usage: node trace-check.mjs <project-docs-dir>
 // Rules: see references/doc-templates/traceability.md
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join, relative, basename } from 'node:path';
@@ -46,7 +46,7 @@ for (const file of files) {
       if (m && HOME[m[1]] && basename(file).startsWith(HOME[m[1]])) {
         const rowRefs = new Set(ids.filter((x) => x !== first));
         if (defs.has(first)) dupes.push(`${first} defined at ${defs.get(first).loc} and ${loc}`);
-        else defs.set(first, { loc, refs: rowRefs });
+        else defs.set(first, { loc, refs: rowRefs, dropped: /Status:\s*Dropped\b/i.test(line) });
         rowRefs.forEach((r) => refs.has(r) ? refs.get(r).push(loc) : refs.set(r, [loc]));
         return;
       }
@@ -56,10 +56,11 @@ for (const file of files) {
 }
 
 const type = (id) => id.split('-')[0];
-const ofType = (t) => [...defs.keys()].filter((k) => type(k) === t);
+// Rows marked "Status: Dropped" stay defined (references to them are valid) but are skipped by the coverage rules.
+const ofType = (t) => [...defs.keys()].filter((k) => type(k) === t && !defs.get(k).dropped);
 // rows of type T that reference id
 const referencedBy = (id, types) =>
-  [...defs.entries()].some(([k, v]) => types.includes(type(k)) && v.refs.has(id));
+  [...defs.entries()].some(([k, v]) => !v.dropped && types.includes(type(k)) && v.refs.has(id));
 const rowHas = (id, types) => [...defs.get(id).refs].some((r) => types.includes(type(r)));
 
 const errors = [];
@@ -78,6 +79,8 @@ rule('AC→TC', ofType('AC').filter((x) => !referencedBy(x, ['TC'])), 'has no te
 rule('US→TC', ofType('US').filter((x) => !referencedBy(x, ['TC'])), 'has no test case');
 rule('SCR→FR', ofType('SCR').filter((x) => !rowHas(x, ['FR'])), 'row links no FR');
 rule('SCR→PNL', ofType('SCR').filter((x) => [...defs.get(x).refs].filter((r) => type(r) === 'PNL').length !== 1), 'row must link exactly one PNL');
+rule('FLOW→FR', ofType('FLOW').filter((x) => !rowHas(x, ['FR'])), 'row links no FR');
+rule('FLOW→SCR', ofType('FLOW').filter((x) => !rowHas(x, ['SCR'])), 'row links no SCR');
 rule('PNL←SCR', ofType('PNL').filter((x) => !referencedBy(x, ['SCR'])), 'has no screen');
 if (files.some((f) => basename(f).startsWith('07'))) {
   rule('SCR→COPY', ofType('SCR').filter((x) => !(refs.get(x) || []).some((l) => l.startsWith('07'))), 'has no copy in 07-content-seo.md');
@@ -103,7 +106,8 @@ const count = Object.keys(HOME).map((t) => `${t}:${ofType(t).length}`).join('  '
 const tcFor = (id) => [...defs.entries()].filter(([k, v]) => type(k) === 'TC' && v.refs.has(id)).map(([k]) => k);
 const lines = [];
 lines.push(`# Trace check — ${new Date().toISOString().slice(0, 10)}`);
-lines.push('', `Files: ${files.length}  ·  IDs → ${count}`, '');
+const droppedN = [...defs.values()].filter((v) => v.dropped).length;
+lines.push('', `Files: ${files.length}  ·  IDs → ${count}${droppedN ? `  ·  dropped: ${droppedN}` : ''}`, '');
 lines.push(errors.length ? `## ❌ ${errors.length} error(s)` : '## ✅ All traceability rules pass');
 errors.forEach((e) => lines.push(`- ${e}`));
 if (warns.length) { lines.push('', '## Warnings'); warns.forEach((w) => lines.push(`- ${w}`)); }

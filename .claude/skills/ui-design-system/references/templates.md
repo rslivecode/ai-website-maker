@@ -16,7 +16,7 @@ Four complete, interactive sites in `library/src/templates/`. They are **composi
 ## Turning a template into a real project
 1. Copy the template + the blocks/ui files it imports (follow imports transitively; see `setup.md`).
 2. Replace `TemplateBar`, sample data (no import of `data/sample.js` may remain), brand (`Logo name`), nav links, copy.
-3. Replace internal `view`/`page` state with real routing when the project has real URLs (react-router; the library uses `HashRouter` only so the static build runs anywhere — you may switch to `BrowserRouter`).
+3. Replace internal `view`/`page` state with real routing when the project has real URLs (react-router with `BrowserRouter`; the library uses `HashRouter` only so its static preview build runs anywhere).
 4. Connect real data (API/DB) to `DataTable`, `StatCards`, charts; keep the loading/empty/error states (`DataTable state="loading|empty|error"`, `ChartCard state=...`, `StateTabs` pattern).
 5. Remove sections/pages the project does not need rather than leaving fake ones.
 

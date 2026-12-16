@@ -121,7 +121,7 @@ export function PieChartView({ data, donut, center }) {
   return (
     <div className="relative h-full w-full">
       <Chart><PieChart>
-        {tip()}<Pie data={data} dataKey="value" nameKey="name" innerRadius={donut ? '58%' : 0} outerRadius="82%" paddingAngle={donut ? 3 : 1} stroke="#fff" strokeWidth={2}>{data.map((d, i) => <Cell key={d.name} fill={CHART_COLORS[i % 6]} />)}</Pie>
+        {tip()}<Pie data={data} dataKey="value" nameKey="name" innerRadius={donut ? '58%' : 0} outerRadius="82%" paddingAngle={donut ? 3 : 1} stroke="var(--surface)" strokeWidth={2}>{data.map((d, i) => <Cell key={d.name} fill={CHART_COLORS[i % 6]} />)}</Pie>
         <Legend verticalAlign="bottom" iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 12 }} formatter={(v) => <span style={{ color: 'var(--chart-text)' }}>{v}</span>} />
       </PieChart></Chart>
       {donut && center && <div className="pointer-events-none absolute inset-x-0 top-[38%] text-center"><p className="text-2xl font-bold text-slate-900">{center.value}</p><p className="text-xs text-slate-500">{center.label}</p></div>}
@@ -142,13 +142,13 @@ export function RadialChartView({ data }) {
 export function ComposedChartView({ data, xKey = 'month' }) {
   return (
     <Chart><ComposedChart data={data} margin={{ left: -8, right: 8, top: 8 }}>{grid}<XAxis dataKey={xKey} {...axis} /><YAxis {...axis} tickFormatter={fmtK} width={48} />{tip((v) => '$' + v.toLocaleString())}
-      <Bar dataKey="revenue" name="Revenue" fill="#4f46e5" radius={[4, 4, 0, 0]} maxBarSize={30} /><Bar dataKey="expenses" name="Expenses" fill="#c7d2fe" radius={[4, 4, 0, 0]} maxBarSize={30} /><Line type="monotone" dataKey="profit" name="Profit" stroke="#0d9488" strokeWidth={2.5} dot={{ r: 3 }} /></ComposedChart></Chart>
+      <Bar dataKey="revenue" name="Revenue" fill={CHART_COLORS[0]} radius={[4, 4, 0, 0]} maxBarSize={30} /><Bar dataKey="expenses" name="Expenses" fill={CHART_COLORS[0]} fillOpacity={0.3} radius={[4, 4, 0, 0]} maxBarSize={30} /><Line type="monotone" dataKey="profit" name="Profit" stroke={CHART_COLORS[1]} strokeWidth={2.5} dot={{ r: 3 }} /></ComposedChart></Chart>
   )
 }
 export function ScatterChartView({ data }) {
   return (
     <Chart><ScatterChart margin={{ left: -8, right: 12, top: 8 }}><CartesianGrid stroke="var(--chart-grid)" strokeDasharray="3 3" /><XAxis type="number" dataKey="spend" name="Ad spend" {...axis} tickFormatter={(v) => '$' + fmtK(v)} /><YAxis type="number" dataKey="conversions" name="Conversions" {...axis} width={48} /><ZAxis dataKey="size" range={[40, 180]} />
-      <RTooltip cursor={{ strokeDasharray: '3 3' }} content={<ChartTooltip />} /><Scatter data={data} name="Campaigns" fill="#4f46e5" fillOpacity={0.65} /></ScatterChart></Chart>
+      <RTooltip cursor={{ strokeDasharray: '3 3' }} content={<ChartTooltip />} /><Scatter data={data} name="Campaigns" fill={CHART_COLORS[0]} fillOpacity={0.65} /></ScatterChart></Chart>
   )
 }
 export function FunnelChartView({ data }) {
@@ -194,7 +194,7 @@ export function Heatmap({ data, hours = ['8a', '9a', '10a', '11a', '12p', '1p', 
 }
 
 /* ───── Sparkline (for stat cards) ───── */
-export function Sparkline({ data, color = '#4f46e5', height = 36 }) {
+export function Sparkline({ data, color = CHART_COLORS[0], height = 36 }) {
   const id = useId().replace(/:/g, '')
   return (
     <div style={{ height }} aria-hidden className="w-full"><Chart><AreaChart data={data.map((v, i) => ({ i, v }))} margin={{ top: 2, bottom: 2, left: 0, right: 0 }}><defs><linearGradient id={id} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={color} stopOpacity={0.3} /><stop offset="1" stopColor={color} stopOpacity={0} /></linearGradient></defs><Area type="monotone" dataKey="v" stroke={color} strokeWidth={2} fill={`url(#${id})`} isAnimationActive={false} /></AreaChart></Chart></div>

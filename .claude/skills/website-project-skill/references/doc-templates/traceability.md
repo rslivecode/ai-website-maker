@@ -25,7 +25,7 @@
 1. An ID is **defined** by being the **first cell of a table row in its home file**. Define each ID exactly once.
 2. Links go in the same row, written as plain IDs, comma-separated (e.g. `BR-001, BR-003`). Ranges like `FR-001..005` are **not allowed**.
 3. Mentioning an ID anywhere else (other docs, prompts, matrix) is a reference. Every reference must point to a defined ID.
-4. Number IDs sequentially, with no gaps or reuse. If something is cut, mark the row `Status: Dropped (D-0xx)` instead of deleting it.
+4. Number IDs sequentially, with no gaps or reuse. If something is cut, mark the row `Status: Dropped (D-0xx)` instead of deleting it. The trace check keeps a dropped ID valid for references and skips it in the coverage rules.
 
 ## Required chain (checked by `scripts/trace-check.mjs`)
 - Every `KPI` is referenced by at least one `BR` row.
@@ -34,6 +34,7 @@
 - Every `NFR` is referenced by at least one `TC` row.
 - Every `AC` and every `US` is referenced by at least one `TC` row.
 - Every `SCR` and `API` row references at least one `FR`. Every `ENT` is referenced by at least one `API` row.
+- Every `FLOW` row references at least one `FR` and at least one `SCR`.
 - Every `SCR` row references exactly one `PNL`, and every `PNL` is referenced by at least one `SCR` row.
 - Every `SCR` appears in `07-content-seo.md` (its copy).
 - Every `FR`, `NFR`, `PNL`, `SCR`, `ENT`, `API` and `TC` appears in at least one `prompts/P*.md`.

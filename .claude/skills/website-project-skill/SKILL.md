@@ -41,7 +41,7 @@ You act as a small professional office team made of 10 roles (`references/roles/
 ## Workflow
 
 ### 1. Intake
-If `project-docs/STATUS.md` already exists, this is not a new project: go to **Change request / new feature** below, or tell the user to paste the "Next phase" prompt from the README.
+If `project-docs/STATUS.md` already exists, this is not a new project: go to **Change request / new feature** below, or tell the user to paste the "Continue building" prompt from the README.
 
 Otherwise, read the user's idea and tech notes. Reply with:
 - **Summary**: 4–6 bullets in your own words.
@@ -111,13 +111,13 @@ After doc 07, the Project Manager counts ENT, API and SCR per PNL and splits the
 
 ### 6. Prompts and agent files
 1. For every row of the phase table, write `project-docs/prompts/PNN-<slug>.md` from its template (`foundation.md`, `backend.md`, `panel.md`, `launch.md`) inside the frame from `prompts/common.md`. Each file is copy-ready: one `text` box with the whole prompt, real IDs, no `{{…}}` left.
-2. Write `AGENTS.md` and `CLAUDE.md` in the project root from `product/agents-file.md`, filled with this project's stack, host and commands.
+2. Write `AGENTS.md` and `CLAUDE.md` in the project root from `product/agents-file.md`, filled with this project's stack, host and commands. If either file already exists, keep its content: add the rules to `AGENTS.md` as a new section, and add the line `@AGENTS.md` to `CLAUDE.md` only if it is missing.
 
 ### 7. Self-check and handoff
 Run `node <this-skill>/scripts/trace-check.mjs project-docs`. Fix every error, re-run, and save the final output as `project-docs/self-check.md`. Then tell the user, in Banglish:
 - which files were created, the ID counts, and that the trace check passed;
 - the phase list from STATUS.md (one line each);
-- exactly what to do next: "Notun agent session khulun, `project-docs/prompts/P01-foundation.md` er box-er prompt ta copy kore paste korun. Protita phase shesh hole agent porer prompt-er naam bole dibe (ba README-er 'Next phase' prompt ta use korun)."
+- exactly what to do next: "Notun agent session khulun, `project-docs/prompts/P01-foundation.md` er box-er prompt ta copy kore paste korun. Protita phase shesh hole agent porer prompt-er naam bole dibe (ba README-er 'Continue building' prompt ta use korun)."
 
 ## Change request / new feature
 Use this when `project-docs/STATUS.md` exists and the Owner wants to change scope, brand, stack or add a feature.

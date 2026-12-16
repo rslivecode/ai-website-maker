@@ -271,8 +271,8 @@ export function CTA() {
     <Band>
       <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-brand-600 to-violet-700 px-6 py-14 text-center text-white sm:px-12">
         <div className="absolute -right-10 -top-10 h-48 w-48 rounded-full bg-white/10" aria-hidden /><div className="absolute -bottom-16 -left-10 h-56 w-56 rounded-full bg-white/10" aria-hidden />
-        <h2 className="relative text-3xl font-bold tracking-tight sm:text-4xl">Ready to get started?</h2><p className="relative mx-auto mt-3 max-w-xl text-[#e0e7ff]">Join 12,000+ teams already building with Acme. Free for 14 days.</p>
-        <div className="relative mt-8 flex flex-wrap justify-center gap-3"><Button size="lg" className="bg-[#ffffff] text-[#4338ca] hover:bg-[#eef2ff] active:bg-[#e0e7ff]">Start free trial</Button><Button size="lg" variant="ghost" className="text-white hover:bg-white/15 active:bg-white/25">Talk to sales</Button></div>
+        <h2 className="relative text-3xl font-bold tracking-tight sm:text-4xl">Ready to get started?</h2><p className="relative mx-auto mt-3 max-w-xl text-white/85">Join 12,000+ teams already building with Acme. Free for 14 days.</p>
+        <div className="relative mt-8 flex flex-wrap justify-center gap-3"><Button size="lg" className="bg-[#ffffff] text-[var(--color-brand-700)] hover:bg-[#f1f5f9] active:bg-[#e2e8f0]">Start free trial</Button><Button size="lg" variant="ghost" className="text-white hover:bg-white/15 active:bg-white/25">Talk to sales</Button></div>
       </div>
     </Band>
   )

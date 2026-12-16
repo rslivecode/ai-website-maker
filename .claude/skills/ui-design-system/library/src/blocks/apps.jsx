@@ -5,7 +5,7 @@ import { Button, Badge, Avatar, Placeholder, Separator } from '../ui/base.jsx'
 import { Field, Input, Textarea, DropSelect, SearchInput } from '../ui/forms.jsx'
 import { Stepper } from '../ui/flow.jsx'
 import { useToast } from '../ui/overlays.jsx'
-import { money } from '../lib/format.js'
+import { money, LOCALE } from '../lib/format.js'
 import { printElement } from './documents.jsx'
 
 const Qty = ({ q, set, name }) => (
@@ -161,7 +161,7 @@ export function AttendanceSheet() {
   return (
     <div className="rounded-xl border border-slate-200 bg-white">
       <div className="flex flex-wrap items-center gap-3 border-b border-slate-200 p-4">
-        <div className="mr-auto"><h3 className="font-semibold">Class 8-B · Mathematics</h3><p className="text-sm text-slate-500">{new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}</p></div>
+        <div className="mr-auto"><h3 className="font-semibold">Class 8-B · Mathematics</h3><p className="text-sm text-slate-500">{new Date().toLocaleDateString(LOCALE, { weekday: 'long', month: 'long', day: 'numeric' })}</p></div>
         <SearchInput value={q} onChange={(e) => setQ(e.target.value)} placeholder="Find student…" aria-label="Find student" className="w-48" />
         <Button variant="outline" size="sm" onClick={() => { setMark(all()); setSaved(false) }}>Mark all present</Button>
       </div>
