@@ -286,7 +286,7 @@ export function MenuItems({ items, onClose, className }) {
         return (
           <button key={i} role={it.checked !== undefined ? 'menuitemcheckbox' : 'menuitem'} aria-checked={it.checked} disabled={it.disabled} type="button"
             onClick={() => { it.onSelect?.(); onClose?.() }} onMouseEnter={(e) => !it.disabled && e.currentTarget.focus({ preventScroll: true })}
-            className={cn('flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-left text-sm focus:bg-slate-100 focus:outline-none disabled:cursor-not-allowed disabled:opacity-40', it.destructive ? 'text-danger-600 focus:bg-danger-50' : 'text-slate-700 hover:bg-slate-100')}>
+            className={cn('flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-left text-sm font-medium focus:bg-slate-100 focus:outline-none disabled:cursor-not-allowed disabled:opacity-40', it.destructive ? 'text-danger-600 focus:bg-danger-50' : 'text-slate-700 hover:bg-slate-100')}>
             {it.checked !== undefined ? <Check size={16} className={cn(!it.checked && 'opacity-0')} aria-hidden /> : Icon && <Icon size={16} className="shrink-0 text-slate-500" aria-hidden />}
             <span className="flex-1">{it.label}</span>
             {it.shortcut && <span className="text-xs text-slate-500">{it.shortcut}</span>}

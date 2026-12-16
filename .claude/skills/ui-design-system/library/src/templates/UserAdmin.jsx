@@ -23,7 +23,7 @@ const Dashboard = () => (
 
 export default function UserAdmin() {
   return (
-    <AdminShell current="user-admin" brand={<Logo />} badge="Workspace" user={{ name: 'Amelia Hart', role: 'Account owner' }} sections={sections} pages={{
+    <AdminShell current="user-admin" brand={<Logo />} user={{ name: 'Amelia Hart', role: 'Account owner' }} sections={sections} pages={{
       Dashboard: <Dashboard />,
       Orders: <><D.FilterToolbar /><D.OrdersTable /></>,
       Reports: <D.Reports />,

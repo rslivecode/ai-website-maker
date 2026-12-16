@@ -257,7 +257,7 @@ function TwoFactor()
 
 ## blocks/dashboard.jsx
 ```
-function DashboardHeader({ title = 'Dashboard', crumbs, actions, onMenu })
+function DashboardHeader({ title = 'Dashboard', crumbs, actions, onMenu })  // crumbs optional: use only for deep, nested pages; the title already names the page
 function Welcome({ name = 'Amelia' })
 function StatCards({ loading })
 function AnalyticsOverview()
@@ -316,5 +316,5 @@ function StoreLocator()
 ## templates/shared.jsx
 ```
 function TemplateBar({ current })
-function AdminShell({ current, brand, badge, sections, pages, user, defaultPage })
+function AdminShell({ current, brand, sections, pages, user, defaultPage })
 ```

@@ -204,7 +204,7 @@ export function Sparkline({ data, color = CHART_COLORS[0], height = 36 }) {
 /* Basic data table used for "view as table" accessible alternative */
 export function MiniTable({ rows, cols }) {
   return (
-    <table className="w-full text-left text-xs"><thead className="sticky top-0 bg-white text-slate-500"><tr>{cols.map((c) => <th key={c.key} className="border-b border-slate-200 px-2 py-2 font-medium">{c.label}</th>)}</tr></thead>
+    <table className="w-full text-left text-xs"><thead className="sticky top-0 bg-white text-slate-500"><tr>{cols.map((c) => <th key={c.key} className="border-b border-slate-200 px-2 py-2 font-semibold">{c.label}</th>)}</tr></thead>
       <tbody>{rows.map((r, i) => <tr key={i} className="border-b border-slate-100">{cols.map((c) => <td key={c.key} className="px-2 py-1.5 tabular-nums text-slate-700">{c.fmt ? c.fmt(r[c.key]) : r[c.key]}</td>)}</tr>)}</tbody></table>
   )
 }

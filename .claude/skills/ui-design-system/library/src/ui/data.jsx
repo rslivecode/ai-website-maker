@@ -14,7 +14,7 @@ export const Table = ({ children, className, caption }) => (
 )
 export const THead = ({ children }) => <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-600">{children}</thead>
 export const TH = ({ children, className, sort, onSort, ...p }) => (
-  <th scope="col" aria-sort={sort === 'asc' ? 'ascending' : sort === 'desc' ? 'descending' : onSort ? 'none' : undefined} className={cn('whitespace-nowrap px-4 py-3', className)} {...p}>
+  <th scope="col" aria-sort={sort === 'asc' ? 'ascending' : sort === 'desc' ? 'descending' : onSort ? 'none' : undefined} className={cn('whitespace-nowrap px-4 py-3 font-semibold', className)} {...p}>
     {onSort ? <button type="button" onClick={onSort} className="inline-flex min-h-6 items-center gap-1.5 uppercase tracking-wide hover:text-slate-900">{children}{sort === 'asc' ? <ArrowUp size={12} /> : sort === 'desc' ? <ArrowDown size={12} /> : <ArrowUpDown size={12} className="opacity-50" />}</button> : children}
   </th>
 )

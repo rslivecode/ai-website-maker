@@ -182,7 +182,7 @@ Headers, stat cards, analytics, user and role management, settings and notificat
 
 | Section id | Title | What it is | Keywords | Demo source |
 |---|---|---|---|---|
-| `dash-header` | Dashboard Header | Breadcrumb, search, notification popover and account menu. | topbar | ? |
+| `dash-header` | Dashboard Header | Page title, search, notification popover and account menu. | topbar | ? |
 | `dash-sidebar` | Dashboard Sidebar | Collapsible navigation with sections, badges and user footer. | nav | ? |
 | `welcome` | Welcome / Greeting | Personalized greeting with key call-outs. |  | ? |
 | `stat-cards` | Statistics Cards | KPIs with trend and sparkline, with a loading skeleton. | kpi metrics | src/preview/pages/dashboard-blocks.jsx |

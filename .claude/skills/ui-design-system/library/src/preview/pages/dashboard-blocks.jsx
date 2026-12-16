@@ -11,7 +11,7 @@ const P = ({ children, label, pad = true }) => <BlockFrame label={label}><div cl
 const mk = (id, title, description, node, keywords) => ({ id, title, description, keywords, render: () => node })
 
 export const sections = [
-  mk('dash-header', 'Dashboard Header', 'Breadcrumb, search, notification popover and account menu.', <BlockFrame><div className="min-h-[26rem]"><D.DashboardHeader title="Overview" crumbs={[{ label: 'Home' }, { label: 'Dashboard' }]} /></div></BlockFrame>, 'topbar'),
+  mk('dash-header', 'Dashboard Header', 'Page title, search, notification popover and account menu.', <BlockFrame><div className="min-h-[26rem]"><D.DashboardHeader title="Overview" /></div></BlockFrame>, 'topbar'),
   mk('dash-sidebar', 'Dashboard Sidebar', 'Collapsible navigation with sections, badges and user footer.', <BlockFrame><div className="h-[30rem]"><Sidebar className="h-full" brand={<Logo />} sections={D.dashNav} footer={(c) => <div className="flex items-center gap-3"><Avatar name="Amelia Hart" size="sm" />{!c && <div className="min-w-0 text-sm"><p className="truncate font-medium">Amelia Hart</p><p className="truncate text-xs text-slate-500">Admin</p></div>}</div>} /></div></BlockFrame>, 'nav'),
   mk('welcome', 'Welcome / Greeting', 'Personalized greeting with key call-outs.', <P><D.Welcome /></P>),
   { id: 'stat-cards', title: 'Statistics Cards', description: 'KPIs with trend and sparkline, with a loading skeleton.', keywords: 'kpi metrics', render: () => <StateTabs states={['ready', 'loading']}>{(s) => <P><D.StatCards loading={s === 'loading'} /></P>}</StateTabs> },

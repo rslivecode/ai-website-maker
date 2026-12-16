@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react'
 import { motion } from 'framer-motion'
-import { Bell, Search, Plus, ArrowUpRight, ArrowDownRight, DollarSign, Users, ShoppingCart, Activity, FileText, UserPlus, Upload, Download, Settings, Shield, Check, CheckCheck, Trash2, Filter, X, LayoutDashboard, BarChart3, CreditCard, Inbox, HelpCircle, Mail, Globe, Database, Key, MoreHorizontal, AlertTriangle, MessageSquare, Package, Sun, Moon } from 'lucide-react'
+import { Bell, Search, Plus, ArrowUpRight, ArrowDownRight, DollarSign, Users, ShoppingCart, Activity, FileText, UserPlus, Upload, Download, Settings, Shield, Check, CheckCheck, Trash2, Filter, X, LayoutDashboard, BarChart3, CreditCard, Inbox, HelpCircle, User, Mail, Globe, Database, Key, MoreHorizontal, AlertTriangle, MessageSquare, Package, Sun, Moon } from 'lucide-react'
 import { cn } from '../lib/cn.js'
 import { Button, Badge, Avatar, Card, CardHeader, CardTitle, CardDescription, CardContent, Item, Progress, Kbd, EmptyState, Skeleton, Alert } from '../ui/base.jsx'
 import { Field, Input, InputGroup, DropSelect, Select, Switch, Checkbox, SearchInput, Textarea, ToggleGroup } from '../ui/forms.jsx'
@@ -13,18 +13,20 @@ import { money, compact, CHART_COLORS as C, LOCALE } from '../lib/format.js'
 import { statusBadge } from '../preview/pages/data-display.jsx'
 
 /* ───────── Dashboard header ───────── */
-export function DashboardHeader({ title = 'Dashboard', crumbs, actions, onMenu }) {
+const defaultAccountMenu = [{ label: 'Profile', icon: User }, { label: 'Settings', icon: Settings }, { label: 'Help', icon: HelpCircle }, { separator: true }, { label: 'Sign out', destructive: true }]
+
+export function DashboardHeader({ title = 'Dashboard', crumbs, actions, onMenu, user = { name: 'Amelia Hart' }, menuItems = defaultAccountMenu }) {
   const [unread, setUnread] = useState(3)
   return (
     <header className="flex min-h-16 flex-wrap items-center gap-3 border-b border-slate-200 bg-white px-4 py-2 sm:px-6">
-      <div className="min-w-0 flex-1">{crumbs && <Breadcrumb items={crumbs} />}<h1 className="truncate text-lg font-semibold">{title}</h1></div>
+      <div className="min-w-0 flex-1">{crumbs?.length > 1 && <Breadcrumb items={crumbs} />}<h1 className="truncate text-lg font-semibold">{title}</h1></div>
       <SearchInput className="hidden w-64 md:flex" placeholder="Search…" />
       {actions}
       <Popover align="end" label="Notifications" trigger={<Button variant="ghost" size="icon" aria-label={`Notifications, ${unread} unread`} className="relative"><Bell size={18} />{unread > 0 && <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-danger-600 ring-2 ring-white" />}</Button>} className="w-80 p-0">
         <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3"><p className="text-sm font-semibold">Notifications</p><button type="button" className="text-xs font-medium text-brand-600" onClick={() => setUnread(0)}>Mark all read</button></div>
         <ul>{activity.slice(0, 3).map((a, i) => <li key={a.id} className="flex gap-3 border-b border-slate-100 px-4 py-3 last:border-0"><Avatar name={a.who} size="sm" /><p className="text-sm text-slate-600"><span className="font-medium text-slate-900">{a.who}</span> {a.what} <span className="font-medium text-slate-900">{a.target}</span><span className="block text-xs text-slate-500">{a.time}</span></p>{i < unread && <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-brand-600" />}</li>)}</ul>
       </Popover>
-      <DropdownMenu align="end" trigger={<button type="button" aria-label="Account menu" className="rounded-full"><Avatar name="Amelia Hart" size="sm" status="online" /></button>} items={[{ label: 'Profile', icon: Users }, { label: 'Settings', icon: Settings }, { label: 'Help', icon: HelpCircle }, { separator: true }, { label: 'Sign out', destructive: true }]} />
+      <DropdownMenu align="end" trigger={<button type="button" aria-label="Account menu" className="rounded-full"><Avatar name={user.name} size="sm" status="online" /></button>} items={menuItems} />
     </header>
   )
 }
@@ -130,7 +132,7 @@ export function OrdersTable() {
     { key: 'customer', header: 'Customer', render: (r) => <div className="flex items-center gap-2"><Avatar name={r.customer} size="xs" />{r.customer}</div> },
     { key: 'date', header: 'Date' }, { key: 'items', header: 'Items', className: 'text-right' },
     { key: 'status', header: 'Status', render: (r) => statusBadge(r.status) },
-    { key: 'total', header: 'Total', className: 'text-right tabular-nums font-medium text-slate-900', render: (r) => money(r.total) },
+    { key: 'total', header: 'Total', className: 'text-right tabular-nums', render: (r) => <span className="font-medium text-slate-900">{money(r.total)}</span> },
   ]
   return <Card className="p-4"><div className="mb-4 flex items-center justify-between"><div><h3 className="h4">Recent orders</h3><p className="muted">Manage and track customer orders</p></div></div><DataTable caption="Orders" columns={cols} rows={orders} rowKey="id" pageSize={5} searchKeys={['id', 'customer']} filterKey="status" filterOptions={['Delivered', 'Shipped', 'Processing', 'Cancelled'].map((x) => ({ value: x, label: x }))} /></Card>
 }

@@ -67,12 +67,12 @@ const Health = () => (
 )
 const Audit = () => (
   <Card className="p-4"><div className="mb-4"><h3 className="h4">Audit log</h3><p className="muted">Immutable record of administrative actions</p></div>
-    <DataTable caption="Audit log" rows={audit} pageSize={5} searchKeys={['actor', 'action', 'target']} columns={[{ key: 'time', header: 'Time', className: 'whitespace-nowrap font-mono text-xs' }, { key: 'actor', header: 'Actor' }, { key: 'action', header: 'Action', render: (r) => <span className="font-medium text-slate-900">{r.action}</span> }, { key: 'target', header: 'Target' }, { key: 'ip', header: 'IP', className: 'font-mono text-xs' }]} /></Card>
+    <DataTable caption="Audit log" rows={audit} pageSize={5} searchKeys={['actor', 'action', 'target']} columns={[{ key: 'time', header: 'Time', className: 'whitespace-nowrap', render: (r) => <span className="font-mono text-xs">{r.time}</span> }, { key: 'actor', header: 'Actor' }, { key: 'action', header: 'Action', render: (r) => <span className="font-medium text-slate-900">{r.action}</span> }, { key: 'target', header: 'Target' }, { key: 'ip', header: 'IP', className: 'font-mono text-xs' }]} /></Card>
 )
 
 export default function SuperAdmin() {
   return (
-    <AdminShell current="super-admin" brand={<Logo name="Acme Core" />} badge="Super Admin" user={{ name: 'Root Admin', role: 'Platform owner' }} sections={sections} pages={{
+    <AdminShell current="super-admin" brand={<Logo name="Acme Core" />} user={{ name: 'Root Admin', role: 'Platform owner' }} sections={sections} pages={{
       Overview: <Overview />, Tenants: <Tenants />, Users: <D.UserManagement />, Roles: <D.RolePermissions />, Analytics: <Analytics />,
       'System health': <Health />, 'Audit log': <Audit />, Notifications: <div className="mx-auto max-w-3xl"><D.NotificationCenter /></div>, Settings: <D.SystemSettings />,
     }} />

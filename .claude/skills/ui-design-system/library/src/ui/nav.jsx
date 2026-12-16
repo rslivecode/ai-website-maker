@@ -193,6 +193,7 @@ export function Navbar({ logo, links, actions, sticky, className, activeLink, mo
 export function Sidebar({ brand, sections, footer, active, onSelect, collapsible = true, className, defaultCollapsed = false }) {
   const [collapsed, setCollapsed] = useState(defaultCollapsed)
   const [cur, setCur] = useState(active ?? sections[0].items[0].label)
+  useEffect(() => { if (active !== undefined) setCur(active) }, [active])
   const sel = (l) => { setCur(l); onSelect?.(l) }
   return (
     <aside aria-label="Sidebar" className={cn('flex shrink-0 flex-col border-r border-slate-200 bg-white transition-[width] duration-200', collapsed ? 'w-[4.5rem]' : 'w-64', className)}>
