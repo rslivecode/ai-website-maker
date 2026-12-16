@@ -109,7 +109,7 @@ export default function PreviewShell() {
       </header>
       <Sheet open={drawer} onClose={() => setDrawer(false)} side="left" title="UI Library" className="!w-80"><div className="-m-5 h-[calc(100vh-5rem)]"><SideNav activeSection={active} onNavigate={() => setDrawer(false)} /></div></Sheet>
       <div className="lg:pl-72">
-        <main id="main" tabIndex={-1} className="mx-auto max-w-6xl px-4 py-8 sm:px-8 sm:py-10 focus:outline-none">
+        <main id="main" tabIndex={-1} className="mx-auto w-full max-w-[90rem] px-4 py-8 sm:px-6 sm:py-10 xl:px-8 focus:outline-none">
           <Outlet />
         </main>
       </div>
