@@ -11,8 +11,10 @@ Lead: DevOps & Security · With: QA · Uses: `product/local-ci.md`, `product/qua
 
 ## 2. Local CI and deploy
 | Stage | Trigger | Steps | Blocks |
-| Quick check | while coding | `npm run ci:quick`: lint → unit | next task |
-| Full CI | end of every phase + git pre-push hook | `npm run ci`: lint → unit + integration → build → e2e + axe → audit (`npm run ci:launch` adds Lighthouse + load test) | the push |
+| Quick check | every task | `npm run ci:quick`: lint → unit + integration → build → bundle budget | next task |
+| Spec check | every task with E2E | `npm run e2e -- <spec>` (desktop, parallel, fresh `app_e2e`); `npm run e2e:failed` while fixing | the commit |
+| Full CI | once at the end of every phase | `npm run ci`: quick steps → e2e + axe (desktop + mobile) → audit (`npm run ci:launch` adds Lighthouse + load test) | the phase |
+| Pre-push | git pre-push hook | `ci.mjs --verify`: passes at once if full CI passed on this exact code (docs-only commits allowed), else runs the full CI | the push |
 | Deploy production | push to `main` after launch approval | <host auto-deploy, or `npm run deploy`>: backup DB → migrate → deploy → `npm run smoke -- <url>` | — |
 <Name the actual host and how it deploys (D-0xx). Before the Owner approves the first deploy, production is not connected.>
 

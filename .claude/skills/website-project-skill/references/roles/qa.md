@@ -13,7 +13,7 @@
 |---|---|---|
 | Unit | Vitest (web), Vitest/Jest or PHPUnit (api) | services, utils, validation |
 | API integration | Supertest or HTTP tests against a test DB | every API-: happy path, validation, auth |
-| E2E | Playwright (Chromium + mobile viewport) | every primary FLOW- |
+| E2E | Playwright, parallel: Desktop Chromium runs everything; Pixel 7 runs `@mobile` tests (per-panel responsive spec + every FLOW happy path) | every primary FLOW- |
 | Accessibility | @axe-core/playwright on key SCR- | NFR a11y |
 | Performance | Lighthouse CI on key pages, plus a simple load script | NFR perf |
 
@@ -27,4 +27,5 @@
 - The launch report has evidence (test name + local CI output, screenshot path or live URL) for every AC.
 
 ## Red flags
+- A test that only passes when run alone or in a fixed order, uses a hard-coded value that another test or the seed also uses, or waits with a fixed sleep.
 - An AC like "works well" or "fast". Send it back to the Product Lead for a number.

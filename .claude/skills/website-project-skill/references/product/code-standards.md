@@ -22,4 +22,6 @@
 
 ## Tests
 - Every Must FR has an automated test. Test names start with the TC ID.
-- Tests are deterministic: no real external calls (mock email/SMS/payment), and use a fresh test DB per run.
+- Tests are deterministic: no real external calls (mock email/SMS/payment), and use a fresh test DB per run (`app_test` for API tests, `app_e2e` for E2E; never shared).
+- Tests are independent, so they run in parallel: each creates its own data with unique values and removes it in teardown (runs even on failure); none depends on another test, on order or on row counts. Seed rows are read-only.
+- E2E specs follow "Rules for every E2E test" in `product/local-ci.md`: no `waitForTimeout`, exact role/label locators, setup through the API, site-wide settings only in `e2e/global-settings.spec.js`.

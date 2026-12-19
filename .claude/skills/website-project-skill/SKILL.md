@@ -135,5 +135,6 @@ Use this when `project-docs/STATUS.md` exists and the Owner wants to change scop
 - Only the files listed in this skill are created. No extra reports, notes or summaries in `project-docs/`.
 - The build plan never builds the whole website in one phase. A panel phase builds one panel (or one part of a large panel) completely.
 - All tests and CI run locally (`npm run ci`, enforced by a pre-push hook). Only the `main` branch is pushed. No GitHub Actions, no pull requests.
+- The full CI runs once per phase. Tasks use `npm run ci:quick` and the touched E2E spec; fixes are re-checked with `npm run e2e:failed` (`product/local-ci.md`).
 - Every prompt names the approval gates: money, accounts, first production deploy, DNS, destructive changes to non-local data, real messages to real people. Secrets are never asked for in the chat.
 - Monitoring is not a separate setup: a free uptime check and free error tracking are one line each in the launch checklist.

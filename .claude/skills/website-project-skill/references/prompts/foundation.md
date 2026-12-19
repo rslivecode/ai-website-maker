@@ -27,12 +27,12 @@ TASKS
 2. Folder structure:
 {{tree from product/folder-structure.md adapted to the stack, as indented lines}}
 3. web/: Vite + React 19. Install react-router-dom framer-motion lucide-react recharts tailwind-merge, tailwindcss and @tailwindcss/vite. Copy from .claude/skills/ui-design-system/library/src: index.css, lib/*, ui/base.jsx (not data/sample.js). Add the no-flash theme script and fonts to index.html as in setup.md. Brand ramp: {{brand hue, D-0xx}}; CHART_COLORS[0] to match; LOCALE and CURRENCY in lib/format.js: {{e.g. en-IN + BDT}}{{; Bangla font stack, D-0xx}}.
-4. web/ routing with BrowserRouter (real URLs, never HashRouter), plus the SPA fallback for {{host}} from local-ci.md: one layout per panel with its base route and auth guard, each showing a placeholder page, plus a placeholder /login route that the guards redirect to:
+4. web/ routing with BrowserRouter (real URLs, never HashRouter), plus the SPA fallback for {{host}} from local-ci.md: one layout per panel with its base route and auth guard, each showing a placeholder page, plus a placeholder /login route that the guards redirect to. Load every logged-in panel layout with React.lazy (the public panel stays in the main chunk for pre-rendering), so the bundle budget holds as panels grow:
 {{PNL-01 Public website → / (no auth); PNL-02 … → /app (role=…); …}}
 5. api/: {{backend stack, D-0xx}} with GET /api/v1/health → 200 {"status":"ok"}, a config loader that exits with a clear message when an env var is missing, the standard error shape, and structured JSON logging.
-6. DB: {{DB, D-0xx}} connection, migration tool, db:migrate and db:seed scripts, docker-compose.yml with app_dev and app_test databases.
-7. Local CI exactly as in local-ci.md: scripts/ci.mjs (full and --quick), scripts/smoke.mjs, .githooks/pre-push, root package.json scripts (dev, ci, ci:quick, ci:launch, smoke, db:migrate, db:seed, prepare). Playwright in e2e/ with one smoke test per panel shell and an axe check. lighthouserc.cjs as in local-ci.md with the / route. Test coverage reporting for the api ({{e.g. @vitest/coverage-v8; Laravel: php artisan test --coverage with PCOV}}).
-8. .env.example with every variable from SRS §2, including TEST_DATABASE_URL (names only, no real values). .gitignore covers .env, node_modules, dist, test reports.
+6. DB: {{DB, D-0xx}} connection, migration tool, db:migrate, db:seed and a db:reset script (fresh migrate + seed), docker-compose.yml with app_dev, app_test and app_e2e databases. Seed users get their password from SEED_PASSWORD in .env.
+7. Local CI exactly as in local-ci.md: scripts/ci.mjs (full, --quick, --launch, --verify), scripts/bundle-budget.mjs, scripts/serve-api.mjs, scripts/smoke.mjs, .githooks/pre-push, root package.json scripts (dev, ci, ci:quick, ci:launch, e2e, e2e:mobile, e2e:failed, smoke, db:migrate, db:seed, prepare). Playwright exactly as in local-ci.md: playwright.config.js (parallel workers, projects global / desktop / mobile, E2E API on :4100 against app_e2e), e2e/global-setup.js, e2e/support/test.js, an empty e2e/global-settings.spec.js with serial mode, and one smoke test per panel shell with an axe check (the shell smoke tests are tagged @mobile). lighthouserc.cjs as in local-ci.md with the / route. Test coverage reporting for the api ({{e.g. @vitest/coverage-v8; Laravel: php artisan test --coverage with PCOV}}).
+8. .env.example with every variable from SRS §2, including TEST_DATABASE_URL, E2E_DATABASE_URL and SEED_PASSWORD (names only, no real values). .gitignore covers .env, node_modules, dist, .ci-pass, test-results/, playwright-report/ and e2e/.auth/.
 9. README.md for this project: what it is, setup (npm install, docker compose up -d, copy .env.example to .env), commands, and a "Continue building" section that says: open a new agent session and paste this line:
    project-docs/STATUS.md poro. "Next" e je phase ache, tar prompt file project-docs/prompts/ theke kholo ar oi file-er box-er prompt hubohu follow kore phase-ta shesh koro.
 10. Check that AGENTS.md and CLAUDE.md exist in the root and that their commands match what you built. Fix the commands table if needed.
@@ -47,7 +47,9 @@ DONE WHEN (every box needs evidence)
 [ ] Every panel base route renders its empty shell; protected panels redirect to login when signed out; reloading a deep link such as /login in vite preview does not 404.
 [ ] Starting the api with a required env var missing exits with a clear message.
 [ ] Dark mode toggles and persists (localStorage ui-theme).
-[ ] npm run ci passes: lint, unit, build, e2e smoke + axe (0 serious/critical), audit.
+[ ] npm run ci:quick passes (lint, unit, build, bundle budget: initial JS ≤ 200 KB gzip) and takes under 3 minutes.
+[ ] npm run e2e runs with more than 1 worker and resets app_e2e first; app_test and app_dev are untouched by it.
+[ ] npm run ci passes: quick steps, e2e smoke + axe on desktop and mobile (0 serious/critical), audit. A push right after it does not run the CI again (the pre-push hook prints "already passed").
 [ ] .env is git-ignored and no secret is committed (git grep for the variable names finds only .env.example).
 
 {{closing from common.md}}

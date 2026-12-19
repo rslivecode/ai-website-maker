@@ -22,7 +22,7 @@ READ FIRST
 - .claude/skills/website-project-skill/references/product/launch-report.md
 
 TASKS
-1. Cross-panel E2E not yet covered: {{FLOW IDs}}. Every Must TC is automated and passes.
+1. Cross-panel E2E not yet covered: {{FLOW IDs}}, following "Rules for every E2E test" in local-ci.md (each passes --repeat-each=3). Every Must TC is automated and passes.
 2. Performance: e2e/load.mjs (autocannon, or k6) for {{endpoints}} per {{NFR IDs}} against the local production build with seed data; make sure lighthouserc.cjs covers {{routes}}. Both run in npm run ci:launch (local-ci.md), not in the pre-push hook.
 3. Security: headers (HSTS, CSP baseline, X-Content-Type-Options, Referrer-Policy), CORS allow-list, cookie flags, rate limits; check with curl -I. Re-run npm audit.
 4. Production setup for {{host, D-0xx}} as in doc 06 §2–§4. Everything that needs an account, a payment, a domain or a secret goes under "Waiting for the Owner" with exact click-by-click steps, and you STOP and ask before the first production deploy.

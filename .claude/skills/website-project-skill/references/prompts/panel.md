@@ -34,7 +34,7 @@ TASKS
 3. Build every screen above from its library source. Use the exact copy from doc 07. Custom parts only where the spec says "custom", built from ui/* per design-system.md.
 4. Every data screen: skeleton loading, empty state, error with retry, success toast. Every form: client validation matching the API schema, server field errors inline, disabled + spinner while submitting.
 {{5. Public panel only: title, meta description, canonical and OG tags per route from doc 07 §2; sitemap.xml and robots.txt in web/public/. Pre-render every indexable public route at build time (scripts/prerender.mjs runs after vite build: an SSR entry rendered with react-dom/server inside StaticRouter, written to web/dist/<route>/index.html with that route's head tags), so search and social crawlers get the meta and OG tags without running JavaScript.}}
-6. Tests named with their TC ID: component tests for {{key components/hooks}}; Playwright E2E for {{FLOW IDs}} using the seed users; axe check on every route of this panel. Add this panel's key routes to lighthouserc.cjs.
+6. Tests named with their TC ID: component tests for {{key components/hooks}}; Playwright E2E for {{FLOW IDs}} that follow "Rules for every E2E test" in local-ci.md (own unique data with cleanup, saved seed sessions, setup through the api fixture, site-wide settings only in e2e/global-settings.spec.js); e2e/responsive-{{panel slug}}.spec.js with every route of this panel at 375 px and its axe check, tagged @mobile together with each FLOW happy path. While working, run only the specs you touch (npm run e2e -- <spec>). Add this panel's key routes to lighthouserc.cjs.
 
 RULES
 - Library first, tokens only, lucide icons only. Light and dark mode both work.
@@ -48,7 +48,7 @@ DONE WHEN (every box needs evidence)
 [ ] axe: 0 serious or critical violations on every route of this panel.
 [ ] {{Public panel: Lighthouse mobile (npx @lhci/cli autorun) on {{key routes}} — Performance ≥ 90, Accessibility ≥ 95, Best Practices ≥ 90, SEO ≥ 90. Logged-in panels: Performance ≥ 85, Accessibility ≥ 95.}}
 [ ] {{Public panel: the built HTML of every indexable route (web/dist/<route>/index.html) already contains its title, meta description and og:title.}}
-[ ] Tests exist and pass for {{TC IDs}}.
+[ ] Tests exist and pass for {{TC IDs}}; every E2E spec of this phase passes npm run e2e -- <spec> --repeat-each=3 (no flaky test) and contains no waitForTimeout.
 [ ] npm run ci passes.
 
 {{closing from common.md}}

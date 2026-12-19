@@ -79,7 +79,8 @@ The agent saves it as `project-docs/changes/CR-###.md`, shows the impact, asks b
 ## Testing and GitHub
 
 - **All checks run on your computer:** lint, unit and API tests, build, browser tests with an accessibility scan, and a dependency audit (`npm run ci`). There are no GitHub Actions.
-- **Only the `main` branch is used.** A git pre-push hook runs `npm run ci` before every push and blocks the push if anything fails, so GitHub only ever receives tested code.
+- **Fast by design:** while coding, the agent runs `npm run ci:quick` (a few minutes) and only the browser tests it touched (`npm run e2e -- <spec>`). The full `npm run ci` runs once at the end of a phase; failures are fixed together and re-checked with `npm run e2e:failed`, not with a new full run. Browser tests run in parallel, each on its own data, and the mobile device runs only the tests that depend on screen size.
+- **Only the `main` branch is used.** A git pre-push hook blocks the push unless the full CI passed on exactly that code (it runs the CI again only if the code changed since), so GitHub only ever receives tested code.
 - **Production** updates from `main`: the host deploys automatically when you push (Vercel, Netlify, Render, Railway), or `npm run deploy` deploys it (VPS or cPanel). The agent asks you before the first production deploy.
 
 ## What gets created
@@ -120,6 +121,7 @@ Always copy **both** skills side by side: `website-project-skill` reads `../ui-d
 | Problem | Fix |
 |---|---|
 | The agent stopped in the middle of a phase | Open a new session and paste Prompt 2. It continues from "Stopped mid-phase" in `STATUS.md`. |
-| `git push` is blocked | Local CI failed. Run `npm run ci`, or ask the agent: "npm run ci fail korche, thik koro". |
+| `git push` is blocked | Local CI failed. Run `npm run ci`, or ask the agent: "npm run ci fail korche, sob fail ekshathe thik koro, tarpor npm run e2e:failed diye check koro". |
+| Browser tests are slow | Ask the agent to check them against "Rules for every E2E test" in `.claude/skills/website-project-skill/references/product/local-ci.md` (parallel workers, own data, no fixed waits). |
 | You don't know which phase is next | Open `project-docs/STATUS.md` and look at **Next**. |
 | You want to change the plan after building started | Use Prompt 3, not Prompt 1. |
