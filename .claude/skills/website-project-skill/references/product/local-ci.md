@@ -146,8 +146,8 @@ Make it executable (`git update-index --chmod=+x .githooks/pre-push`). `npm inst
 ```js
 // API for E2E on 127.0.0.1:4100 against app_e2e. Node API: one process.
 // Laravel: PHP's built-in server answers one request at a time (PHP_CLI_SERVER_WORKERS doesn't work on Windows),
-// so it runs a pool of PHP servers behind a round-robin proxy and parallel Playwright workers don't queue.
-import { spawn } from 'node:child_process';
+// so it runs a pool of PHP servers (with OPcache) behind a small proxy, and parallel Playwright workers don't queue.
+import { spawn, execSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { cpus } from 'node:os';
 import http from 'node:http';
@@ -161,22 +161,39 @@ if (!existsSync('api/artisan')) {
   const n = Math.min(8, Math.max(2, cpus().length - 1));
   const ports = Array.from({ length: n }, (_, i) => PORT + 1 + i);
   // Laravel's router file finds index.php through getcwd(), so each server runs inside api/public (as artisan serve does).
+  // OPcache, as in production: without it every request recompiles Laravel (about 200 ms instead of about 20 ms on Windows).
+  const loaded = execSync('php -r "echo extension_loaded(\'Zend OPcache\') ? 1 : 0;"').toString().trim() === '1';
+  const opcache = [...(loaded ? [] : ['-d', 'zend_extension=opcache']), '-d', 'opcache.enable_cli=1'];
   const router = '../vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php';
   ports.forEach((p) => {
-    const php = run('php', ['-S', `127.0.0.1:${p}`, '-t', '.', router], { APP_ENV: 'e2e', DB_URL: DB, DATABASE_URL: DB }, 'api/public', ['ignore', 'ignore', 'pipe']);
+    const php = run('php', [...opcache, '-S', `127.0.0.1:${p}`, '-t', '.', router], { APP_ENV: 'e2e', DB_URL: DB, DATABASE_URL: DB }, 'api/public', ['ignore', 'ignore', 'pipe']);
     // Print PHP errors only: the per-request access lines would bury the test results.
     php.stderr.on('data', (d) => String(d).split('\n').filter((l) => l && !/ (Accepted|Closing)$|\]: \w+ \//.test(l)).forEach((l) => console.error(l)));
   });
-  let next = 0;
+  // Each PHP server handles one connection at a time: no keep-alive (an idle kept-alive socket would block it),
+  // and each request goes to the least busy server.
+  const agent = new http.Agent({ keepAlive: false });
+  const busy = new Map(ports.map((p) => [p, 0]));
   http.createServer((req, res) => {
-    const up = http.request({ host: '127.0.0.1', port: ports[next++ % n], path: req.url, method: req.method, headers: req.headers },
-      (r) => { res.writeHead(r.statusCode, r.headers); r.pipe(res); });
-    up.on('error', () => { if (!res.headersSent) res.writeHead(502); res.end(); });   // Playwright keeps waiting until /health answers 200
+    const port = [...busy].sort((a, b) => a[1] - b[1])[0][0];
+    busy.set(port, busy.get(port) + 1);
+    const done = () => busy.set(port, busy.get(port) - 1);
+    const up = http.request({ host: '127.0.0.1', port, path: req.url, method: req.method, headers: req.headers, agent },
+      (r) => {
+        const { connection, 'keep-alive': _k, ...headers } = r.headers;   // hop-by-hop: PHP's "Connection: close" must not close the client socket
+        res.writeHead(r.statusCode, headers); r.pipe(res); r.on('end', done);
+      });
+    up.on('error', () => { done(); if (!res.headersSent) res.writeHead(502); res.end(); });   // Playwright keeps waiting until /health answers 200
     req.pipe(up);
   }).listen(PORT, '127.0.0.1');
 }
+// "API ready" once /health answers 200: Lighthouse (startServerReadyPattern) and load.mjs wait for this line.
+for (let ok = false; !ok; await new Promise((r) => setTimeout(r, 300))) {
+  ok = await fetch(`http://127.0.0.1:${PORT}/api/v1/health`).then((r) => r.ok, () => false);
+}
+console.log(`API ready on :${PORT}`);
 ```
-In `APP_ENV=e2e` the API sends mail to the log/array driver, allows CORS from `http://127.0.0.1:4173`, and keeps every rate limit on (limits are keyed by IP + account, so parallel tests with unique emails don't hit each other's limits).
+The proxy rules were found by measurement: without OPcache a Laravel request took about 200 ms on Windows (about 20 ms with it), and forwarding PHP's `Connection: close` to the client made every response reopen its connection (p50 1.7 s at one connection; 32 ms after the fix). In `APP_ENV=e2e` the API sends mail to the log/array driver, allows CORS from `http://127.0.0.1:4173`, and keeps every rate limit on (limits are keyed by IP + account, so parallel tests with unique emails don't hit each other's limits).
 
 ## `playwright.config.js`
 ```js
@@ -250,10 +267,34 @@ export default async function globalSetup() {
   await browser.close();
 }
 ```
+- `e2e/support/auth.js`: the auth a request outside the browser (the `api` fixture, the load test) sends for a saved session. Token auth and cookie/session auth (Laravel Sanctum SPA: Origin + `X-XSRF-TOKEN`) both work; tested with both.
+```js
+import { readFileSync, existsSync } from 'node:fs';
+export const WEB = 'http://127.0.0.1:4173';
+export const API = 'http://127.0.0.1:4100';
+// Auth for a request made outside the browser (api fixture, load test) on behalf of a saved session, sent the way
+// the web client sends it: bearer token (localStorage 'token'), or session cookies with the web app's Origin and
+// the X-XSRF-TOKEN header from the XSRF-TOKEN cookie (cookie/session auth such as Laravel Sanctum SPA).
+export function authFor(storageState) {
+  if (typeof storageState === 'string' && !existsSync(storageState)) throw new Error(`${storageState} is missing: run npm run e2e first`);
+  const state = typeof storageState === 'string' ? JSON.parse(readFileSync(storageState, 'utf8')) : storageState;
+  const token = state?.origins?.flatMap((o) => o.localStorage).find((i) => i.name === 'token')?.value;
+  const xsrf = state?.cookies?.find((c) => c.name === 'XSRF-TOKEN')?.value;
+  const headers = {
+    Accept: 'application/json',
+    Origin: WEB,
+    Referer: `${WEB}/`,
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    ...(xsrf ? { 'X-XSRF-TOKEN': decodeURIComponent(xsrf) } : {}),
+  };
+  const cookie = (state?.cookies ?? []).map((c) => `${c.name}=${c.value}`).join('; ');
+  return { state, headers, cookie };
+}
+```
 - `e2e/support/test.js`, imported by every spec instead of `@playwright/test`:
 ```js
-import { readFileSync } from 'node:fs';
 import { test as base, expect } from '@playwright/test';
+import { authFor, API } from './auth.js';
 let n = 0;
 export const test = base.extend({
   // A value no other test, worker or seed row uses. unique.digits(16) for format-bound values (an ID like ca-pub-…).
@@ -264,17 +305,11 @@ export const test = base.extend({
     unique.digits = (len = 16) => `${Date.now()}${String(info.workerIndex).padStart(2, '0')}${String(n++).padStart(3, '0')}`.slice(-len);
     await use(unique);
   },
-  // API context for the SAME user as the page (test.use({ storageState })), sending the same auth as the web client:
-  // the saved cookies, plus a bearer token when the app keeps one in localStorage ('token').
-  // Create preconditions and clean up here, not by clicking through the UI.
+  // API context for the SAME user as the page (test.use({ storageState })), with the same auth as the web client
+  // (support/auth.js). Create preconditions and clean up here, not by clicking through the UI.
   api: async ({ playwright, storageState }, use) => {
-    const state = typeof storageState === 'string' ? JSON.parse(readFileSync(storageState, 'utf8')) : storageState;
-    const token = state?.origins?.flatMap((o) => o.localStorage).find((i) => i.name === 'token')?.value;
-    const api = await playwright.request.newContext({
-      baseURL: 'http://127.0.0.1:4100',
-      storageState: state,
-      extraHTTPHeaders: { Accept: 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
-    });
+    const { state, headers } = authFor(storageState);
+    const api = await playwright.request.newContext({ baseURL: API, storageState: state, extraHTTPHeaders: headers });
     await use(api);
     await api.dispose();
   },
@@ -314,12 +349,109 @@ export { expect };
 - `@axe-core/playwright` on every route a phase builds: fail on `serious` and `critical` violations.
 
 ## `lighthouserc.cjs` (created in P01; each panel phase adds its routes)
-- `ci.collect`: `startServerCommand` starts `node scripts/serve-api.mjs` (API on :4100, `app_e2e`) and `vite preview --port 4173` on the build from the CI build step; `url` lists the key routes of every finished panel. Logged-in routes use a `puppeteerScript` that signs in as the seed user.
-- `ci.assert`: the Lighthouse targets from `quality-bar.md` (public routes and logged-in routes as two `assertMatrix` entries).
-- Runs in `npm run ci:launch` and in a panel phase's Lighthouse box (`npx @lhci/cli autorun`), never in the pre-push hook.
+Needs `@lhci/cli` and `puppeteer` (install with `PUPPETEER_SKIP_DOWNLOAD=1`: Lighthouse uses the Chromium Playwright already installed, so no separate Chrome is needed). It runs on the build from the CI build step (`npm run build --prefix web` with `VITE_API_URL=http://127.0.0.1:4100` when run on its own) and on the `app_e2e` data of the last E2E run. Runs in `npm run ci:launch` and in a panel phase's Lighthouse box (`npx @lhci/cli autorun`), never in the pre-push hook.
+```js
+// Lighthouse CI as described in local-ci.md: API on :4100 (app_e2e) + vite preview on :4173 (the CI build).
+// Each panel phase adds its key routes here.
+const PUBLIC = ['http://127.0.0.1:4173/', 'http://127.0.0.1:4173/login'];
+const APP = ['http://127.0.0.1:4173/app'];
+module.exports = {
+  ci: {
+    collect: {
+      startServerCommand: 'npx concurrently -k -n api,web "node scripts/serve-api.mjs" "npm run preview --prefix web -- --host 127.0.0.1 --port 4173 --strictPort"',
+      startServerReadyPattern: 'API ready',   // printed by serve-api.mjs; vite preview is up long before it
+      url: [...PUBLIC, ...APP],
+      puppeteerScript: './e2e/lighthouse-login.cjs',
+      numberOfRuns: 1,
+      chromePath: require('@playwright/test').chromium.executablePath(),   // the Chromium Playwright already installed
+    },
+    assert: {
+      assertMatrix: [
+        { matchingUrlPattern: '^http://127.0.0.1:4173/(login)?$', assertions: {
+          'categories:performance': ['error', { minScore: 0.9 }], 'categories:accessibility': ['error', { minScore: 0.95 }],
+          'categories:best-practices': ['error', { minScore: 0.9 }], 'categories:seo': ['error', { minScore: 0.9 }] } },
+        { matchingUrlPattern: '^http://127.0.0.1:4173/app', assertions: {
+          'categories:performance': ['error', { minScore: 0.85 }], 'categories:accessibility': ['error', { minScore: 0.95 }] } },
+      ],
+    },
+    upload: { target: 'filesystem', outputDir: '.lighthouseci/reports' },
+  },
+};
+```
+`e2e/lighthouse-login.cjs` signs in before a logged-in route (adapt the selectors and the role to the project):
+```js
+// Signs in as the seed member before Lighthouse opens a logged-in route.
+module.exports = async (browser, { url }) => {
+  if (!url.includes('/app')) return;
+  const page = await browser.newPage();
+  await page.goto('http://127.0.0.1:4173/login');
+  await page.type('input[name=email]', 'member@example.test');
+  await page.type('input[name=password]', process.env.SEED_PASSWORD);
+  await Promise.all([page.waitForNavigation(), page.click('button')]);
+  await page.close();
+};
+```
+`numberOfRuns: 1` keeps a panel phase fast; the Launch phase may set 3 for the launch report. Assertions follow `quality-bar.md`; a missing meta description or `robots.txt` fails SEO, so the public panel must add both.
 
 ## `e2e/load.mjs` (Launch phase, in `ci:launch`)
-No Playwright server is running at this point, so the script starts `scripts/serve-api.mjs` itself, waits until `/api/v1/health` answers 200, runs autocannon (or k6) on the endpoints of the performance NFRs, prints p95 per endpoint, exits 1 when a target is missed, and always stops the server it started (`finally`, killing the process tree on Windows with `taskkill /T /F`).
+Starts the E2E API itself (no Playwright server runs at this point), waits for `/health`, measures every endpoint of the performance NFRs, and always stops the server. autocannon reports p90 and p97.5 but no p95, so the script records each response time and computes p95 itself. It signs in with the session the E2E run saved (`e2e/.auth/member.json`), so `ci:launch` runs E2E first. Replace the three example endpoints with the project's NFR endpoints and targets (`quality-bar.md`: reads < 500 ms, writes < 800 ms).
+```js
+// Load test (Launch phase, in ci:launch): starts the E2E API itself, measures p95 per endpoint, always stops the server.
+// autocannon reports p90/p97.5 but no p95, so the script records every response time and computes p95 itself.
+import { spawn, execSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
+import autocannon from 'autocannon';
+import { authFor, API } from './support/auth.js';
+if (existsSync('.env')) process.loadEnvFile('.env');
+// Concurrent connections without think time, from TECH-08: A (< 1k users) 10 · B (1k–10k) 25 · C (10k+) 50.
+const CONNECTIONS = 10, DURATION = 20;
+
+const server = spawn('node', ['scripts/serve-api.mjs'], { stdio: 'inherit' });
+const stop = () => {
+  if (process.platform === 'win32') { try { execSync(`taskkill /pid ${server.pid} /T /F`, { stdio: 'ignore' }); } catch {} }
+  else server.kill('SIGTERM');
+};
+async function waitForHealth(ms = 60_000) {
+  for (const end = Date.now() + ms; Date.now() < end; await new Promise((r) => setTimeout(r, 500))) {
+    try { if ((await fetch(`${API}/api/v1/health`)).ok) return; } catch {}
+  }
+  throw new Error('API did not become healthy');
+}
+const p95 = (xs) => { const s = [...xs].sort((a, b) => a - b); return s[Math.ceil(s.length * 0.95) - 1] ?? Infinity; };
+function run(name, opts, targetMs) {
+  return new Promise((resolve, reject) => {
+    const times = []; let errors = 0;
+    const inst = autocannon({ connections: CONNECTIONS, duration: DURATION, ...opts }, (err) => {
+      if (err) return reject(err);
+      const value = p95(times);
+      resolve({ endpoint: name, requests: times.length, non2xx: errors, p95_ms: Math.round(value), target_ms: targetMs, result: value < targetMs && errors === 0 ? 'PASS' : 'FAIL' });
+    });
+    inst.on('response', (_c, status, _b, ms) => { times.push(ms); if (status >= 300) errors++; });
+  });
+}
+
+let failed = true;
+try {
+  await waitForHealth();
+  // Same signed-in seed session the E2E run saved (npm run ci:launch runs E2E first), same auth as the web client.
+  const { headers, cookie } = authFor('e2e/.auth/member.json');
+  const auth = { ...headers, 'Content-Type': 'application/json', ...(cookie ? { Cookie: cookie } : {}) };
+  let n = 0;
+  const rows = [
+    await run('GET /api/v1/settings', { url: `${API}/api/v1/settings` }, 500),
+    await run('GET /api/v1/notes', { url: `${API}/api/v1/notes`, headers: auth }, 500),
+    await run('POST /api/v1/notes', {
+      url: `${API}/api/v1/notes`, method: 'POST', headers: auth,
+      setupClient: (c) => c.setBody(JSON.stringify({ title: `load-${process.pid}-${Date.now()}-${n++}`, body: 'x' })),
+      requests: [{ setupRequest: (req) => ({ ...req, body: JSON.stringify({ title: `load-${process.pid}-${Date.now()}-${n++}`, body: 'x' }) }) }],
+    }, 800),
+  ];
+  console.table(rows);
+  failed = rows.some((r) => r.result === 'FAIL');
+} catch (e) { console.error(e); } finally { stop(); }
+process.exit(failed ? 1 : 0);
+```
+If a target is missed, look for the cause first (slow query, N+1, missing index, work that belongs in a queue). On a Windows machine the Laravel pool has at most 8 PHP workers, so with TECH-08 = C the local run can miss a target only because of concurrency: then record the numbers in the launch report as a NO-GO risk and re-run against the production host after the deploy approval. Never lower a target or the connection count to make it pass.
 
 ## `scripts/smoke.mjs <url>`
 `fetch(<url>)` → 200 and the page contains the brand name. `fetch(<api url>/api/v1/health)` → 200. Exit 1 on any failure.

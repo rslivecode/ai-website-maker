@@ -29,12 +29,15 @@ This is the default monorepo. Adapt the `api/` internals to the chosen backend (
 │  └─ package.json
 ├─ e2e/                          # Playwright specs named after FLOW-/TC- IDs
 │  ├─ global-setup.js            # reset app_e2e + one saved session per seed role (e2e/.auth/, git-ignored)
+│  ├─ support/auth.js            # auth headers for a saved session (token or cookie + XSRF)
 │  ├─ support/test.js            # test fixtures: unique(), cleanup(), api
+│  ├─ lighthouse-login.cjs       # signs in before Lighthouse opens a logged-in route
+│  ├─ load.mjs                   # load test (Launch phase)
 │  ├─ global-settings.spec.js    # the only spec that changes site-wide settings (runs first, serial)
 │  └─ responsive-<panel>.spec.js # every route of a panel at 375 px (@mobile)
 ├─ scripts/                      # ci.mjs (local CI), serve-api.mjs (E2E API), bundle-budget.mjs, smoke.mjs, deploy script if needed
 ├─ .githooks/pre-push           # ci.mjs --verify: full CI must have passed on the pushed code
-├─ playwright.config.js
+├─ playwright.config.js  lighthouserc.cjs
 ├─ .env.example                  # every variable, no real values
 ├─ docker-compose.yml            # local DB with app_dev, app_test and app_e2e
 └─ README.md                     # setup, scripts, env vars, deploy, links to project-docs
