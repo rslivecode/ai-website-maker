@@ -46,7 +46,7 @@ DONE WHEN (every box needs evidence)
 [ ] Every FLOW above can be completed with the keyboard only, within its step target.
 [ ] No horizontal scroll at 375, 768 and 1280 px; dark mode has no white boxes or unreadable text; 0 console errors.
 [ ] axe: 0 serious or critical violations on every route of this panel.
-[ ] {{Public panel: Lighthouse mobile (npx @lhci/cli autorun) on {{key routes}} — Performance ≥ 90, Accessibility ≥ 95, Best Practices ≥ 90, SEO ≥ 90. Logged-in panels: Performance ≥ 85, Accessibility ≥ 95.}}
+[ ] {{Public panel: Lighthouse mobile (npm run ci:quick and npm run e2e, then npx @lhci/cli autorun) on {{key routes}} — Performance ≥ 90, Accessibility ≥ 95, Best Practices ≥ 90, SEO ≥ 90. Logged-in panels: Performance ≥ 85, Accessibility ≥ 95.}}
 [ ] {{Public panel: the built HTML of every indexable route (web/dist/<route>/index.html) already contains its title, meta description and og:title.}}
 [ ] Tests exist and pass for {{TC IDs}}; every E2E spec of this phase passes npm run e2e -- <spec> --repeat-each=3 (no flaky test) and contains no waitForTimeout.
 [ ] npm run ci passes.

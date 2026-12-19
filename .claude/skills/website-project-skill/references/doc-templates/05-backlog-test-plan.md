@@ -29,7 +29,7 @@ Lead: QA · With: Frontend, Backend · Every story and test traces to PRD IDs.
 ### B2. Test cases
 | ID | Verifies | Level | Preconditions | Steps → Expected | Automated |
 | TC-001 | AC-001, US-001 | E2E | no account for test email | register with valid data → 201, redirect to /app, verification email captured ≤ 60 s | Y |
-| TC-0xx | NFR-001 | Perf | local production build, seeded | k6 50 VUs 2 min on GET /tutors → p95 < 500 ms | Y |
+| TC-0xx | NFR-001 | Perf | local production build, seeded | `e2e/load.mjs`: 10 connections (TECH-08 = A), 20 s on GET /tutors → p95 < 500 ms, 0 failed requests | Y |
 
 ### B3. Entry / exit criteria
 - Entry: the phase's code is committed, seed data loaded, `npm run ci` runs.

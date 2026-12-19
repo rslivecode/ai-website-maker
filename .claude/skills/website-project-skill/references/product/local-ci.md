@@ -349,10 +349,11 @@ export { expect };
 - `@axe-core/playwright` on every route a phase builds: fail on `serious` and `critical` violations.
 
 ## `lighthouserc.cjs` (created in P01; each panel phase adds its routes)
-Needs `@lhci/cli` and `puppeteer` (install with `PUPPETEER_SKIP_DOWNLOAD=1`: Lighthouse uses the Chromium Playwright already installed, so no separate Chrome is needed). It runs on the build from the CI build step (`npm run build --prefix web` with `VITE_API_URL=http://127.0.0.1:4100` when run on its own) and on the `app_e2e` data of the last E2E run. Runs in `npm run ci:launch` and in a panel phase's Lighthouse box (`npx @lhci/cli autorun`), never in the pre-push hook.
+Needs `@lhci/cli` and `puppeteer` (install with `PUPPETEER_SKIP_DOWNLOAD=1`: Lighthouse uses the Chromium Playwright already installed, so no separate Chrome is needed). It runs on the build from the CI build step and on the `app_e2e` data of the last E2E run: on its own, run `npm run ci:quick` (its build talks to the E2E API) and `npm run e2e` first. Runs in `npm run ci:launch` and in a panel phase's Lighthouse box (`npx @lhci/cli autorun`), never in the pre-push hook.
 ```js
 // Lighthouse CI as described in local-ci.md: API on :4100 (app_e2e) + vite preview on :4173 (the CI build).
 // Each panel phase adds its key routes here.
+if (require('node:fs').existsSync('.env')) process.loadEnvFile('.env');   // SEED_PASSWORD for the login script when run on its own
 const PUBLIC = ['http://127.0.0.1:4173/', 'http://127.0.0.1:4173/login'];
 const APP = ['http://127.0.0.1:4173/app'];
 module.exports = {
@@ -380,7 +381,7 @@ module.exports = {
 ```
 `e2e/lighthouse-login.cjs` signs in before a logged-in route (adapt the selectors and the role to the project):
 ```js
-// Signs in as the seed member before Lighthouse opens a logged-in route.
+// Signs in as a seed user before Lighthouse opens a logged-in route (one role per logged-in panel; match the URL prefix).
 module.exports = async (browser, { url }) => {
   if (!url.includes('/app')) return;
   const page = await browser.newPage();
@@ -421,10 +422,12 @@ const p95 = (xs) => { const s = [...xs].sort((a, b) => a - b); return s[Math.cei
 function run(name, opts, targetMs) {
   return new Promise((resolve, reject) => {
     const times = []; let errors = 0;
-    const inst = autocannon({ connections: CONNECTIONS, duration: DURATION, ...opts }, (err) => {
+    const inst = autocannon({ connections: CONNECTIONS, duration: DURATION, ...opts }, (err, res) => {
       if (err) return reject(err);
+      // Timed-out and refused requests fire no 'response' event: count them from the result, or a hanging API would pass.
+      errors += res.errors;
       const value = p95(times);
-      resolve({ endpoint: name, requests: times.length, non2xx: errors, p95_ms: Math.round(value), target_ms: targetMs, result: value < targetMs && errors === 0 ? 'PASS' : 'FAIL' });
+      resolve({ endpoint: name, requests: times.length, failed: errors, p95_ms: Math.round(value), target_ms: targetMs, result: value < targetMs && errors === 0 ? 'PASS' : 'FAIL' });
     });
     inst.on('response', (_c, status, _b, ms) => { times.push(ms); if (status >= 300) errors++; });
   });
@@ -434,6 +437,7 @@ let failed = true;
 try {
   await waitForHealth();
   // Same signed-in seed session the E2E run saved (npm run ci:launch runs E2E first), same auth as the web client.
+  // Use the seed role that calls these endpoints (one of the ROLES in e2e/global-setup.js).
   const { headers, cookie } = authFor('e2e/.auth/member.json');
   const auth = { ...headers, 'Content-Type': 'application/json', ...(cookie ? { Cookie: cookie } : {}) };
   let n = 0;
@@ -475,4 +479,4 @@ If a target is missed, look for the cause first (slow query, N+1, missing index,
 - The full `npm run ci` runs once at the end of a phase, not after every fix. While fixing, run only the failing spec or `npm run e2e:failed`.
 - Never `git push --no-verify`, never force-push, never push another branch, never edit or create `.ci-pass` by hand.
 - Secrets live in `.env` (local) and in the host's settings (production), never in the repo.
-- `.gitignore` also covers `.ci-pass`, `test-results/`, `playwright-report/` and `e2e/.auth/`.
+- `.gitignore` also covers `.ci-pass`, `test-results/`, `playwright-report/`, `.lighthouseci/` and `e2e/.auth/`.

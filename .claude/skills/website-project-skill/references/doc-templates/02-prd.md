@@ -28,7 +28,7 @@ Lead: Product Lead · Review: Architect, UI/UX, Business Ops · Write this first
 
 ## 6. Non-functional requirements
 | ID | Category | Requirement (measurable) | Source | Verification |
-| NFR-001 | Performance | p95 API latency < 500 ms at 50 concurrent users on the local production build with seed data | BR-00x | k6 script in local CI (TC-0xx) |
+| NFR-001 | Performance | p95 API latency < 500 ms for reads at 10 concurrent connections (TECH-08 = A) on the local production build with seed data | BR-00x | `e2e/load.mjs` in `npm run ci:launch` (TC-0xx) |
 <Default numbers come from `product/quality-bar.md`; change them only with a D- reason. Cover these categories: performance, availability, security, privacy, accessibility (WCAG 2.2 AA), SEO, browser/device support, localisation, backup/recovery.>
 
 ## 7. Acceptance criteria

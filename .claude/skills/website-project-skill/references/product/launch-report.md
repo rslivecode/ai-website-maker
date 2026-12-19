@@ -11,7 +11,7 @@ Version vX.Y.Z · Date · Production: <url> · Local CI: `npm run ci` at commit 
 | AC / NFR | Criterion (measurable) | Target | Actual | Pass/Fail | Evidence |
 |---|---|---|---|---|---|
 | AC-001 | Register sends verification email | ≤ 60 s | 12 s | Pass | TC-001 passed in `npm run ci` (commit abc1234) |
-| NFR-001 | API p95 latency | < 500 ms @50 VU | 310 ms | Pass | `node e2e/load.mjs` output summary |
+| NFR-001 | API p95 latency | < 500 ms @ 10 connections (TECH-08 = A) | 310 ms | Pass | `node e2e/load.mjs` output table |
 | NFR-005 | Accessibility | 0 serious axe violations | 0 | Pass | axe step in `npm run ci`, screenshot `project-docs/evidence/a11y.png` |
 
 ## Launch checklist
