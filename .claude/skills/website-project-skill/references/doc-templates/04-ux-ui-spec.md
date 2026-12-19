@@ -16,8 +16,8 @@ Lead: UI/UX. First load `../../../ui-design-system/references/templates.md` and 
 A panel is one layout for one audience. The build runs panel by panel, so every screen belongs to exactly one panel.
 | ID | Panel | Roles | Layout / starting template | Base route | Auth |
 | PNL-01 | Public website (incl. login/register) | Visitor | `templates/ToolsSite.jsx` header + footer | `/` | none |
-| PNL-02 | Parent panel | Parent | `templates/UserAdmin.jsx` AdminShell | `/app` | role=parent |
-| PNL-03 | Admin panel | Admin | `templates/SuperAdmin.jsx` AdminShell | `/admin` | role=admin |
+| PNL-02 | Parent panel | Parent | `templates/UserAdmin.jsx` (AdminShell from `templates/shared.jsx`, routed) | `/app` | role=parent |
+| PNL-03 | Admin panel | Admin | `templates/SuperAdmin.jsx` (AdminShell from `templates/shared.jsx`, routed) | `/admin` | role=admin |
 
 ## 2b. Sitemap
 <indented list of routes grouped by PNL>

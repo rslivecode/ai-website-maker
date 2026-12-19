@@ -16,7 +16,7 @@ Four complete, interactive sites in `library/src/templates/`. They are **composi
 ## Turning a template into a real project
 1. Copy the template + the blocks/ui files it imports (follow imports transitively; see `setup.md`).
 2. Replace `TemplateBar`, sample data (no import of `data/sample.js` may remain), brand (`Logo name`), nav links, copy.
-3. Replace internal `view`/`page` state with real routing when the project has real URLs (react-router with `BrowserRouter`; the library uses `HashRouter` only so its static preview build runs anywhere).
+3. Replace internal `view`/`page` state with real routing when the project has real URLs (react-router with `BrowserRouter`; the library uses `HashRouter` only so its static preview build runs anywhere). For `AdminShell` (from `templates/shared.jsx`), make it a routed layout: give each sidebar item a `to` path; `active` = the item whose path matches `useLocation()`; `onSelect` calls `navigate(to)` (and closes the mobile drawer); render `<Outlet />` in place of `pages[page]` and drop the `pages`/`defaultPage` props; the header title comes from the active item; account-menu items navigate to their routes, and **Sign out** calls the auth logout and goes to `/login`. Every screen is then reachable, reloadable and shareable at its own URL.
 4. Connect real data (API/DB) to `DataTable`, `StatCards`, charts; keep the loading/empty/error states (`DataTable state="loading|empty|error"`, `ChartCard state=...`; `StateTabs` is a preview-only demo helper, never copied).
 5. Remove sections/pages the project does not need rather than leaving fake ones.
 

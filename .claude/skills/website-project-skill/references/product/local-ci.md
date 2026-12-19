@@ -35,7 +35,7 @@ Adapt the steps to the stack (D- decision), and keep the script names the same:
 | Stack | Change |
 |---|---|
 | Laravel API (TECH-01 = B) | `api` steps become `cd api && vendor/bin/pint --test`, `php artisan test --parallel` (Laravel creates one database per process, `app_test_test_1`, `app_test_test_2`…, so the test DB user needs CREATE DATABASE permission), `composer audit`. E2E reset: `php artisan migrate:fresh --seed --force`; run `php artisan schema:dump` once the migrations settle, so the reset stays fast. The API config reads `DB_URL` (and `SANCTUM_STATEFUL_DOMAINS` / CORS for `127.0.0.1:4173` when `APP_ENV=e2e`). |
-| Supabase (TECH-01 = C) | no `api/`: `supabase/` holds migrations, RLS policies and edge functions; run `supabase start` locally, `supabase db reset` before tests and in the E2E global setup, and test RLS and RPCs with integration tests through `supabase-js` |
+| Supabase (TECH-01 = C) | no `api/`: `supabase/` holds migrations, RLS policies and edge functions; run `supabase start` locally, `supabase db reset` before tests and in the E2E global setup, and test RLS and RPCs with integration tests through `supabase-js`. There is one local database: drop `scripts/serve-api.mjs` and its webServer entry (the API is the running `supabase start` stack), point `TEST_DATABASE_URL` and `E2E_DATABASE_URL` at it, and run the API tests and E2E one after the other (never at the same time), since both reset it |
 | No backend (content site) | drop every `api` step, the DB scripts, `scripts/serve-api.mjs` and both database URL checks |
 
 ## Three databases, never shared
@@ -167,7 +167,7 @@ if (!existsSync('api/artisan')) {
   http.createServer((req, res) => {
     const up = http.request({ host: '127.0.0.1', port: ports[next++ % n], path: req.url, method: req.method, headers: req.headers },
       (r) => { res.writeHead(r.statusCode, r.headers); r.pipe(res); });
-    up.on('error', () => { res.writeHead(502); res.end(); });   // Playwright keeps waiting until /health answers 200
+    up.on('error', () => { if (!res.headersSent) res.writeHead(502); res.end(); });   // Playwright keeps waiting until /health answers 200
     req.pipe(up);
   }).listen(PORT, '127.0.0.1');
 }
@@ -262,7 +262,7 @@ export { expect };
 - `@axe-core/playwright` on every route a phase builds: fail on `serious` and `critical` violations.
 
 ## `lighthouserc.cjs` (created in P01; each panel phase adds its routes)
-- `ci.collect`: `startServerCommand` starts the API against `app_e2e` and `vite preview`; `url` lists the key routes of every finished panel. Logged-in routes use a `puppeteerScript` that signs in as the seed user.
+- `ci.collect`: `startServerCommand` starts `node scripts/serve-api.mjs` (API on :4100, `app_e2e`) and `vite preview --port 4173` on the build from the CI build step; `url` lists the key routes of every finished panel. Logged-in routes use a `puppeteerScript` that signs in as the seed user.
 - `ci.assert`: the Lighthouse targets from `quality-bar.md` (public routes and logged-in routes as two `assertMatrix` entries).
 - Runs in `npm run ci:launch` and in a panel phase's Lighthouse box (`npx @lhci/cli autorun`), never in the pre-push hook.
 

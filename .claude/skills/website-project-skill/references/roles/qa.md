@@ -8,7 +8,7 @@
 - The "Done when" list of every phase prompt, using the targets in `product/quality-bar.md`. A phase is done only when every box has evidence (command + result).
 - The trace check: run `scripts/trace-check.mjs` and fix gaps.
 
-## Test strategy (default; confirm the tools in MCQ `TECH-` questions)
+## Test strategy (default; the tools follow the stack in TECH-01, so the Owner is not asked about them)
 | Level | Tool (default) | Covers |
 |---|---|---|
 | Unit | Vitest (web), Vitest/Jest or PHPUnit (api) | services, utils, validation |
