@@ -26,7 +26,7 @@ READ FIRST
 
 SCREENS TO BUILD (route · library source · API · states)
 {{one line per SCR, e.g.:
-SCR-005 My bookings · /app/bookings · ui/data.jsx DataTable + FilterToolbar · API-007, API-009 · loading, empty, error}}
+SCR-005 My bookings · /app/bookings · ui/data.jsx DataTable + blocks/dashboard.jsx FilterToolbar · API-007, API-009 · loading, empty, error}}
 
 TASKS
 1. Panel layout in the shell from P01: {{starting template, e.g. AdminShell from templates/UserAdmin.jsx}}, with navigation for exactly these screens{{ and the screens of part 2 shown as disabled}}. Copy only the ui/* and blocks/* files you import. Remove TemplateBar and the Acme brand. If a copied block imports records from data/sample.js, change it to take props or API data; never copy data/sample.js.
@@ -39,7 +39,7 @@ TASKS
 RULES
 - Library first, tokens only, lucide icons only. Light and dark mode both work.
 - Don't change the API. If a screen needs data no endpoint gives, write it under "Waiting for the Owner" as a change request and build everything else.
-- Edit only: web/src/pages/{{panel folder}}/, this panel's layout in web/src/app/, web/src/features/, web/src/api/, web/tests/, e2e/, lighthouserc.cjs{{, web/public/ and scripts/prerender.mjs (public panel)}}. You may add ui/* and blocks/* files copied from the library and adapt them to take props. Never edit another panel's pages or layout.
+- Edit only: web/src/pages/{{panel folder}}/, this panel's layout and this panel's route entries in the router in web/src/app/, web/src/features/, web/src/api/, web/tests/, e2e/, lighthouserc.cjs{{, web/public/, scripts/prerender.mjs, the SSR entry, web/src/main.jsx (hydrateRoot), web/vite.config.js and the build script in web/package.json (public panel)}}. You may add ui/* and blocks/* files copied from the library and adapt them to take props. Never edit another panel's pages or layout.
 
 DONE WHEN (every box needs evidence)
 [ ] Every SCR above is reachable at its route with real API data; web/src has no data/sample.js and nothing imports it (git grep "data/sample" -- web/src finds nothing).

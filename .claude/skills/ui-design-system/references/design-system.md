@@ -52,7 +52,7 @@ default · hover · focus-visible · active · disabled · loading · success ·
 - Disabled: `opacity-50` + no pointer events (+ `aria-disabled`).
 - Loading: `Button loading` (spinner, `aria-busy`), `Skeleton` for content, `Spinner` for inline.
 - Validation: `Field` with `error` / `success` / `hint`; inputs take `invalid` / `valid`. Validate on blur/submit, clear on fix; error text says how to fix it.
-- Async data views: provide **loading, empty (`EmptyState`), error (with retry), and ready** states (`DataTable state`, `ChartCard state`, `StateTabs`).
+- Async data views: provide **loading, empty (`EmptyState`), error (with retry), and ready** states (`DataTable state`, `ChartCard state`; `StateTabs` in `preview/kit.jsx` only demos them and is never copied).
 - Feedback: `useToast()` for transient confirmations; `Alert` for persistent inline messages; `AlertDialog` for destructive confirmation.
 
 ## 6. Iconography

@@ -29,7 +29,7 @@ A panel is one layout for one audience. The build runs panel by panel, so every 
 ## 4. Screen list
 | ID | Screen | Panel | Route | Roles | Library source | FR | States |
 | SCR-001 | Home | PNL-01 | `/` | Visitor | `templates/ToolsSite.jsx` sections: SiteHeader, Hero, HowItWorks, FAQ, SiteFooter | FR-00x | static |
-| SCR-005 | My bookings | PNL-02 | `/app/bookings` | Parent | `ui/data.jsx → DataTable` + `FilterToolbar` | FR-00x | loading, empty, error |
+| SCR-005 | My bookings | PNL-02 | `/app/bookings` | Parent | `ui/data.jsx → DataTable` + `blocks/dashboard.jsx → FilterToolbar` | FR-00x | loading, empty, error |
 
 ## 5. Key screen notes
 <Only for complex screens: layout blocks top→bottom, primary action, interactions. All visible text lives in `07-content-seo.md`.>

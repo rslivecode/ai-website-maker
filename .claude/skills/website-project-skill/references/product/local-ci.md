@@ -34,7 +34,7 @@ GitHub main ──(host auto-deploy, or npm run deploy)──▶ production ─�
 Adapt the steps to the stack (D- decision), and keep the script names the same:
 | Stack | Change |
 |---|---|
-| Laravel API (TECH-01 = B) | `api` steps become `cd api && vendor/bin/pint --test`, `php artisan test --parallel` (each process gets its own `app_test_N` database), `composer audit`. E2E reset: `php artisan migrate:fresh --seed --force`; run `php artisan schema:dump` once the migrations settle, so the reset stays fast. The API config reads `DB_URL` (and `SANCTUM_STATEFUL_DOMAINS` / CORS for `127.0.0.1:4173` when `APP_ENV=e2e`). |
+| Laravel API (TECH-01 = B) | `api` steps become `cd api && vendor/bin/pint --test`, `php artisan test --parallel` (Laravel creates one database per process, `app_test_test_1`, `app_test_test_2`…, so the test DB user needs CREATE DATABASE permission), `composer audit`. E2E reset: `php artisan migrate:fresh --seed --force`; run `php artisan schema:dump` once the migrations settle, so the reset stays fast. The API config reads `DB_URL` (and `SANCTUM_STATEFUL_DOMAINS` / CORS for `127.0.0.1:4173` when `APP_ENV=e2e`). |
 | Supabase (TECH-01 = C) | no `api/`: `supabase/` holds migrations, RLS policies and edge functions; run `supabase start` locally, `supabase db reset` before tests and in the E2E global setup, and test RLS and RPCs with integration tests through `supabase-js` |
 | No backend (content site) | drop every `api` step, the DB scripts, `scripts/serve-api.mjs` and both database URL checks |
 
@@ -79,7 +79,8 @@ for (const v of ['TEST_DATABASE_URL', 'E2E_DATABASE_URL']) {
   if (!process.env[v]) { console.error(`${v} is missing in .env. Tests never use the dev or production database.`); process.exit(1); }
 }
 const tree = quick ? null : treeHash();   // the code this run tests
-const test = { ...process.env, NODE_ENV: 'test', DATABASE_URL: process.env.TEST_DATABASE_URL };
+// DATABASE_URL for a Node API, DB_URL for Laravel: without it, php artisan test would fall back to api/.env (app_dev).
+const test = { ...process.env, NODE_ENV: 'test', DATABASE_URL: process.env.TEST_DATABASE_URL, DB_URL: process.env.TEST_DATABASE_URL };
 // Never build with NODE_ENV=test: React would ship its development build. The build talks to the E2E API.
 const build = { ...process.env, NODE_ENV: 'production', VITE_API_URL: 'http://127.0.0.1:4100' };
 const e2e = { ...process.env, E2E_PREVIEW: '1' };   // E2E runs against the production build just made
@@ -152,15 +153,16 @@ import { cpus } from 'node:os';
 import http from 'node:http';
 if (existsSync('.env')) process.loadEnvFile('.env');
 const PORT = 4100, DB = process.env.E2E_DATABASE_URL;
-const run = (cmd, args, env) =>
-  spawn(cmd, args, { cwd: 'api', stdio: 'inherit', shell: process.platform === 'win32', env: { ...process.env, ...env } });
+const run = (cmd, args, env, cwd = 'api') =>
+  spawn(cmd, args, { cwd, stdio: 'inherit', shell: process.platform === 'win32', env: { ...process.env, ...env } });
 if (!existsSync('api/artisan')) {
   run('npm', ['run', 'start'], { PORT: String(PORT), NODE_ENV: 'test', APP_ENV: 'e2e', DATABASE_URL: DB });
 } else {
   const n = Math.min(8, Math.max(2, cpus().length - 1));
   const ports = Array.from({ length: n }, (_, i) => PORT + 1 + i);
-  const router = 'vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php';
-  ports.forEach((p) => run('php', ['-S', `127.0.0.1:${p}`, '-t', 'public', router], { APP_ENV: 'e2e', DB_URL: DB, DATABASE_URL: DB }));
+  // Laravel's router file finds index.php through getcwd(), so each server runs inside api/public (as artisan serve does).
+  const router = '../vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php';
+  ports.forEach((p) => run('php', ['-S', `127.0.0.1:${p}`, '-t', '.', router], { APP_ENV: 'e2e', DB_URL: DB, DATABASE_URL: DB }, 'api/public'));
   let next = 0;
   http.createServer((req, res) => {
     const up = http.request({ host: '127.0.0.1', port: ports[next++ % n], path: req.url, method: req.method, headers: req.headers },
@@ -209,7 +211,7 @@ export default defineConfig({
 Ports 4100 and 4173 are used only by E2E, so a running `npm run dev` (app_dev) is never reused by tests.
 
 ## E2E support files
-- `e2e/global-setup.js` runs once per Playwright run (after the servers are up, and also for `npm run e2e -- <spec>` and `e2e:failed`): (1) reset `app_e2e` with the stack's fresh-migrate-and-seed command (`cwd: 'api'`, env `APP_ENV=e2e` and the database URL = `E2E_DATABASE_URL`); (2) for each seed role, sign in once through `/login` with the seed login from `.env` and save `e2e/.auth/<role>.json` (git-ignored). Tests use `test.use({ storageState: 'e2e/.auth/<role>.json' })` instead of signing in through the UI.
+- `e2e/global-setup.js` runs once per Playwright run (after the servers are up, and also for `npm run e2e -- <spec>` and `e2e:failed`): (1) reset `app_e2e` with the stack's fresh-migrate-and-seed command (`cwd: 'api'`, env `APP_ENV=e2e`, `DATABASE_URL` and `DB_URL` both set to `E2E_DATABASE_URL`); (2) for each seed role, sign in once through `/login` with the seed login from `.env` and save `e2e/.auth/<role>.json` (git-ignored). Tests use `test.use({ storageState: 'e2e/.auth/<role>.json' })` instead of signing in through the UI.
 - `e2e/support/test.js`, imported by every spec instead of `@playwright/test`:
 ```js
 import { test as base, expect } from '@playwright/test';
@@ -224,10 +226,13 @@ export const test = base.extend({
     await use(unique);
   },
   // cleanup(fn) registers a teardown that runs even when the test fails (last registered runs first).
-  cleanup: async ({}, use) => {
+  // It depends on api, so the api context is still open while the teardowns run.
+  cleanup: async ({ api }, use, info) => {
     const fns = [];
     await use((fn) => fns.push(fn));
-    for (const fn of fns.reverse()) await fn().catch(() => {});
+    for (const fn of fns.reverse()) {
+      await Promise.resolve().then(fn).catch((e) => console.warn(`[cleanup] ${info.title}: ${e.message}`));
+    }
   },
   // API context signed in as the admin seed user: create preconditions and clean up here, not by clicking through the UI.
   // Send the same auth the web client sends (bearer token, or the CSRF header for cookie auth).
@@ -260,6 +265,9 @@ export { expect };
 - `ci.collect`: `startServerCommand` starts the API against `app_e2e` and `vite preview`; `url` lists the key routes of every finished panel. Logged-in routes use a `puppeteerScript` that signs in as the seed user.
 - `ci.assert`: the Lighthouse targets from `quality-bar.md` (public routes and logged-in routes as two `assertMatrix` entries).
 - Runs in `npm run ci:launch` and in a panel phase's Lighthouse box (`npx @lhci/cli autorun`), never in the pre-push hook.
+
+## `e2e/load.mjs` (Launch phase, in `ci:launch`)
+No Playwright server is running at this point, so the script starts `scripts/serve-api.mjs` itself, waits until `/api/v1/health` answers 200, runs autocannon (or k6) on the endpoints of the performance NFRs, prints p95 per endpoint, exits 1 when a target is missed, and always stops the server it started (`finally`, killing the process tree on Windows with `taskkill /T /F`).
 
 ## `scripts/smoke.mjs <url>`
 `fetch(<url>)` → 200 and the page contains the brand name. `fetch(<api url>/api/v1/health)` → 200. Exit 1 on any failure.

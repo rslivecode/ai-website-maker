@@ -13,7 +13,7 @@
 |---|---|---|
 | Unit | Vitest (web), Vitest/Jest or PHPUnit (api) | services, utils, validation |
 | API integration | Supertest or HTTP tests against a test DB | every API-: happy path, validation, auth |
-| E2E | Playwright, parallel: Desktop Chromium runs everything; Pixel 7 runs `@mobile` tests (per-panel responsive spec + every FLOW happy path) | every primary FLOW- |
+| E2E | Playwright, parallel (projects from `product/local-ci.md`): `global` (site-wide settings spec) runs first; `desktop` (Desktop Chrome) runs every other spec; `mobile` (Pixel 7) runs only `@mobile` tests: each panel's responsive spec + every FLOW happy path | every primary FLOW- |
 | Accessibility | @axe-core/playwright on key SCR- | NFR a11y |
 | Performance | Lighthouse CI on key pages, plus a simple load script | NFR perf |
 
