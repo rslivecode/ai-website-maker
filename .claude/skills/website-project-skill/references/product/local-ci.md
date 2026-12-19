@@ -34,7 +34,7 @@ GitHub main ──(host auto-deploy, or npm run deploy)──▶ production ─�
 Adapt the steps to the stack (D- decision), and keep the script names the same:
 | Stack | Change |
 |---|---|
-| Laravel API (TECH-01 = B) | `api` steps become `cd api && vendor/bin/pint --test`, `php artisan test --parallel` (Laravel creates one database per process, `app_test_test_1`, `app_test_test_2`…, so the test DB user needs CREATE DATABASE permission), `composer audit`. E2E reset: `php artisan migrate:fresh --seed --force`; run `php artisan schema:dump` once the migrations settle, so the reset stays fast. The API config reads `DB_URL` (and `SANCTUM_STATEFUL_DOMAINS` / CORS for `127.0.0.1:4173` when `APP_ENV=e2e`). |
+| Laravel API (TECH-01 = B) | `api` steps become `cd api && php vendor/bin/pint --test` (call PHP tools through `php`: `vendor/bin/…` alone fails in the Windows shell), `php artisan test --parallel` (Laravel creates one database per process, `app_test_test_1`, `app_test_test_2`…, so the test DB user needs CREATE DATABASE permission), `composer audit`. E2E reset: `php artisan migrate:fresh --seed --force`; run `php artisan schema:dump` once the migrations settle, so the reset stays fast. The API config reads `DB_URL` (and `SANCTUM_STATEFUL_DOMAINS` / CORS for `127.0.0.1:4173` when `APP_ENV=e2e`). |
 | Supabase (TECH-01 = C) | no `api/`: `supabase/` holds migrations, RLS policies and edge functions; run `supabase start` locally, `supabase db reset` before tests and in the E2E global setup, and test RLS and RPCs with integration tests through `supabase-js`. There is one local database: drop `scripts/serve-api.mjs` and its webServer entry (the API is the running `supabase start` stack), point `TEST_DATABASE_URL` and `E2E_DATABASE_URL` at it, and run the API tests and E2E one after the other (never at the same time), since both reset it |
 | No backend (content site) | drop every `api` step, the DB scripts, `scripts/serve-api.mjs` and both database URL checks |
 
@@ -153,8 +153,8 @@ import { cpus } from 'node:os';
 import http from 'node:http';
 if (existsSync('.env')) process.loadEnvFile('.env');
 const PORT = 4100, DB = process.env.E2E_DATABASE_URL;
-const run = (cmd, args, env, cwd = 'api') =>
-  spawn(cmd, args, { cwd, stdio: 'inherit', shell: process.platform === 'win32', env: { ...process.env, ...env } });
+const run = (cmd, args, env, cwd = 'api', stdio = 'inherit') =>
+  spawn(cmd, args, { cwd, stdio, shell: process.platform === 'win32', env: { ...process.env, ...env } });
 if (!existsSync('api/artisan')) {
   run('npm', ['run', 'start'], { PORT: String(PORT), NODE_ENV: 'test', APP_ENV: 'e2e', DATABASE_URL: DB });
 } else {
@@ -162,7 +162,11 @@ if (!existsSync('api/artisan')) {
   const ports = Array.from({ length: n }, (_, i) => PORT + 1 + i);
   // Laravel's router file finds index.php through getcwd(), so each server runs inside api/public (as artisan serve does).
   const router = '../vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php';
-  ports.forEach((p) => run('php', ['-S', `127.0.0.1:${p}`, '-t', '.', router], { APP_ENV: 'e2e', DB_URL: DB, DATABASE_URL: DB }, 'api/public'));
+  ports.forEach((p) => {
+    const php = run('php', ['-S', `127.0.0.1:${p}`, '-t', '.', router], { APP_ENV: 'e2e', DB_URL: DB, DATABASE_URL: DB }, 'api/public', ['ignore', 'ignore', 'pipe']);
+    // Print PHP errors only: the per-request access lines would bury the test results.
+    php.stderr.on('data', (d) => String(d).split('\n').filter((l) => l && !/ (Accepted|Closing)$|\]: \w+ \//.test(l)).forEach((l) => console.error(l)));
+  });
   let next = 0;
   http.createServer((req, res) => {
     const up = http.request({ host: '127.0.0.1', port: ports[next++ % n], path: req.url, method: req.method, headers: req.headers },
@@ -190,8 +194,9 @@ export default defineConfig({
   forbidOnly: true,
   timeout: 30_000,
   expect: { timeout: 10_000 },     // under parallel load a toast or a reload can take more than 5 s
+  // actionTimeout: a wrong locator fails in 10 s instead of hanging for the whole 30 s test timeout.
   reporter: [['list'], ['html', { open: 'never' }]],
-  use: { baseURL: 'http://127.0.0.1:4173', trace: 'retain-on-failure', screenshot: 'only-on-failure' },
+  use: { baseURL: 'http://127.0.0.1:4173', actionTimeout: 10_000, navigationTimeout: 15_000, trace: 'retain-on-failure', screenshot: 'only-on-failure' },
   projects: [
     // Specs that change a site-wide setting run first, alone and in order, and restore the setting in finally.
     { name: 'global', testMatch: /global-settings\.spec/, use: devices['Desktop Chrome'] },
@@ -211,9 +216,43 @@ export default defineConfig({
 Ports 4100 and 4173 are used only by E2E, so a running `npm run dev` (app_dev) is never reused by tests.
 
 ## E2E support files
-- `e2e/global-setup.js` runs once per Playwright run (after the servers are up, and also for `npm run e2e -- <spec>` and `e2e:failed`): (1) reset `app_e2e` with the stack's fresh-migrate-and-seed command (`cwd: 'api'`, env `APP_ENV=e2e`, `DATABASE_URL` and `DB_URL` both set to `E2E_DATABASE_URL`); (2) for each seed role, sign in once through `/login` with the seed login from `.env` and save `e2e/.auth/<role>.json` (git-ignored). Tests use `test.use({ storageState: 'e2e/.auth/<role>.json' })` instead of signing in through the UI.
+- `e2e/global-setup.js` runs once per Playwright run (after the servers are up, and also for `npm run e2e -- <spec>` and `e2e:failed`): it resets `app_e2e` and saves one signed-in session per seed role in `e2e/.auth/<role>.json` (git-ignored). Tests use `test.use({ storageState: 'e2e/.auth/<role>.json' })` instead of signing in through the UI.
+```js
+// Fresh app_e2e with seed data, then one saved session per seed role (local-ci.md "E2E support files").
+import { execSync } from 'node:child_process';
+import { existsSync, mkdirSync } from 'node:fs';
+import { chromium } from '@playwright/test';
+
+// One entry per seed role (backend P0x seeds <role>@example.test with SEED_PASSWORD). Adapt labels to doc 07 copy.
+const ROLES = [
+  { role: 'admin', email: 'admin@example.test', home: '**/admin' },
+  { role: 'member', email: 'member@example.test', home: '**/app' },
+];
+
+export default async function globalSetup() {
+  const db = process.env.E2E_DATABASE_URL;
+  const laravel = existsSync('api/artisan');
+  execSync(laravel ? 'php artisan migrate:fresh --seed --force' : 'npm run db:reset', {
+    cwd: 'api', stdio: 'inherit', env: { ...process.env, APP_ENV: 'e2e', DATABASE_URL: db, DB_URL: db },
+  });
+  mkdirSync('e2e/.auth', { recursive: true });
+  const browser = await chromium.launch();
+  for (const { role, email, home } of ROLES) {
+    const page = await browser.newPage({ baseURL: 'http://127.0.0.1:4173' });
+    await page.goto('/login');
+    await page.getByLabel('Email', { exact: true }).fill(email);
+    await page.getByLabel('Password', { exact: true }).fill(process.env.SEED_PASSWORD);
+    await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+    await page.waitForURL(home);
+    await page.context().storageState({ path: `e2e/.auth/${role}.json` });
+    await page.close();
+  }
+  await browser.close();
+}
+```
 - `e2e/support/test.js`, imported by every spec instead of `@playwright/test`:
 ```js
+import { readFileSync } from 'node:fs';
 import { test as base, expect } from '@playwright/test';
 let n = 0;
 export const test = base.extend({
@@ -225,21 +264,34 @@ export const test = base.extend({
     unique.digits = (len = 16) => `${Date.now()}${String(info.workerIndex).padStart(2, '0')}${String(n++).padStart(3, '0')}`.slice(-len);
     await use(unique);
   },
-  // cleanup(fn) registers a teardown that runs even when the test fails (last registered runs first).
-  // It depends on api, so the api context is still open while the teardowns run.
-  cleanup: async ({ api }, use, info) => {
-    const fns = [];
-    await use((fn) => fns.push(fn));
-    for (const fn of fns.reverse()) {
-      await Promise.resolve().then(fn).catch((e) => console.warn(`[cleanup] ${info.title}: ${e.message}`));
-    }
-  },
-  // API context signed in as the admin seed user: create preconditions and clean up here, not by clicking through the UI.
-  // Send the same auth the web client sends (bearer token, or the CSRF header for cookie auth).
-  api: async ({ playwright }, use) => {
-    const api = await playwright.request.newContext({ baseURL: 'http://127.0.0.1:4100', storageState: 'e2e/.auth/admin.json' });
+  // API context for the SAME user as the page (test.use({ storageState })), sending the same auth as the web client:
+  // the saved cookies, plus a bearer token when the app keeps one in localStorage ('token').
+  // Create preconditions and clean up here, not by clicking through the UI.
+  api: async ({ playwright, storageState }, use) => {
+    const state = typeof storageState === 'string' ? JSON.parse(readFileSync(storageState, 'utf8')) : storageState;
+    const token = state?.origins?.flatMap((o) => o.localStorage).find((i) => i.name === 'token')?.value;
+    const api = await playwright.request.newContext({
+      baseURL: 'http://127.0.0.1:4100',
+      storageState: state,
+      extraHTTPHeaders: { Accept: 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+    });
     await use(api);
     await api.dispose();
+  },
+  // cleanup(fn) registers a teardown that runs even when the test fails (last registered runs first).
+  // It depends on api, so the api context is still open while the teardowns run. A teardown that throws or
+  // returns a non-2xx response fails the test: leftover data must never pass silently.
+  cleanup: async ({ api }, use) => {
+    const fns = [];
+    await use((fn) => fns.push(fn));
+    const errors = [];
+    for (const fn of fns.reverse()) {
+      try {
+        const res = await fn();
+        if (res && typeof res.ok === 'function' && !res.ok()) errors.push(`${res.url()} → ${res.status()}`);
+      } catch (e) { errors.push(e.message); }
+    }
+    if (errors.length) throw new Error(`cleanup failed, data left behind: ${errors.join('; ')}`);
   },
 });
 export { expect };
@@ -249,7 +301,7 @@ export { expect };
 - **Own data.** A test that writes creates its own records with `unique()` values (never a hard-coded value that another test or the seed also uses, never a "placeholder" like `ca-pub-1234…`) and registers their removal with `cleanup()`. Seed rows are read-only.
 - **Shared sessions stay valid.** A test that signs out, changes a password, role or profile, or deletes an account uses a user it created itself, never a seed user's saved session.
 - **Site-wide settings** (plans, ads, maintenance mode, feature flags, limits like "Max 20 MB") change only in `e2e/global-settings.spec.js`, which runs first and alone (`test.describe.configure({ mode: 'serial' })`) and restores every value in `finally`.
-- **Setup through the API, assert through the UI.** Only the steps the test verifies are clicked; preconditions come from the `api` fixture.
+- **Setup through the API, assert through the UI.** Only the steps the test verifies are clicked; preconditions come from the `api` fixture, which acts as the same user as the page (its `storageState`), so ownership checks pass for cleanup too. `cleanup(() => api.delete(...))` returns the response: a non-2xx teardown fails the test.
 - **Locators:** `getByRole` / `getByLabel` with `{ exact: true }`, scoped to the region (`page.getByRole('dialog')`, a table row). No CSS classes, `nth()` or text that also appears elsewhere on the page.
 - **Waiting:** only web-first assertions (`await expect(locator).toBeVisible()`, `toHaveText`, `toHaveURL`). Never `waitForTimeout`, never `if (await x.isVisible())`. After a save, wait for the response (`const saved = page.waitForResponse(...)` before the click, `await saved` after), then assert the resulting state (the row, the new value), not only the toast. For eventual results (queued email, job) use `await expect(async () => { … }).toPass({ timeout: 15_000 })`.
 - **Focus:** use `fill()` for inputs. A keyboard-only test checks `await expect(el).toBeFocused()` before it presses keys.
