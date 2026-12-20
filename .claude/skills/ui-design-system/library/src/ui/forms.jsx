@@ -47,7 +47,7 @@ export function Textarea({ invalid, valid, className, rows = 4, maxLength, value
 }
 export function InputGroup({ left, right, leftAddon, rightAddon, invalid, valid, className, children, ...p }) {
   return (
-    <div className={cn('flex h-10 w-full items-stretch rounded-md border bg-white shadow-xs transition-colors focus-within:ring-2', invalid ? 'border-danger-600 focus-within:ring-red-200' : 'border-slate-300 focus-within:border-brand-600 focus-within:ring-brand-200', className)}>
+    <div className={cn('flex h-10 w-full items-stretch rounded-md border bg-white shadow-xs transition-colors focus-within:ring-2', invalid ? 'border-danger-600 focus-within:ring-red-200' : valid ? 'border-success-600 focus-within:ring-emerald-200' : 'border-slate-300 focus-within:border-brand-600 focus-within:ring-brand-200', className)}>
       {leftAddon && <span className="flex items-center rounded-l-md border-r border-slate-300 bg-slate-50 px-3 text-sm text-slate-500">{leftAddon}</span>}
       {left && <span className="flex items-center pl-3 text-slate-400">{left}</span>}
       <input className="min-w-0 flex-1 bg-transparent px-3 text-sm placeholder:text-slate-400 focus:outline-none disabled:cursor-not-allowed" {...p} />
@@ -169,7 +169,7 @@ export function DropSelect({ options, onChange, value, defaultValue, ...p }) {
 export function NativeSelect({ options, invalid, valid, className, placeholder, ...p }) {
   return (
     <div className="relative">
-      <select className={cn(ctlBase, ctlState(invalid), 'h-10 cursor-pointer appearance-none pl-3 pr-9', className)} {...p}>
+      <select className={cn(ctlBase, ctlState(invalid, valid), 'h-10 cursor-pointer appearance-none pl-3 pr-9', className)} {...p}>
         {placeholder && <option value="">{placeholder}</option>}
         {options.map((o) => <option key={o.value ?? o} value={o.value ?? o}>{o.label ?? o}</option>)}
       </select>
@@ -247,7 +247,7 @@ export function Select({ options, value, defaultValue, onChange, placeholder = '
   return (
     <div ref={ref} className="relative">
       <button type="button" id={id} role="combobox" aria-haspopup="listbox" aria-expanded={open} aria-controls={lid} aria-activedescendant={open ? `${lid}-${active}` : undefined} disabled={disabled} onClick={() => setOpen(!open)} onKeyDown={onKey} {...aria}
-        className={cn(ctlBase, ctlState(invalid), 'flex h-10 items-center justify-between px-3 text-left', className)}>
+        className={cn(ctlBase, ctlState(invalid, valid), 'flex h-10 items-center justify-between px-3 text-left', className)}>
         <span className={cn('truncate', !cur && 'text-slate-400')}>{cur?.label ?? placeholder}</span>
         <ChevronsUpDown size={16} className="shrink-0 text-slate-400" aria-hidden />
       </button>
@@ -274,7 +274,7 @@ export function Combobox({ options, value, defaultValue, onChange, placeholder =
   const cur = !multi && options.find((o) => o.value === v)
   return (
     <div ref={ref} className="relative">
-      <div className={cn(ctlBase, ctlState(invalid), 'flex min-h-10 flex-wrap items-center gap-1.5 px-2 py-1 focus-within:border-brand-600 focus-within:ring-2 focus-within:ring-brand-200')} onClick={() => setOpen(true)}>
+      <div className={cn(ctlBase, ctlState(invalid, valid), 'flex min-h-10 flex-wrap items-center gap-1.5 px-2 py-1 focus-within:border-brand-600 focus-within:ring-2 focus-within:ring-brand-200')} onClick={() => setOpen(true)}>
         {multi && v.map((x) => (
           <span key={x} className="inline-flex h-7 items-center gap-1 rounded-md bg-brand-50 pl-2 pr-1 text-xs font-medium text-brand-700">
             {options.find((o) => o.value === x)?.label}
@@ -334,14 +334,14 @@ export function Calendar({ value, onChange, min, max }) {
 }
 export const fmtDate = (d) => d?.toLocaleDateString(LOCALE, { month: 'short', day: 'numeric', year: 'numeric' })
 
-export function DatePicker({ value, defaultValue, onChange, placeholder = 'Pick a date', id, invalid, disabled }) {
+export function DatePicker({ value, defaultValue, onChange, placeholder = 'Pick a date', id, invalid, valid, disabled }) {
   const [v, setV] = useControlled(value, defaultValue ?? null, onChange)
   const [open, setOpen] = useState(false)
   const ref = useRef()
   useOutside(ref, () => setOpen(false), open); useEscape(() => setOpen(false), open)
   return (
     <div ref={ref} className="relative w-full sm:w-72">
-      <button type="button" id={id} disabled={disabled} aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(!open)} className={cn(ctlBase, ctlState(invalid), 'flex h-10 items-center gap-2 px-3 text-left')}>
+      <button type="button" id={id} disabled={disabled} aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(!open)} className={cn(ctlBase, ctlState(invalid, valid), 'flex h-10 items-center gap-2 px-3 text-left')}>
         <CalIcon size={16} className="text-slate-400" aria-hidden /><span className={cn(!v && 'text-slate-400')}>{v ? fmtDate(v) : placeholder}</span>
       </button>
       <AnimatePresence>{open && <Pop role="dialog" aria-label="Choose date" className="shadow-lg"><Calendar value={v} onChange={(d) => { setV(d); setOpen(false) }} /></Pop>}</AnimatePresence>
@@ -370,26 +370,31 @@ export function InputOTP({ length = 6, value, onChange, onComplete, invalid, dis
 
 /* ───────── File upload ───────── */
 const fmtSize = (b) => (b > 1e6 ? `${(b / 1e6).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1e3))} KB`)
-export function FileUpload({ accept, multiple = true, maxSizeMB = 5, hint = 'PNG, JPG or PDF up to 5MB', disabled }) {
+/** Drag & drop file picker.
+ *  onChange(files): the valid File objects currently listed (submit them with the form), after every add or remove.
+ *  upload(file, onProgress): optional; uploads one file right away and returns a promise (its result goes to onUploaded(file, result)).
+ *  Call onProgress(0–100) while it runs; a rejected promise shows its message on that file. Without upload, files are only listed. */
+export function FileUpload({ accept, multiple = true, maxSizeMB = 5, hint = 'PNG, JPG or PDF up to 5MB', disabled, onChange, upload, onUploaded }) {
   const [files, setFiles] = useState([])
   const [drag, setDrag] = useState(false)
-  const inp = useRef()
-  const timers = useRef([])
-  useEffect(() => () => timers.current.forEach(clearInterval), [])
+  const inp = useRef(); const seq = useRef(0)
+  const patch = (id, v) => setFiles((p) => p.map((f) => (f.id === id ? { ...f, ...v } : f)))
+  const commit = (next) => { setFiles(next); onChange?.(next.filter((f) => !f.error).map((f) => f.file)) }
   const add = (list) => {
-    const next = [...list].map((f) => ({ id: Math.random().toString(36).slice(2), name: f.name, size: f.size, progress: 0, error: f.size > maxSizeMB * 1e6 ? `Exceeds ${maxSizeMB}MB limit` : null }))
-    setFiles((p) => (multiple ? [...p, ...next] : next))
-    next.filter((n) => !n.error).forEach((n) => {
-      const t = setInterval(() => setFiles((p) => p.map((f) => { if (f.id !== n.id) return f; const pr = Math.min(100, f.progress + 12 + Math.random() * 18); if (pr >= 100) clearInterval(t); return { ...f, progress: pr } })), 250)
-      timers.current.push(t)
+    const next = [...list].map((file) => ({ id: `f${seq.current++}`, file, name: file.name, size: file.size, progress: upload ? 0 : null, error: file.size > maxSizeMB * 1e6 ? `Exceeds ${maxSizeMB}MB limit` : null }))
+    commit(multiple ? [...files, ...next] : next)
+    if (upload) next.filter((n) => !n.error).forEach((n) => {
+      Promise.resolve(upload(n.file, (pct) => patch(n.id, { progress: Math.max(0, Math.min(100, pct)) })))
+        .then((res) => { patch(n.id, { progress: 100 }); onUploaded?.(n.file, res) })
+        .catch((e) => patch(n.id, { error: e?.message || 'Upload failed' }))
     })
   }
   return (
     <div>
       <div onDragOver={(e) => { e.preventDefault(); setDrag(true) }} onDragLeave={() => setDrag(false)} onDrop={(e) => { e.preventDefault(); setDrag(false); !disabled && add(e.dataTransfer.files) }}
-        className={cn('flex flex-col items-center rounded-xl border-2 border-dashed px-6 py-8 text-center transition-colors', drag ? 'border-brand-500 bg-brand-50' : 'border-slate-300 bg-white', disabled && 'opacity-50')}>
+        className={cn('flex flex-col items-center rounded-xl border-2 border-dashed px-6 py-8 text-center transition-colors', disabled ? 'cursor-not-allowed border-slate-200 bg-slate-50' : drag ? 'border-brand-500 bg-brand-50' : 'border-slate-300 bg-white')} aria-disabled={disabled || undefined}>
         <span className="mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-brand-50 text-brand-600"><UploadCloud size={20} aria-hidden /></span>
-        <p className="text-sm text-slate-600"><button type="button" disabled={disabled} onClick={() => inp.current.click()} className="font-semibold text-brand-600 hover:underline">Click to upload</button> or drag and drop</p>
+        <p className="text-sm text-slate-600"><button type="button" disabled={disabled} onClick={() => inp.current.click()} className="font-semibold text-brand-700 enabled:hover:underline disabled:cursor-not-allowed disabled:text-slate-600">Click to upload</button> or drag and drop</p>
         <p className="mt-1 text-xs text-slate-500">{hint}</p>
         <input ref={inp} type="file" hidden accept={accept} multiple={multiple} onChange={(e) => { add(e.target.files); e.target.value = '' }} aria-label="Upload files" />
       </div>
@@ -400,11 +405,11 @@ export function FileUpload({ accept, multiple = true, maxSizeMB = 5, hint = 'PNG
               <FileIcon size={20} className="shrink-0 text-slate-400" aria-hidden />
               <div className="min-w-0 flex-1">
                 <div className="flex justify-between gap-2 text-sm"><span className="truncate font-medium">{f.name}</span><span className="shrink-0 text-slate-500">{fmtSize(f.size)}</span></div>
-                {f.error ? <p className="text-xs text-danger-600">{f.error}</p> : (
+                {f.error ? <p className="text-xs text-danger-600">{f.error}</p> : f.progress === null ? <p className="mt-0.5 text-xs text-slate-500">Ready to submit</p> : (
                   <div className="mt-1.5 flex items-center gap-2"><div className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-200"><div className={cn('h-full rounded-full transition-all', f.progress >= 100 ? 'bg-success-600' : 'bg-brand-600')} style={{ width: `${f.progress}%` }} /></div><span className="w-9 text-right text-xs text-slate-500">{f.progress >= 100 ? 'Done' : `${Math.round(f.progress)}%`}</span></div>
                 )}
               </div>
-              <button type="button" aria-label={`Remove ${f.name}`} onClick={() => setFiles((p) => p.filter((x) => x.id !== f.id))} className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"><X size={16} /></button>
+              <button type="button" aria-label={`Remove ${f.name}`} onClick={() => commit(files.filter((x) => x.id !== f.id))} className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"><X size={16} /></button>
             </li>
           ))}
         </ul>

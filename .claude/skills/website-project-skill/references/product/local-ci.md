@@ -69,7 +69,9 @@ function treeHash() {
 // Pre-push: skip the full run when it already passed on this code and only docs changed since.
 if (verify && existsSync(STAMP)) {
   try {
-    const changed = sh(`git diff --name-only ${readFileSync(STAMP, 'utf8').trim()} HEAD`).split('\n').filter(Boolean);
+    const stamp = readFileSync(STAMP, 'utf8').trim();
+    if (!/^[0-9a-f]{40,64}$/.test(stamp)) throw new Error('not a tree hash');   // an empty stamp would compare HEAD with itself
+    const changed = sh(`git diff --name-only ${stamp} HEAD`).split('\n').filter(Boolean);
     if (changed.every((f) => f.startsWith('project-docs/') || /^[^/]+\.md$/.test(f))) {
       console.log('Full CI already passed on this code (only docs changed since). Push allowed.');
       process.exit(0);
@@ -169,8 +171,15 @@ import { cpus } from 'node:os';
 import http from 'node:http';
 if (existsSync('.env')) process.loadEnvFile('.env');
 const PORT = 4100, DB = process.env.E2E_DATABASE_URL;
-const run = (cmd, args, env, cwd = 'api', stdio = 'inherit') =>
-  spawn(cmd, args, { cwd, stdio, shell: process.platform === 'win32', env: { ...process.env, ...env } });
+const kids = [];
+const run = (cmd, args, env, cwd = 'api', stdio = 'inherit') => {
+  const c = spawn(cmd, args, { cwd, stdio, shell: process.platform === 'win32', env: { ...process.env, ...env } });
+  kids.push(c); return c;
+};
+// Stopping this script stops its servers too (on Linux/macOS a SIGTERM to this process alone would leave them on their ports).
+const stopAll = () => kids.forEach((c) => { try { c.kill('SIGTERM'); } catch { /* already gone */ } });
+for (const sig of ['SIGINT', 'SIGTERM']) process.on(sig, () => { stopAll(); process.exit(0); });
+process.on('exit', stopAll);
 if (!existsSync('api/artisan')) {
   run('npm', ['run', 'start'], { PORT: String(PORT), NODE_ENV: 'test', APP_ENV: 'e2e', DATABASE_URL: DB });
 } else {
@@ -193,7 +202,9 @@ if (!existsSync('api/artisan')) {
   http.createServer((req, res) => {
     const port = [...busy].sort((a, b) => a[1] - b[1])[0][0];
     busy.set(port, busy.get(port) + 1);
-    const done = () => busy.set(port, busy.get(port) - 1);
+    let released = false;   // once per request, also when the client aborts mid-response
+    const done = () => { if (!released) { released = true; busy.set(port, busy.get(port) - 1); } };
+    res.on('close', done);
     const up = http.request({ host: '127.0.0.1', port, path: req.url, method: req.method, headers: req.headers, agent },
       (r) => {
         const { connection, 'keep-alive': _k, ...headers } = r.headers;   // hop-by-hop: PHP's "Connection: close" must not close the client socket
@@ -487,7 +498,7 @@ try {
 } catch (e) { console.error(e); } finally { stop(); }
 process.exit(failed ? 1 : 0);
 ```
-If a target is missed, look for the cause first (slow query, N+1, missing index, work that belongs in a queue). On a Windows machine the Laravel pool has at most 8 PHP workers, so with TECH-08 = C the local run can miss a target only because of concurrency: then record the numbers in the launch report as a NO-GO risk and re-run against the production host after the deploy approval. Never lower a target or the connection count to make it pass.
+If a target is missed, look for the cause first (slow query, N+1, missing index, work that belongs in a queue). On a Windows machine the Laravel pool has at most 8 PHP workers, so with TECH-08 = C the local run can miss a target only because of concurrency: then record the numbers in the launch report as a NO-GO risk and re-run against the production host after the deploy approval. Never lower a target or the connection count to make it pass. Rate limits stay on in `APP_ENV=e2e`, so every measured endpoint must allow the TECH-08 load from one user: an endpoint whose production limit is lower (sign-in, password reset, OTP) stays out of `load.mjs` and has its own API test for the 429. The rows the POST endpoints create stay in `app_e2e` until the next E2E run resets it.
 
 ## `scripts/smoke.mjs <url>`
 `fetch(<url>)` → 200 and the page contains the brand name. `fetch(<api url>/api/v1/health)` → 200. Exit 1 on any failure.

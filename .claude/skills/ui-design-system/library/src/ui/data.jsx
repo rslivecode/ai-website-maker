@@ -5,6 +5,7 @@ import { cn } from '../lib/cn.js'
 import { Button, Skeleton, EmptyState, Avatar, Badge } from './base.jsx'
 import { Checkbox, SearchInput, DropSelect } from './forms.jsx'
 import { Pagination } from './nav.jsx'
+import { useControlled } from '../lib/hooks.js'
 
 /* ───────── Table primitives ───────── */
 export const Table = ({ children, className, caption }) => (
@@ -22,11 +23,12 @@ export const TR = ({ children, className, selected, ...p }) => <tr className={cn
 export const TD = ({ children, className, ...p }) => <td className={cn('px-4 py-3 text-slate-700', className)} {...p}>{children}</td>
 
 /* ───────── DataTable: search, sort, select, paginate, states ───────── */
-export function DataTable({ columns, rows, pageSize = 5, searchKeys, selectable, state = 'ready', onRetry, toolbar, filterKey, filterOptions, emptyTitle = 'No results found', caption, rowKey = 'id' }) {
+/** selected / onSelectChange: the selected row keys (controlled or not). toolbar may be a function (selectedKeys, clear) => node, for bulk actions. */
+export function DataTable({ columns, rows, pageSize = 5, searchKeys, selectable, state = 'ready', onRetry, toolbar, filterKey, filterOptions, emptyTitle = 'No results found', caption, rowKey = 'id', selected, onSelectChange }) {
   const [q, setQ] = useState('')
   const [sort, setSort] = useState({ key: null, dir: 'asc' })
   const [page, setPage] = useState(1)
-  const [sel, setSel] = useState([])
+  const [sel, setSel] = useControlled(selected, [], onSelectChange)
   const [filter, setFilter] = useState('all')
   const data = useMemo(() => {
     let r = rows.filter((x) => (!q || (searchKeys || columns.map((c) => c.key)).some((k) => String(x[k]).toLowerCase().includes(q.toLowerCase()))) && (filter === 'all' || !filterKey || x[filterKey] === filter))
@@ -43,7 +45,7 @@ export function DataTable({ columns, rows, pageSize = 5, searchKeys, selectable,
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         <SearchInput className="sm:max-w-xs" value={q} onChange={(e) => { setQ(e.target.value); setPage(1) }} placeholder="Search…" disabled={state !== 'ready'} />
         {filterOptions && <div className="sm:w-44"><DropSelect aria-label="Filter" value={filter} onChange={(e) => { setFilter(e.target.value); setPage(1) }} options={[{ value: 'all', label: 'All' }, ...filterOptions]} /></div>}
-        <div className="flex flex-1 items-center justify-end gap-2">{sel.length > 0 && <span className="text-sm text-slate-500">{sel.length} selected</span>}{toolbar}</div>
+        <div className="flex flex-1 items-center justify-end gap-2">{sel.length > 0 && <span className="text-sm text-slate-500">{sel.length} selected</span>}{typeof toolbar === 'function' ? toolbar(sel, () => setSel([])) : toolbar}</div>
       </div>
       <Table caption={caption}>
         <THead><tr>

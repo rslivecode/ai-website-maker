@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Stage, Row, Grid } from '../kit.jsx'
+import { Stage, Row, Grid, demoUpload } from '../kit.jsx'
 import { Button } from '../../ui/base.jsx'
 import { Label, Field, Input, Textarea, InputGroup, Checkbox, RadioGroup, Switch, Toggle, ToggleGroup, Slider, NativeSelect, DropSelect, Select, Combobox, Calendar, DatePicker, InputOTP, FileUpload, Questionnaire, fmtDate } from '../../ui/forms.jsx'
 import { useToast } from '../../ui/overlays.jsx'
@@ -151,6 +151,6 @@ export const sections = [
   { id: 'questionnaire', title: 'Questionnaire', description: 'Step-by-step survey with progress and mixed question types.', keywords: 'survey quiz wizard', render: QuestionnaireDemo },
   {
     id: 'upload', title: 'Attachment / File Upload', description: 'Drag & drop or browse, with per-file progress, size validation and removal.', keywords: 'file drop attachment image',
-    render: () => <Grid cols="md:grid-cols-2"><Stage label="Multiple files"><FileUpload /></Stage><Stage label="Single image · disabled"><FileUpload multiple={false} accept="image/*" hint="PNG or JPG up to 2MB" maxSizeMB={2} disabled /></Stage></Grid>,
+    render: () => <Grid cols="md:grid-cols-2"><Stage label="Multiple files"><FileUpload upload={demoUpload} /></Stage><Stage label="Single image · disabled"><FileUpload multiple={false} accept="image/*" hint="PNG or JPG up to 2MB" maxSizeMB={2} disabled /></Stage></Grid>,
   },
 ]

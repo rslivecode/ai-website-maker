@@ -56,7 +56,7 @@ export function Tabs({ tabs, value, defaultValue, onChange, variant = 'underline
         {tabs.map((t, i) => {
           const on = v === t.value
           return (
-            <button key={t.value} ref={(el) => (refs.current[i] = el)} role="tab" id={`${uid}-t-${t.value}`} aria-selected={on} aria-controls={`${uid}-p-${t.value}`} tabIndex={on ? 0 : -1} disabled={t.disabled} onClick={() => setV(t.value)}
+            <button key={t.value} ref={(el) => (refs.current[i] = el)} role="tab" id={`${uid}-t-${t.value}`} aria-selected={on} aria-controls={children ? `${uid}-p-${t.value}` : undefined} tabIndex={on ? 0 : -1} disabled={t.disabled} onClick={() => setV(t.value)}
               className={cn('relative inline-flex h-10 shrink-0 items-center gap-2 whitespace-nowrap px-3 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40',
                 variant === 'underline' && (on ? 'text-brand-700' : 'text-slate-500 hover:text-slate-800'),
                 variant === 'pills' && cn('h-8 rounded-md', on ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'),

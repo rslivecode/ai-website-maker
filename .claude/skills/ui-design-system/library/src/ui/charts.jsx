@@ -7,7 +7,7 @@ import { AlertCircle, RefreshCw, BarChart3, Table2 } from 'lucide-react'
 import { cn } from '../lib/cn.js'
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, Skeleton, EmptyState, Button } from './base.jsx'
 import { ToggleGroup } from './forms.jsx'
-import { CHART_COLORS, compact } from '../lib/format.js'
+import { CHART_COLORS, compact, money, moneyCompact } from '../lib/format.js'
 
 const axis = { stroke: 'var(--chart-axis)', fontSize: 12, tickLine: false, axisLine: false }
 const grid = <CartesianGrid stroke="var(--chart-grid)" strokeDasharray="3 3" vertical={false} />
@@ -141,13 +141,13 @@ export function RadialChartView({ data }) {
 }
 export function ComposedChartView({ data, xKey = 'month' }) {
   return (
-    <Chart><ComposedChart data={data} margin={{ left: -8, right: 8, top: 8 }}>{grid}<XAxis dataKey={xKey} {...axis} /><YAxis {...axis} tickFormatter={fmtK} width={48} />{tip((v) => '$' + v.toLocaleString())}
+    <Chart><ComposedChart data={data} margin={{ left: -8, right: 8, top: 8 }}>{grid}<XAxis dataKey={xKey} {...axis} /><YAxis {...axis} tickFormatter={fmtK} width={48} />{tip((v) => money(v))}
       <Bar dataKey="revenue" name="Revenue" fill={CHART_COLORS[0]} radius={[4, 4, 0, 0]} maxBarSize={30} /><Bar dataKey="expenses" name="Expenses" fill={CHART_COLORS[0]} fillOpacity={0.3} radius={[4, 4, 0, 0]} maxBarSize={30} /><Line type="monotone" dataKey="profit" name="Profit" stroke={CHART_COLORS[1]} strokeWidth={2.5} dot={{ r: 3 }} /></ComposedChart></Chart>
   )
 }
 export function ScatterChartView({ data }) {
   return (
-    <Chart><ScatterChart margin={{ left: -8, right: 12, top: 8 }}><CartesianGrid stroke="var(--chart-grid)" strokeDasharray="3 3" /><XAxis type="number" dataKey="spend" name="Ad spend" {...axis} tickFormatter={(v) => '$' + fmtK(v)} /><YAxis type="number" dataKey="conversions" name="Conversions" {...axis} width={48} /><ZAxis dataKey="size" range={[40, 180]} />
+    <Chart><ScatterChart margin={{ left: -8, right: 12, top: 8 }}><CartesianGrid stroke="var(--chart-grid)" strokeDasharray="3 3" /><XAxis type="number" dataKey="spend" name="Ad spend" {...axis} tickFormatter={moneyCompact} /><YAxis type="number" dataKey="conversions" name="Conversions" {...axis} width={48} /><ZAxis dataKey="size" range={[40, 180]} />
       <RTooltip cursor={{ strokeDasharray: '3 3' }} content={<ChartTooltip />} /><Scatter data={data} name="Campaigns" fill={CHART_COLORS[0]} fillOpacity={0.65} /></ScatterChart></Chart>
   )
 }
@@ -173,7 +173,7 @@ export function FunnelChartView({ data }) {
 export function Heatmap({ data, hours = ['8a', '9a', '10a', '11a', '12p', '1p', '2p', '3p', '4p', '5p', '6p', '7p'] }) {
   const max = Math.max(...data.flatMap((d) => d.hours))
   const [hover, setHover] = useState(null)
-  const shade = (v) => { const t = v / max; return `rgba(79,70,229,${0.08 + t * 0.92})` }
+  const shade = (v) => { const t = v / max; return `color-mix(in oklab, var(--color-brand-600) ${Math.round((0.08 + t * 0.92) * 100)}%, transparent)` }   // follows the project's brand colour
   return (
     <div>
       <div className="overflow-x-auto scroll-thin"><div className="min-w-[30rem]">
@@ -187,7 +187,7 @@ export function Heatmap({ data, hours = ['8a', '9a', '10a', '11a', '12p', '1p', 
       </div></div>
       <div className="mt-3 flex items-center justify-between text-xs text-slate-500">
         <span aria-live="polite" className="h-5 font-medium text-slate-700">{hover ? `${hover.d} ${hover.h} — ${hover.v} sessions` : 'Hover a cell for details'}</span>
-        <span className="flex items-center gap-2">Less{[0.1, 0.35, 0.6, 0.85, 1].map((t) => <span key={t} className="h-3 w-3 rounded-sm" style={{ background: `rgba(79,70,229,${0.08 + t * 0.92})` }} />)}More</span>
+        <span className="flex items-center gap-2">Less{[0.1, 0.35, 0.6, 0.85, 1].map((t) => <span key={t} className="h-3 w-3 rounded-sm" style={{ background: `color-mix(in oklab, var(--color-brand-600) ${Math.round((0.08 + t * 0.92) * 100)}%, transparent)` }} />)}More</span>
       </div>
     </div>
   )

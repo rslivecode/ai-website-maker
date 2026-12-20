@@ -8,4 +8,6 @@ export const CURRENCY = 'USD'
 export const CHART_COLORS = ['#4f46e5', '#0d9488', '#d97706', '#e11d48', '#0284c7', '#7c3aed']
 
 export const money = (n) => n.toLocaleString(LOCALE, { style: 'currency', currency: CURRENCY, currencyDisplay: 'narrowSymbol', maximumFractionDigits: n % 1 ? 2 : 0 })
+/** Currency in compact notation for chart axes, e.g. ৳1.2K. */
+export const moneyCompact = (n) => Intl.NumberFormat(LOCALE, { style: 'currency', currency: CURRENCY, currencyDisplay: 'narrowSymbol', notation: 'compact', maximumFractionDigits: 1 }).format(n)
 export const compact = (n) => Intl.NumberFormat(LOCALE, { notation: 'compact', maximumFractionDigits: 1 }).format(n)

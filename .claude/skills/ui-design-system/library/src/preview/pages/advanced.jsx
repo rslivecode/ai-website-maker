@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Check, Bell, Send, Search, Paperclip, Smile, Mail, User, Building2, CreditCard, ChevronRight, Trash2, CheckCheck, Plus } from 'lucide-react'
-import { Stage, Grid } from '../kit.jsx'
+import { Stage, Grid, demoUpload } from '../kit.jsx'
 import { Button, Badge, Avatar, Card, EmptyState, Progress, Alert, Item } from '../../ui/base.jsx'
 import { Field, Input, DropSelect, Combobox, RadioGroup, Checkbox, FileUpload, SearchInput } from '../../ui/forms.jsx'
 import { Bubble, DataTable, TypingIndicator } from '../../ui/data.jsx'
@@ -117,7 +117,7 @@ function AsyncSearch() {
 export const sections = [
   { id: 'adv-table', title: 'Advanced: Interactive table', description: 'Sortable, searchable, selectable table with pagination (see Data Display for state variants).', keywords: 'data table advanced', render: () => <DataTable caption="Team" selectable columns={userCols} rows={people} pageSize={4} searchKeys={['name', 'email']} /> },
   { id: 'adv-search', title: 'Advanced: Searchable dropdowns', description: 'Combobox patterns for single and multi selection.', keywords: 'autocomplete select', render: AsyncSearch },
-  { id: 'adv-upload', title: 'Advanced: File upload interface', description: 'Drag & drop with progress and validation (try a file larger than 1MB).', keywords: 'attachment', render: () => <Stage><FileUpload maxSizeMB={1} hint="Any file up to 1MB" /></Stage> },
+  { id: 'adv-upload', title: 'Advanced: File upload interface', description: 'Drag & drop with progress and validation (try a file larger than 1MB).', keywords: 'attachment', render: () => <Stage><FileUpload maxSizeMB={1} hint="Any file up to 1MB" upload={demoUpload} /></Stage> },
   { id: 'adv-notifications', title: 'Advanced: Notification system', description: 'Badge, inbox popover and toast working together.', keywords: 'alerts bell', render: NotificationSystem },
   { id: 'adv-messaging', title: 'Advanced: Messaging interface', description: 'Conversation list, chat thread, typing indicator and responsive single-pane behavior on mobile.', keywords: 'chat inbox', render: Messaging },
   { id: 'adv-multistep', title: 'Advanced: Multi-step form', description: 'Stepper with per-step validation and animated transitions.', keywords: 'wizard onboarding', render: MultiStep },

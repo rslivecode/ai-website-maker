@@ -63,3 +63,9 @@ export function Swatch({ name, value, text = 'text-white' }) {
     </button>
   )
 }
+
+/** Preview only: a pretend upload for FileUpload demos (a real app passes its API call). */
+export const demoUpload = (file, onProgress) => new Promise((resolve) => {
+  let p = 0
+  const t = setInterval(() => { p = Math.min(100, p + 15 + Math.random() * 15); onProgress(p); if (p >= 100) { clearInterval(t); resolve({ name: file.name }) } }, 250)
+})

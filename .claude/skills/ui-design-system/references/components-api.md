@@ -20,24 +20,24 @@ function Badge({ variant = 'neutral', dot, className, children })
 function Avatar({ name = 'User', src, size = 'md', status, className })
 function AvatarGroup({ names, max = 4, size = 'sm' })
 function Card({ className, children, interactive, as: As = 'div', ...p })
-const CardHeader = ({ className, children })
-const CardTitle = ({ className, children })
-const CardDescription = ({ className, children })
-const CardContent = ({ className, children })
-const CardFooter = ({ className, children })
+const CardHeader = ({ className, children }) =>
+const CardTitle = ({ className, children }) =>
+const CardDescription = ({ className, children }) =>
+const CardContent = ({ className, children }) =>
+const CardFooter = ({ className, children }) =>
 function Separator({ orientation = 'horizontal', label, className })
-const Skeleton = ({ className })
+const Skeleton = ({ className }) =>
 function Progress({ value = 0, tone = 'brand', label, showValue, className, size = 'md' })
 function CircularProgress({ value = 0, size = 72, stroke = 7, children })
 function Tooltip({ content, children, side = 'top' })
-const Kbd = ({ children, className })
-const AspectRatio = ({ ratio = 16 / 9, children, className })
+const Kbd = ({ children, className }) =>
+const AspectRatio = ({ ratio = 16 / 9, children, className }) =>
 function Item({ icon: Icon, avatar, title, description, meta, action, onClick, className, selected })
-const Marker = ({ children, tone = 'yellow', className })
-const MarkerDot = ({ tone = 'brand', pulse, children })
+const Marker = ({ children, tone = 'yellow', className }) =>
+const MarkerDot = ({ tone = 'brand', pulse, children }) =>
 function EmptyState({ icon: Icon = Inbox, title, description, action, className, compact })
 function Placeholder({ i = 0, icon: Icon, className, label, text })
-const CheckCircle = ({ done })
+const CheckCircle = ({ done }) =>
 function Alert({ variant = 'info', title, children, onClose, className, action })
 ```
 
@@ -53,22 +53,23 @@ function RadioGroup({ options, value, defaultValue, onChange, name, label, orien
 function Switch({ checked, defaultChecked, onChange, label, description, disabled, id, "aria-label": ariaLabel })
 function Toggle({ pressed, defaultPressed, onChange, children, icon: Icon, label, disabled, variant = 'ghost', size = 'md' })
 function ToggleGroup({ items, type = 'single', value, defaultValue, onChange, label, size = 'md' })
-function Slider({ min = 0, max = 100, step = 1, value, defaultValue = 50, onChange, label, format = (x)
+function Slider({ min = 0, max = 100, step = 1, value, defaultValue = 50, onChange, label, format = (x) => x, disabled })
 function DropSelect({ options, onChange, value, defaultValue, ...p })
 function NativeSelect({ options, invalid, valid, className, placeholder, ...p })
 function Select({ options, value, defaultValue, onChange, placeholder = 'Select an option', invalid, valid, disabled, id, required, className, ...aria })
 function Combobox({ options, value, defaultValue, onChange, placeholder = 'Search…', multi, id, invalid, valid, required, loading, ...aria })
 function Calendar({ value, onChange, min, max })
-function DatePicker({ value, defaultValue, onChange, placeholder = 'Pick a date', id, invalid, disabled })
+const fmtDate = (d) =>
+function DatePicker({ value, defaultValue, onChange, placeholder = 'Pick a date', id, invalid, valid, disabled })
 function InputOTP({ length = 6, value, onChange, onComplete, invalid, disabled })
-function FileUpload({ accept, multiple = true, maxSizeMB = 5, hint = 'PNG, JPG or PDF up to 5MB', disabled })
+function FileUpload({ accept, multiple = true, maxSizeMB = 5, hint = 'PNG, JPG or PDF up to 5MB', disabled, onChange, upload, onUploaded })
 function Questionnaire({ questions, onFinish })
 function SearchInput({ value, onChange, placeholder = 'Search…', className, ...p })
 ```
 
 ## ui/nav.jsx
 ```
-const A = ({ children, className, onClick, ...p })
+const A = ({ children, className, onClick, ...p }) =>
 function Breadcrumb({ items, separator = 'chevron', collapse })
 function Tabs({ tabs, value, defaultValue, onChange, variant = 'underline', className, children })
 function Pagination({ page, pages, onChange, className })
@@ -91,6 +92,7 @@ function HoverCard({ trigger, children, className })
 function Collapsible({ trigger, children, defaultOpen = false, open: o, onChange, className })
 function Accordion({ items, type = 'single', defaultOpen = [], className, flush })
 function Carousel({ slides, autoPlay, className, label = 'Carousel' })
+const useToast = () =>
 function ToastProvider({ children })
 function ScrollArea({ children, className, orientation = 'vertical' })
 function MenuItems({ items, onClose, className })
@@ -100,12 +102,12 @@ function ContextMenu({ items, children, className })
 
 ## ui/data.jsx
 ```
-const Table = ({ children, className, caption })
-const THead = ({ children })
-const TH = ({ children, className, sort, onSort, ...p })
-const TR = ({ children, className, selected, ...p })
-const TD = ({ children, className, ...p })
-function DataTable({ columns, rows, pageSize = 5, searchKeys, selectable, state = 'ready', onRetry, toolbar, filterKey, filterOptions, emptyTitle = 'No results found', caption, rowKey = 'id' })
+const Table = ({ children, className, caption }) =>
+const THead = ({ children }) =>
+const TH = ({ children, className, sort, onSort, ...p }) =>
+const TR = ({ children, className, selected, ...p }) =>
+const TD = ({ children, className, ...p }) =>
+function DataTable({ columns, rows, pageSize = 5, searchKeys, selectable, state = 'ready', onRetry, toolbar, filterKey, filterOptions, emptyTitle = 'No results found', caption, rowKey = 'id', selected, onSelectChange })
 function CodeBlock({ code, language = 'jsx', title, className })
 function Bubble({ own, children, time, status, className })
 function TypingIndicator()
@@ -137,6 +139,7 @@ function KanbanBoard({ columns, onChange, className })
 
 ## ui/calendar.jsx
 ```
+const EVENT_COLORS
 function FullCalendar({ events, onChange, defaultView = 'month', className })
 ```
 
@@ -172,15 +175,16 @@ function ComposedChartView({ data, xKey = 'month' })
 function ScatterChartView({ data })
 function FunnelChartView({ data })
 function Heatmap({ data, hours = ['8a', '9a', '10a', '11a', '12p', '1p', '2p', '3p', '4p', '5p', '6p', '7p'] })
-function Sparkline({ data, color = '#4f46e5', height = 36 })
+function Sparkline({ data, color = CHART_COLORS[0], height = 36 })
 function MiniTable({ rows, cols })
 ```
 
 ## blocks/common.jsx
 ```
-const Logo = ({ name = 'Acme', className, light })
+const statusBadge = (s) =>
+const Logo = ({ name = 'Acme', className, light }) =>
 function SectionHeader({ eyebrow, title, description, align = 'center', className, action })
-const Band = ({ children, className, tone = 'white', id })
+const Band = ({ children, className, tone = 'white', id }) =>
 function Stars({ value, size = 14, count })
 function ProductCard({ p, i = 0, onAdd })
 ```
@@ -188,6 +192,7 @@ function ProductCard({ p, i = 0, onAdd })
 ## blocks/global.jsx
 ```
 function AnnouncementBar({ children = <><span className="font-semibold">New:</span> Automations 2.0 is live — build workflows in minutes.</>, cta = 'Learn more', dismissible = true })
+const mainNav
 function SiteHeader({ nav = mainNav, sticky, cta = 'Get started', links = ['Product', 'Solutions', 'Pricing', 'Resources', 'Company'] })
 function MobileNavDrawer({ open, onClose, links })
 function SiteFooter({ minimal, dark = true })
@@ -211,9 +216,12 @@ function Stats({ tone = 'brand' })
 function Testimonials()
 function CustomerReviews({ compact })
 function TrustedBy()
+const plans
 function Pricing({ onSelect })
 function PricingComparison()
+const faqs
 function FAQ()
+const posts
 function BlogLatest()
 function CTA()
 function Newsletter()
@@ -226,7 +234,7 @@ function VideoSection()
 ```
 function ContactForm()
 function ContactInfo()
-const ContactSection = ()
+const ContactSection = () =>
 function AboutUs()
 function TeamMembers()
 function SubscriptionManagement()
@@ -236,7 +244,7 @@ function HelpCenter()
 function BlogArticle()
 function SearchResults()
 function StatusPage({ code, icon: Icon, title, description, actions, tone = 'brand', children })
-const NotFound = ()
+const NotFound = () =>
 function ServerError()
 function ErrorPage()
 function Maintenance()
@@ -257,7 +265,8 @@ function TwoFactor()
 
 ## blocks/dashboard.jsx
 ```
-function DashboardHeader({ title = 'Dashboard', crumbs, actions, onMenu })  // crumbs optional: use only for deep, nested pages; the title already names the page
+function DashboardHeader({ title = 'Dashboard', crumbs, actions, onMenu, user = { name: 'Amelia Hart' }, menuItems = defaultAccountMenu })
+const dashNav
 function Welcome({ name = 'Amelia' })
 function StatCards({ loading })
 function AnalyticsOverview()
@@ -283,16 +292,18 @@ function ProductFilters({ value, onChange, onClear })
 function ProductGrid({ withFilters = true, state = 'ready' })
 function ProductGallery()
 function ProductDetails({ onAdd })
+const seedCart
 function OrderSummary({ items, shipping, discount = 0, cta, note })
 function ShoppingCart({ onCheckout })
 function Checkout()
 function RelatedProducts()
-const StoreReviews = ()
+const StoreReviews = () =>
 function StoreFooter()
 ```
 
 ## blocks/documents.jsx
 ```
+function printElement(el)
 function Invoice({ data })
 function Receipt({ data })
 ```
@@ -309,12 +320,14 @@ function RechargeFlow()
 
 ## blocks/maps.jsx
 ```
+const stores
 function LocationMap({ pins = stores, selected, onSelect, className })
 function StoreLocator()
 ```
 
 ## templates/shared.jsx
 ```
+const templates
 function TemplateBar({ current })
 function AdminShell({ current, brand, sections, pages, user, defaultPage })
 ```

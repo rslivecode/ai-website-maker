@@ -4,7 +4,7 @@
 
 ## Owns
 - `06-release-launch-plan.md`: environments, local CI, deploy, rollback and the launch checklist.
-- The security section and security NFRs in `03-srs-tech-design.md`.
+- The security section of `03-srs-tech-design.md` (§6), which links the security NFRs; those NFRs are defined in `02-prd.md`.
 - The local CI and deploy parts of the foundation and launch prompts (with QA). Base pipeline: `product/local-ci.md`.
 
 ## Must make sure is answered (bank: `mcq/tech.md` hosting/domain questions)

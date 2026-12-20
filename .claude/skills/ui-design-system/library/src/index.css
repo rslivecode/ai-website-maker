@@ -141,7 +141,7 @@ input:-webkit-autofill, input:-webkit-autofill:hover, input:-webkit-autofill:foc
 .dark .border-emerald-200 { border-color: #065f46; }
 .dark .border-amber-200 { border-color: #78350f; }
 .dark .border-sky-200 { border-color: #075985; }
-.dark .bg-emerald-100, .dark .bg-amber-100, .dark .bg-violet-100, .dark .bg-sky-100, .dark .bg-sky-50 { background-color: #1e2b40; }
+.dark .bg-sky-50 { background-color: #1e2b40; }   /* the -100 tints are mixed per colour below */
 .dark .ring-brand-200 { --tw-ring-color: var(--color-brand-800); }
 
 /* media & misc */

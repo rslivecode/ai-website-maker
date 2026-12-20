@@ -7,9 +7,10 @@
 | USER-03 | Provider/seller ke verify kora hobe? | A) Admin manual approve · B) Auto, no verify · C) Third-party service · D) Other | C5, C11 |
 | USER-04 | User sign-up/login kivabe? | A) Email + password · B) Phone + OTP · C) Google login · D) Combination (likhun) | C7, C8 |
 | USER-05 | Main device kon-ta? | A) Mobile-first (beshi user phone-e) · B) Desktop-first · C) Duita soman | C9 |
-| USER-06 | Website-er language? | A) English only · B) Bangla only · C) Bangla + English toggle | C9 |
-| USER-07 | Brand ready ache? | A) Name + logo + color ache · B) Shudhu name · C) Kichui nai, suggest korun | C2 |
+| USER-06 | Website-er language? | A) English only · B) Bangla only · C) Bangla + English toggle | C9, C12 |
+| USER-07 | Brand ready ache? | A) Name + logo + color ache · B) Shudhu name · C) Kichui nai, suggest korun | C2, C12 |
 | USER-08 | Admin ki ki dekhbe/korbe? | A) Approve/ban user · B) Order/booking list + status · C) Report/analytics · D) Sob gulo (multi-select allowed) | C4, C5 |
+| USER-09 | Website-er lekhar tone kemon hobe? | A) Friendly, sohoj ("apni", choto bakyo) · B) Professional, formal · C) Moja/casual (young audience) · D) Other | C12 |
 
 ## Rules
 - If USER-06 includes Bangla, record in the decision log that the ui-design-system library has no Bangla font. Add an NFR for a Bangla font stack (e.g. "Hind Siliguri" added to `--font-sans`).
