@@ -5,7 +5,7 @@ import { cn } from '../lib/cn.js'
 import { Avatar, Badge } from './base.jsx'
 
 /* ───────── Sortable list ───────── */
-function SortRow({ item, index, total, move, render, announce }) {
+function SortRow({ item, index, total, move, render }) {
   const controls = useDragControls()
   const onKey = (e) => {
     if (e.key === 'ArrowUp' && index > 0) { e.preventDefault(); move(index, index - 1) }

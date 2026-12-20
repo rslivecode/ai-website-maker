@@ -63,6 +63,7 @@ Open `http://localhost:5173/#/design-system`, `/#/components`, `/#/forms`, `/#/n
 2. Add a demo: in `src/preview/pages/*.jsx` export `sections = [{ id, title, description, keywords, render }]` (use `Stage`, `Row`, `Grid`, `BlockFrame`, `StateTabs` from `preview/kit.jsx`).
 3. Register it in `src/preview/registry.js` (category array) — it then appears in sidebar, search and command palette.
 4. Run `npm run docs` in `library/`: it regenerates `references/catalog.md` and the signatures in `references/components-api.md` (never edit those lists by hand).
+5. Run `npm run lint` in `library/`: it must pass with no warnings, so the files a project copies never fail that project's lint (no unused imports or variables).
 
 ## E. Dependency map (what needs what)
 - `charts.jsx` → recharts, `lib/format.js` (colors, compact numbers) · `calendar/dnd/editor/tree/flow/datetime` → only `base`, `forms`, `lib/*`

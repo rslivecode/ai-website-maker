@@ -1,10 +1,9 @@
 import { useState, useEffect } from 'react'
 import { Stage, Row, Grid, BlockFrame } from '../kit.jsx'
-import { Button, Badge, Avatar, Kbd } from '../../ui/base.jsx'
+import { Button, Avatar, Kbd } from '../../ui/base.jsx'
 import { Breadcrumb, Tabs, Pagination, Menubar, NavigationMenu, Navbar, Sidebar, CommandMenu, Resizable, A } from '../../ui/nav.jsx'
 import { DropdownMenu, ContextMenu, useToast } from '../../ui/overlays.jsx'
-import { Home, Folder, FileText, ChevronDown, LayoutDashboard, Users, BarChart3, Settings, CreditCard, Inbox, Bell, Search, Plus, Copy, Pencil, Trash2, Share2, Download, User, LogOut, Zap, BookOpen, Code2, Shield, MessageSquare, Calendar, Sparkles, Palette, Layers, Bookmark, Star } from 'lucide-react'
-
+import { Home, Folder, FileText, ChevronDown, LayoutDashboard, Users, BarChart3, Settings, CreditCard, Inbox, Bell, Search, Plus, Copy, Pencil, Trash2, Share2, Download, User, LogOut, Zap, BookOpen, Code2, Shield, MessageSquare, Layers } from 'lucide-react'
 const Logo = () => <span className="flex items-center gap-2 text-lg font-bold text-slate-900"><span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-600 text-white"><Layers size={18} /></span>Acme</span>
 
 function BreadcrumbDemo() {

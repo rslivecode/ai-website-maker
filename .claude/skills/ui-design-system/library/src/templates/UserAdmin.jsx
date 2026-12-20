@@ -1,11 +1,8 @@
-import { LayoutDashboard, FolderKanban, BarChart3, CreditCard, Settings, Bell, User, LifeBuoy, ShoppingCart } from 'lucide-react'
+import { LayoutDashboard, BarChart3, CreditCard, Settings, Bell, User, LifeBuoy, ShoppingCart } from 'lucide-react'
 import { AdminShell } from './shared.jsx'
 import * as D from '../blocks/dashboard.jsx'
 import * as X from '../blocks/misc.jsx'
 import { Logo } from '../blocks/common.jsx'
-import { Item, Card, CardHeader, CardTitle, CardDescription, CardContent, Progress, Badge, Button } from '../ui/base.jsx'
-import { Questionnaire } from '../ui/forms.jsx'
-
 const sections = [
   { title: 'Workspace', items: [{ label: 'Dashboard', icon: LayoutDashboard }, { label: 'Orders', icon: ShoppingCart }, { label: 'Reports', icon: BarChart3 }, { label: 'Notifications', icon: Bell, badge: 3 }] },
   { title: 'Account', items: [{ label: 'Profile', icon: User }, { label: 'Billing', icon: CreditCard }, { label: 'Settings', icon: Settings }, { label: 'Help', icon: LifeBuoy }] },

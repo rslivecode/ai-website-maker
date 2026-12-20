@@ -22,7 +22,7 @@ Lead: Product Lead · Review: Architect, UI/UX, Business Ops · Write this first
 **Out of scope / Later:** <bullets, each with reason or D- ID>
 
 ## 5. Functional requirements
-<Group by area (Auth, Search, Booking, Admin…). One behaviour per row.>
+<Group by area (Auth, Search, Booking, Admin…): one `### 5.x <Area>` heading and table per area, each with the same `| ID | … |` header. One behaviour per row; each FR ID in one table only.>
 | ID | The system shall… | Priority (MoSCoW) | Source | Roles |
 | FR-001 | allow a visitor to register with email and password | Must | BR-001 | Visitor |
 

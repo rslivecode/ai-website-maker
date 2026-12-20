@@ -2,7 +2,7 @@
 
 Auto-extracted from `library/src`. Import paths are relative to `src/`. All UI primitives use `cn()` from `lib/cn.js`, so `className` always overrides. Icons come from `lucide-react`.
 Toasts: wrap the app in `<ToastProvider>` (`ui/overlays.jsx`) and call `const toast = useToast()` then `toast({ variant: 'success', title, description, duration?, action? })` (variants: info, success, warning, error; returns id).
-Format: `lib/format.js` exports `LOCALE`, `CURRENCY` (set per project), `CHART_COLORS`, `money(n)`, `compact(n)`.
+Format: `lib/format.js` exports `LOCALE`, `CURRENCY` (set per project), `CHART_COLORS`, `money(n)`, `moneyCompact(n)` (currency for chart axes, e.g. ৳1.2K), `compact(n)`.
 Theme: `initTheme()` before first render + `useTheme()` / `<ThemeToggle/>` / `<ThemeSwitch/>`.
 
 Variants quick reference
@@ -71,7 +71,7 @@ function SearchInput({ value, onChange, placeholder = 'Search…', className, ..
 ```
 const A = ({ children, className, onClick, ...p }) =>
 function Breadcrumb({ items, separator = 'chevron', collapse })
-function Tabs({ tabs, value, defaultValue, onChange, variant = 'underline', className, children })
+function Tabs({ tabs, value, defaultValue, onChange, variant = 'underline', className, children, label })
 function Pagination({ page, pages, onChange, className })
 function Menubar({ menus })
 function NavigationMenu({ items, wrap = false })
@@ -193,7 +193,7 @@ function ProductCard({ p, i = 0, onAdd })
 ```
 function AnnouncementBar({ children = <><span className="font-semibold">New:</span> Automations 2.0 is live — build workflows in minutes.</>, cta = 'Learn more', dismissible = true })
 const mainNav
-function SiteHeader({ nav = mainNav, sticky, cta = 'Get started', links = ['Product', 'Solutions', 'Pricing', 'Resources', 'Company'] })
+function SiteHeader({ nav = mainNav, sticky, cta = 'Get started', links = ['Product', 'Solutions', 'Pricing', 'Resources', 'Company'], className })
 function MobileNavDrawer({ open, onClose, links })
 function SiteFooter({ minimal, dark = true })
 function BackToTop({ scrollEl, force })
@@ -283,7 +283,7 @@ function NotificationCenter()
 
 ## blocks/store.jsx
 ```
-function StoreHeader({ cartCount = 2, onCart, sticky, categories = ['New', 'Women', 'Men', 'Footwear', 'Home', 'Tech', 'Sale'] })
+function StoreHeader({ cartCount = 2, onCart, sticky, categories = ['New', 'Women', 'Men', 'Footwear', 'Home', 'Tech', 'Sale'], className })
 function StoreHero()
 function ServiceStrip()
 function ProductCategories()

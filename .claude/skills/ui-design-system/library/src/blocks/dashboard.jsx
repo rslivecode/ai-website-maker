@@ -1,15 +1,15 @@
-import { useState, useMemo } from 'react'
+import { useState } from 'react'
 import { motion } from 'framer-motion'
-import { Bell, Search, Plus, ArrowUpRight, ArrowDownRight, DollarSign, Users, ShoppingCart, Activity, FileText, UserPlus, Upload, Download, Settings, Shield, Check, CheckCheck, Trash2, Filter, X, LayoutDashboard, BarChart3, CreditCard, Inbox, HelpCircle, User, Mail, Globe, Database, Key, MoreHorizontal, AlertTriangle, MessageSquare, Package, Sun, Moon } from 'lucide-react'
+import { Bell, Plus, ArrowUpRight, ArrowDownRight, DollarSign, Users, ShoppingCart, Activity, FileText, UserPlus, Upload, Download, Settings, Shield, Check, CheckCheck, Trash2, Filter, X, LayoutDashboard, BarChart3, CreditCard, Inbox, HelpCircle, User, Mail, Globe, Database, Key, MoreHorizontal, AlertTriangle, MessageSquare, Package, Menu } from 'lucide-react'
 import { cn } from '../lib/cn.js'
-import { Button, Badge, Avatar, Card, CardHeader, CardTitle, CardDescription, CardContent, Item, Progress, Kbd, EmptyState, Skeleton, Alert } from '../ui/base.jsx'
-import { Field, Input, InputGroup, DropSelect, Select, Switch, Checkbox, SearchInput, Textarea, ToggleGroup } from '../ui/forms.jsx'
-import { Tabs, Breadcrumb, A } from '../ui/nav.jsx'
+import { Button, Badge, Avatar, Card, CardHeader, CardTitle, CardDescription, CardContent, Item, EmptyState, Skeleton, Alert } from '../ui/base.jsx'
+import { Field, Input, DropSelect, Switch, Checkbox, SearchInput, ToggleGroup } from '../ui/forms.jsx'
+import { Tabs, Breadcrumb } from '../ui/nav.jsx'
 import { DropdownMenu, Dialog, useToast, Popover } from '../ui/overlays.jsx'
 import { DataTable, Table, THead, TH, TR, TD } from '../ui/data.jsx'
-import { ChartCard, AreaChartView, BarChartView, Sparkline, PieChartView, LineChartView } from '../ui/charts.jsx'
+import { ChartCard, AreaChartView, BarChartView, Sparkline, PieChartView } from '../ui/charts.jsx'
 import { daily, monthly, trafficSources, people, orders, activity } from '../data/sample.js'
-import { money, compact, CHART_COLORS as C, LOCALE } from '../lib/format.js'
+import { money, CHART_COLORS as C, LOCALE } from '../lib/format.js'
 import { statusBadge } from './common.jsx'
 
 /* ───────── Dashboard header ───────── */
@@ -19,6 +19,7 @@ export function DashboardHeader({ title = 'Dashboard', crumbs, actions, onMenu, 
   const [unread, setUnread] = useState(3)
   return (
     <header className="flex min-h-16 flex-wrap items-center gap-3 border-b border-slate-200 bg-white px-4 py-2 sm:px-6">
+      {onMenu && <Button variant="ghost" size="icon" className="lg:hidden" aria-label="Open navigation" onClick={onMenu}><Menu size={20} aria-hidden /></Button>}
       <div className="min-w-0 flex-1">{crumbs?.length > 1 && <Breadcrumb items={crumbs} />}<h1 className="truncate text-lg font-semibold">{title}</h1></div>
       <SearchInput className="hidden w-64 md:flex" placeholder="Search…" />
       {actions}
@@ -231,7 +232,7 @@ export function NotificationCenter() {
       <CardHeader className="flex-wrap items-center"><div><CardTitle>Notification center</CardTitle><CardDescription>{unread} unread</CardDescription></div><div className="flex items-center gap-2"><ToggleGroup size="sm" label="Filter" value={tab} onChange={(v) => v && setTab(v)} items={[{ value: 'all', text: 'All', label: 'All' }, { value: 'unread', text: 'Unread', label: 'Unread' }]} /><Button variant="outline" size="sm" leftIcon={CheckCheck} disabled={!unread} onClick={() => setItems(items.map((n) => ({ ...n, read: true })))}>Mark all read</Button></div></CardHeader>
       <CardContent className="!pt-3">
         {shown.length === 0 ? <EmptyState icon={Bell} title="You're all caught up" description="No unread notifications right now." compact /> : (
-          <ul className="divide-y divide-slate-100">{shown.map((n) => <li key={n.id} className="flex gap-3 py-3.5"><span className={cn('flex h-10 w-10 shrink-0 items-center justify-center rounded-full', tone[n.tone])}><n.icon size={18} /></span><div className="min-w-0 flex-1"><p className="flex items-center gap-2 text-sm font-semibold">{n.title}{!n.read && <span className="h-2 w-2 rounded-full bg-brand-600" aria-label="Unread" />}</p><p className="text-sm text-slate-600">{n.body}</p><p className="mt-0.5 text-xs text-slate-500">{n.time}</p></div>
+          <ul className="divide-y divide-slate-100">{shown.map((n) => <li key={n.id} className="flex gap-3 py-3.5"><span className={cn('flex h-10 w-10 shrink-0 items-center justify-center rounded-full', tone[n.tone])}><n.icon size={18} /></span><div className="min-w-0 flex-1"><p className="flex items-center gap-2 text-sm font-semibold">{n.title}{!n.read && <><span className="h-2 w-2 rounded-full bg-brand-600" aria-hidden /><span className="sr-only">(unread)</span></>}</p><p className="text-sm text-slate-600">{n.body}</p><p className="mt-0.5 text-xs text-slate-500">{n.time}</p></div>
             <div className="flex shrink-0 items-start gap-1">{!n.read && <Button variant="ghost" size="icon-sm" aria-label="Mark as read" onClick={() => setItems(items.map((x) => (x.id === n.id ? { ...x, read: true } : x)))}><Check size={16} /></Button>}<Button variant="ghost" size="icon-sm" aria-label="Delete notification" onClick={() => setItems(items.filter((x) => x.id !== n.id))}><Trash2 size={16} /></Button></div></li>)}</ul>)}
       </CardContent>
     </Card>

@@ -1,11 +1,8 @@
 import { useState, useMemo, useEffect, useId } from 'react'
-import {
-  ResponsiveContainer, AreaChart, Area, BarChart, Bar, LineChart, Line, PieChart, Pie, Cell, RadarChart, Radar, PolarGrid, PolarAngleAxis, PolarRadiusAxis,
-  RadialBarChart, RadialBar, ComposedChart, ScatterChart, Scatter, ZAxis, FunnelChart, Funnel, LabelList, XAxis, YAxis, CartesianGrid, Tooltip as RTooltip, Legend,
-} from 'recharts'
+import { ResponsiveContainer, AreaChart, Area, BarChart, Bar, LineChart, Line, PieChart, Pie, Cell, RadarChart, Radar, PolarGrid, PolarAngleAxis, PolarRadiusAxis, RadialBarChart, RadialBar, ComposedChart, ScatterChart, Scatter, ZAxis, FunnelChart, Funnel, XAxis, YAxis, CartesianGrid, Tooltip as RTooltip, Legend } from 'recharts'
 import { AlertCircle, RefreshCw, BarChart3, Table2 } from 'lucide-react'
 import { cn } from '../lib/cn.js'
-import { Card, CardHeader, CardTitle, CardDescription, CardContent, Skeleton, EmptyState, Button } from './base.jsx'
+import { Card, CardHeader, CardTitle, CardDescription, CardContent, EmptyState, Button } from './base.jsx'
 import { ToggleGroup } from './forms.jsx'
 import { CHART_COLORS, compact, money, moneyCompact } from '../lib/format.js'
 
@@ -156,7 +153,7 @@ export function FunnelChartView({ data }) {
     <div className="flex h-full flex-col gap-4 sm:flex-row sm:items-center">
       <div className="h-full min-h-40 flex-1"><Chart><FunnelChart>{tip()}<Funnel dataKey="value" nameKey="name" data={data} isAnimationActive /></FunnelChart></Chart></div>
       <ul className="grid shrink-0 gap-2 text-sm sm:w-56" aria-label="Funnel stages">
-        {data.map((d, i) => (
+        {data.map((d) => (
           <li key={d.name} className="flex items-center gap-2.5">
             <span className="h-3 w-3 shrink-0 rounded-sm" style={{ background: d.fill }} />
             <span className="flex-1 text-slate-700">{d.name}</span>

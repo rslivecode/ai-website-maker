@@ -1,4 +1,4 @@
-import { useState, useRef, useId, useEffect, useLayoutEffect, useMemo, createContext, useContext, Children, cloneElement } from 'react'
+import { useState, useRef, useId, useEffect, useLayoutEffect, useMemo, Children, cloneElement } from 'react'
 import { createPortal } from 'react-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Check, ChevronDown, ChevronLeft, ChevronRight, ChevronsUpDown, Calendar as CalIcon, UploadCloud, File as FileIcon, X, Search, Minus, AlertCircle, CheckCircle2 } from 'lucide-react'
@@ -17,7 +17,7 @@ export function Label({ htmlFor, required, children, className }) {
 export function Field({ label, hint, error, success, required, children, className, htmlFor }) {
   const gen = useId()
   const id = htmlFor || gen
-  const describedBy = [hint && `${id}-hint`, error && `${id}-err`].filter(Boolean).join(' ') || undefined
+  const describedBy = [hint && !error && `${id}-hint`, error && `${id}-err`].filter(Boolean).join(' ') || undefined
   const child = Children.only(children)
   const ctl = cloneElement(child, { id, 'aria-describedby': describedBy, 'aria-invalid': error ? true : undefined, required: required || undefined, invalid: error ? true : undefined, valid: success ? true : undefined })
   return (
@@ -51,6 +51,7 @@ export function InputGroup({ left, right, leftAddon, rightAddon, invalid, valid,
       {leftAddon && <span className="flex items-center rounded-l-md border-r border-slate-300 bg-slate-50 px-3 text-sm text-slate-500">{leftAddon}</span>}
       {left && <span className="flex items-center pl-3 text-slate-400">{left}</span>}
       <input className="min-w-0 flex-1 bg-transparent px-3 text-sm placeholder:text-slate-400 focus:outline-none disabled:cursor-not-allowed" {...p} />
+      {children}
       {right && <span className="flex items-center pr-3 text-slate-400">{right}</span>}
       {rightAddon && <span className="flex items-center rounded-r-md border-l border-slate-300 bg-slate-50 px-3 text-sm text-slate-500">{rightAddon}</span>}
     </div>
@@ -246,7 +247,7 @@ export function Select({ options, value, defaultValue, onChange, placeholder = '
   }
   return (
     <div ref={ref} className="relative">
-      <button type="button" id={id} role="combobox" aria-haspopup="listbox" aria-expanded={open} aria-controls={lid} aria-activedescendant={open ? `${lid}-${active}` : undefined} disabled={disabled} onClick={() => setOpen(!open)} onKeyDown={onKey} {...aria}
+      <button type="button" id={id} role="combobox" aria-haspopup="listbox" aria-required={required || undefined} aria-expanded={open} aria-controls={lid} aria-activedescendant={open ? `${lid}-${active}` : undefined} disabled={disabled} onClick={() => setOpen(!open)} onKeyDown={onKey} {...aria}
         className={cn(ctlBase, ctlState(invalid, valid), 'flex h-10 items-center justify-between px-3 text-left', className)}>
         <span className={cn('truncate', !cur && 'text-slate-400')}>{cur?.label ?? placeholder}</span>
         <ChevronsUpDown size={16} className="shrink-0 text-slate-400" aria-hidden />
@@ -281,7 +282,7 @@ export function Combobox({ options, value, defaultValue, onChange, placeholder =
             <button type="button" aria-label={`Remove ${x}`} onClick={(e) => { e.stopPropagation(); setV(v.filter((y) => y !== x)) }} className="flex h-6 w-6 items-center justify-center rounded hover:bg-brand-100"><X size={12} /></button>
           </span>
         ))}
-        <input id={id} role="combobox" aria-expanded={open} aria-autocomplete="list" aria-controls={lid} aria-activedescendant={open ? `${lid}-${active}` : undefined} {...aria}
+        <input id={id} role="combobox" aria-required={required || undefined} aria-expanded={open} aria-autocomplete="list" aria-controls={lid} aria-activedescendant={open ? `${lid}-${active}` : undefined} {...aria}
           value={open || multi ? q : cur?.label ?? ''} onChange={(e) => { setQ(e.target.value); setOpen(true) }} onFocus={() => setOpen(true)} onKeyDown={onKey}
           placeholder={multi && v.length ? '' : placeholder} className="h-7 min-w-24 flex-1 bg-transparent px-1 text-sm placeholder:text-slate-400 focus:outline-none" />
         {loading ? <Spinner className="mr-1 text-slate-400" /> : <ChevronsUpDown size={16} className="mr-1 shrink-0 text-slate-400" aria-hidden />}
@@ -373,16 +374,18 @@ const fmtSize = (b) => (b > 1e6 ? `${(b / 1e6).toFixed(1)} MB` : `${Math.max(1, 
 /** Drag & drop file picker.
  *  onChange(files): the valid File objects currently listed (submit them with the form), after every add or remove.
  *  upload(file, onProgress): optional; uploads one file right away and returns a promise (its result goes to onUploaded(file, result)).
- *  Call onProgress(0–100) while it runs; a rejected promise shows its message on that file. Without upload, files are only listed. */
+ *  Call onProgress(0–100) while it runs; a rejected promise shows its message on that file and onChange runs again without it.
+ *  Without upload, files are only listed. */
 export function FileUpload({ accept, multiple = true, maxSizeMB = 5, hint = 'PNG, JPG or PDF up to 5MB', disabled, onChange, upload, onUploaded }) {
   const [files, setFiles] = useState([])
   const [drag, setDrag] = useState(false)
   const inp = useRef(); const seq = useRef(0)
-  const patch = (id, v) => setFiles((p) => p.map((f) => (f.id === id ? { ...f, ...v } : f)))
-  const commit = (next) => { setFiles(next); onChange?.(next.filter((f) => !f.error).map((f) => f.file)) }
+  const listed = useRef([])   // the latest list, for callbacks that finish after a re-render
+  const commit = (next) => { listed.current = next; setFiles(next); onChange?.(next.filter((f) => !f.error).map((f) => f.file)) }
+  const patch = (id, v) => { const next = listed.current.map((f) => (f.id === id ? { ...f, ...v } : f)); if (v.error) commit(next); else { listed.current = next; setFiles(next) } }
   const add = (list) => {
     const next = [...list].map((file) => ({ id: `f${seq.current++}`, file, name: file.name, size: file.size, progress: upload ? 0 : null, error: file.size > maxSizeMB * 1e6 ? `Exceeds ${maxSizeMB}MB limit` : null }))
-    commit(multiple ? [...files, ...next] : next)
+    commit(multiple ? [...listed.current, ...next] : next)
     if (upload) next.filter((n) => !n.error).forEach((n) => {
       Promise.resolve(upload(n.file, (pct) => patch(n.id, { progress: Math.max(0, Math.min(100, pct)) })))
         .then((res) => { patch(n.id, { progress: 100 }); onUploaded?.(n.file, res) })
@@ -409,7 +412,7 @@ export function FileUpload({ accept, multiple = true, maxSizeMB = 5, hint = 'PNG
                   <div className="mt-1.5 flex items-center gap-2"><div className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-200"><div className={cn('h-full rounded-full transition-all', f.progress >= 100 ? 'bg-success-600' : 'bg-brand-600')} style={{ width: `${f.progress}%` }} /></div><span className="w-9 text-right text-xs text-slate-500">{f.progress >= 100 ? 'Done' : `${Math.round(f.progress)}%`}</span></div>
                 )}
               </div>
-              <button type="button" aria-label={`Remove ${f.name}`} onClick={() => commit(files.filter((x) => x.id !== f.id))} className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"><X size={16} /></button>
+              <button type="button" aria-label={`Remove ${f.name}`} onClick={() => commit(listed.current.filter((x) => x.id !== f.id))} className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"><X size={16} /></button>
             </li>
           ))}
         </ul>

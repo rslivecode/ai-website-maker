@@ -1,4 +1,4 @@
-import { Stage, Grid } from '../kit.jsx'
+import { Grid } from '../kit.jsx'
 import { ChartCard, AreaChartView, BarChartView, LineChartView, PieChartView, RadarChartView, RadialChartView, ComposedChartView, ScatterChartView, FunnelChartView, Heatmap, MiniTable } from '../../ui/charts.jsx'
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '../../ui/base.jsx'
 import { daily, monthly, trafficSources, skills, goals, scatter, funnel, heat, CHART_COLORS as C, money, compact } from '../../data/sample.js'

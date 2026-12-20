@@ -1,9 +1,9 @@
-import { useState } from 'react'
+import { useState, useId } from 'react'
 import { motion } from 'framer-motion'
-import { ArrowRight, Check, X, Play, Zap, Shield, BarChart3, Globe, Layers, Clock, Users, Code2, Palette, Headphones, Rocket, Star, Lock, BadgeCheck, Award, Truck, RotateCcw, CreditCard, Quote, Wrench, FileText, Image as ImageIcon, Calculator, QrCode, Type, Link2, FileCode, Minimize2, Search, Sparkles, TrendingUp, Heart, Mail, Calendar } from 'lucide-react'
+import { ArrowRight, Check, X, Play, Zap, Shield, BarChart3, Globe, Layers, Clock, Users, Code2, Palette, Headphones, Rocket, Lock, BadgeCheck, Award, RotateCcw, Quote, Wrench, FileText, Image as ImageIcon, Calculator, QrCode, Type, Link2, FileCode, Minimize2, Search, Sparkles, TrendingUp, Heart, Mail } from 'lucide-react'
 import { cn } from '../lib/cn.js'
-import { Button, Badge, Card, CardContent, Avatar, AvatarGroup, Placeholder, Progress, AspectRatio } from '../ui/base.jsx'
-import { Input, InputGroup, ToggleGroup, Field } from '../ui/forms.jsx'
+import { Button, Badge, Card, Avatar, AvatarGroup, Placeholder, Progress, AspectRatio } from '../ui/base.jsx'
+import { Input, ToggleGroup } from '../ui/forms.jsx'
 import { Accordion, Dialog, useToast } from '../ui/overlays.jsx'
 import { A } from '../ui/nav.jsx'
 import { Band, SectionHeader, Stars, ProductCard } from './common.jsx'
@@ -148,7 +148,7 @@ export function WhyChooseUs() {
 export function Stats({ tone = 'brand' }) {
   return (
     <Band tone={tone} className="!py-14">
-      <dl className="grid grid-cols-2 gap-8 text-center lg:grid-cols-4">{[['12,000+', 'Active customers'], ['99.99%', 'Uptime SLA'], ['4.9/5', 'Average rating'], ['150+', 'Countries served']].map(([v, l]) => <div key={l}><dd className="text-4xl font-bold tracking-tight">{v}</dd><dt className="mt-1 text-sm opacity-80">{l}</dt></div>)}</dl>
+      <dl className="grid grid-cols-2 gap-8 text-center lg:grid-cols-4">{[['12,000+', 'Active customers'], ['99.99%', 'Uptime SLA'], ['4.9/5', 'Average rating'], ['150+', 'Countries served']].map(([v, l]) => <div key={l}><dd className="text-4xl font-bold tracking-tight">{v}</dd><dt className="mt-1 text-sm font-medium">{l}</dt></div>)}</dl>
     </Band>
   )
 }
@@ -280,13 +280,14 @@ export function CTA() {
 export function Newsletter() {
   const [email, setEmail] = useState('')
   const [st, setSt] = useState('idle')
+  const errId = useId()
   const submit = (e) => { e.preventDefault(); if (!/^\S+@\S+\.\S+$/.test(email)) return setSt('error'); setSt('loading'); setTimeout(() => setSt('done'), 1000) }
   return (
     <Band tone="muted" className="!py-14">
       <div className="mx-auto grid max-w-4xl items-center gap-6 md:grid-cols-2">
         <div><h2 className="h2">Stay in the loop</h2><p className="mt-2 text-slate-600">Product updates and design tips, once a month. Unsubscribe anytime.</p></div>
         {st === 'done' ? <div role="status" className="flex items-center gap-3 rounded-lg border border-emerald-200 bg-success-50 p-4 text-success-700"><Check size={20} /><span className="text-sm font-medium">You're subscribed! Check your inbox to confirm.</span></div> : (
-          <form onSubmit={submit} noValidate><div className="flex flex-col gap-3 sm:flex-row"><div className="flex-1"><Input type="email" placeholder="you@company.com" aria-label="Email address" value={email} onChange={(e) => { setEmail(e.target.value); setSt('idle') }} invalid={st === 'error'} aria-describedby="nl-err" /></div><Button type="submit" loading={st === 'loading'} leftIcon={Mail}>Subscribe</Button></div>{st === 'error' && <p id="nl-err" role="alert" className="mt-2 text-sm text-danger-600">Please enter a valid email address.</p>}</form>)}
+          <form onSubmit={submit} noValidate><div className="flex flex-col gap-3 sm:flex-row"><div className="flex-1"><Input type="email" placeholder="you@company.com" aria-label="Email address" value={email} onChange={(e) => { setEmail(e.target.value); setSt('idle') }} invalid={st === 'error'} aria-describedby={st === 'error' ? errId : undefined} aria-invalid={st === 'error' || undefined} /></div><Button type="submit" loading={st === 'loading'} leftIcon={Mail}>Subscribe</Button></div>{st === 'error' && <p id={errId} role="alert" className="mt-2 text-sm text-danger-600">Please enter a valid email address.</p>}</form>)}
       </div>
     </Band>
   )

@@ -1,16 +1,15 @@
 import { useState, useEffect, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Check, Bell, Send, Search, Paperclip, Smile, Mail, User, Building2, CreditCard, ChevronRight, Trash2, CheckCheck, Plus } from 'lucide-react'
-import { Stage, Grid, demoUpload } from '../kit.jsx'
-import { Button, Badge, Avatar, Card, EmptyState, Progress, Alert, Item } from '../../ui/base.jsx'
-import { Field, Input, DropSelect, Combobox, RadioGroup, Checkbox, FileUpload, SearchInput } from '../../ui/forms.jsx'
+import { Check, Bell, Send, Paperclip, User, Building2, CreditCard, CheckCheck, Plus } from 'lucide-react'
+import { Stage, demoUpload } from '../kit.jsx'
+import { Button, Avatar, EmptyState } from '../../ui/base.jsx'
+import { Field, Input, DropSelect, Combobox, RadioGroup, FileUpload, SearchInput } from '../../ui/forms.jsx'
 import { Bubble, DataTable, TypingIndicator } from '../../ui/data.jsx'
 import { Popover, useToast } from '../../ui/overlays.jsx'
 import { cn } from '../../lib/cn.js'
 import { userCols } from './data-display.jsx'
 import { people } from '../../data/sample.js'
-import { CheckCircle } from '../../ui/base.jsx'
-
+const CITIES = ['Amsterdam', 'Barcelona', 'Berlin', 'Boston', 'Brussels', 'Copenhagen', 'Dublin', 'Lisbon', 'London', 'Madrid', 'Milan', 'Oslo', 'Paris', 'Prague', 'Rome', 'Vienna']
 /* ───── Multi-step form ───── */
 function MultiStep() {
   const steps = [{ t: 'Account', i: User }, { t: 'Company', i: Building2 }, { t: 'Plan', i: CreditCard }, { t: 'Done', i: Check }]
@@ -105,10 +104,9 @@ function Messaging() {
 function AsyncSearch() {
   const [val, setVal] = useState('')
   const [multi, setMulti] = useState(['Berlin'])
-  const [loading, setLoading] = useState(false)
+  const [loading] = useState(false)
   const [opts, setOpts] = useState([])
-  const all = ['Amsterdam', 'Barcelona', 'Berlin', 'Boston', 'Brussels', 'Copenhagen', 'Dublin', 'Lisbon', 'London', 'Madrid', 'Milan', 'Oslo', 'Paris', 'Prague', 'Rome', 'Vienna']
-  useEffect(() => { setOpts(all.map((c) => ({ value: c, label: c }))) }, [])
+  useEffect(() => { setOpts(CITIES.map((c) => ({ value: c, label: c }))) }, [])
   return (
     <Stage><div className="grid gap-6 sm:grid-cols-2"><Field label="Destination" hint="Type to filter; ↑↓ to move, Enter to select."><Combobox options={opts} value={val} onChange={setVal} placeholder="Search cities…" loading={loading} /></Field><Field label="Assignees (multi)"><Combobox multi value={multi} onChange={setMulti} options={opts} placeholder="Add people…" /></Field></div></Stage>
   )

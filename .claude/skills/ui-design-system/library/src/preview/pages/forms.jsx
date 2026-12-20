@@ -3,8 +3,7 @@ import { Stage, Row, Grid, demoUpload } from '../kit.jsx'
 import { Button } from '../../ui/base.jsx'
 import { Label, Field, Input, Textarea, InputGroup, Checkbox, RadioGroup, Switch, Toggle, ToggleGroup, Slider, NativeSelect, DropSelect, Select, Combobox, Calendar, DatePicker, InputOTP, FileUpload, Questionnaire, fmtDate } from '../../ui/forms.jsx'
 import { useToast } from '../../ui/overlays.jsx'
-import { Mail, Search, Eye, EyeOff, DollarSign, Globe, Bold, Italic, Underline, AlignLeft, AlignCenter, AlignRight, Bell, Star } from 'lucide-react'
-
+import { Search, Eye, EyeOff, DollarSign, Bold, Italic, Underline, AlignLeft, AlignCenter, AlignRight, Bell, Star } from 'lucide-react'
 const countries = ['United States', 'Canada', 'United Kingdom', 'Germany', 'France', 'India', 'Japan', 'Brazil', 'Australia', 'Singapore', 'Sweden', 'Mexico'].map((c) => ({ value: c.toLowerCase().replace(/ /g, '-'), label: c }))
 const frameworks = ['React', 'Vue', 'Svelte', 'Angular', 'Solid', 'Preact', 'Astro', 'Next.js'].map((l) => ({ value: l.toLowerCase(), label: l }))
 

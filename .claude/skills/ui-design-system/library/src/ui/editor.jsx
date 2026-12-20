@@ -54,7 +54,7 @@ export function RichTextEditor({ value, defaultValue = '', onChange, placeholder
     else { document.execCommand('createLink', false, url); ref.current.querySelectorAll('a').forEach((a) => { a.target = '_blank'; a.rel = 'noopener noreferrer' }) }
     emit(); setLink(null)
   }
-  const plain = textOf(html).replace(/ /g, ' ')
+  const plain = textOf(html).replace(/\u00a0/g, ' ')
   const words = plain.trim() ? plain.trim().split(/\s+/).length : 0
   const empty = !plain.trim() && !/<(img|hr|li)/.test(html)
   const over = maxLength && plain.length > maxLength

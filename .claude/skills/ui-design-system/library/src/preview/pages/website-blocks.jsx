@@ -1,7 +1,6 @@
-import { useRef } from 'react'
 import { BlockFrame, Stage, Row } from '../kit.jsx'
 import { Button, Avatar } from '../../ui/base.jsx'
-import { Breadcrumb, A } from '../../ui/nav.jsx'
+import { Breadcrumb } from '../../ui/nav.jsx'
 import { DropdownMenu } from '../../ui/overlays.jsx'
 import { ChevronDown, Home, Settings, User, LogOut, CreditCard, LifeBuoy, FileText, Palette, Code2 } from 'lucide-react'
 import { AnnouncementBar, SiteHeader, MobileNavDrawer, SiteFooter, BackToTop, CookieBanner, mainNav } from '../../blocks/global.jsx'

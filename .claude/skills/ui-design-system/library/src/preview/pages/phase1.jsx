@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { ShoppingCart, User, CreditCard, PackageCheck, Package, Truck, MapPin, CheckCircle2, FileText, UserPlus, LogIn, Settings, ShieldAlert, Coffee, Soup, Salad, Pizza, IceCream } from 'lucide-react'
 import { Stage, Row, Grid, BlockFrame } from '../kit.jsx'
-import { Button, Badge, Card } from '../../ui/base.jsx'
+import { Button, Badge } from '../../ui/base.jsx'
 import { Field, Textarea } from '../../ui/forms.jsx'
 import { Tabs } from '../../ui/nav.jsx'
 import { Stepper, Timeline, RatingInput } from '../../ui/flow.jsx'

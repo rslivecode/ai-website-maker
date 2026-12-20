@@ -2,8 +2,8 @@ import { useState } from 'react'
 import { TemplateBar } from './shared.jsx'
 import * as S from '../blocks/store.jsx'
 import * as M from '../blocks/marketing.jsx'
-import { BackToTop, CookieBanner } from '../blocks/global.jsx'
-import { Band, SectionHeader } from '../blocks/common.jsx'
+import { BackToTop } from '../blocks/global.jsx'
+import { Band } from '../blocks/common.jsx'
 import { Breadcrumb } from '../ui/nav.jsx'
 import { TrustBadges } from '../blocks/marketing.jsx'
 
@@ -14,7 +14,7 @@ export default function Storefront() {
   return (
     <div className="bg-white">
       <TemplateBar current="storefront" />
-      <S.StoreHeader sticky cartCount={count} onCart={() => go('cart')} />
+      <S.StoreHeader sticky className="top-10" cartCount={count} onCart={() => go('cart')} />
       <nav aria-label="Template views" className="border-b border-slate-100 bg-slate-50"><div className="container-page flex gap-1 overflow-x-auto py-2 text-sm">{[['home', 'Home'], ['shop', 'Shop'], ['product', 'Product page'], ['cart', 'Cart'], ['checkout', 'Checkout']].map(([k, l]) => <button key={k} type="button" aria-current={view === k ? 'page' : undefined} onClick={() => go(k)} className={`whitespace-nowrap rounded-md px-3 py-1.5 font-medium ${view === k ? 'bg-white text-brand-700 shadow-xs ring-1 ring-slate-200' : 'text-slate-600 hover:bg-white'}`}>{l}</button>)}</div></nav>
       <main>
         {view === 'home' && <>

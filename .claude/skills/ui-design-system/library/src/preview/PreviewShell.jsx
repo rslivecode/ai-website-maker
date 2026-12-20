@@ -1,20 +1,18 @@
-import { useState, useEffect, useRef } from 'react'
-import { NavLink, Link, Outlet, useLocation, useNavigate, useParams } from 'react-router-dom'
-import { Menu, Search, X, Layers, Command, ChevronRight, Home } from 'lucide-react'
+import { useState, useEffect } from 'react'
+import { NavLink, Link, Outlet, useNavigate, useParams } from 'react-router-dom'
+import { Menu, Search, Layers, Home } from 'lucide-react'
 import { cn } from '../lib/cn.js'
 import { Button, Kbd, Badge, EmptyState } from '../ui/base.jsx'
 import { CommandMenu } from '../ui/nav.jsx'
 import { Sheet } from '../ui/overlays.jsx'
 import { ThemeToggle } from '../ui/theme.jsx'
-import { categories, search, byId } from './registry.js'
-
+import { categories, search } from './registry.js'
 function SideNav({ onNavigate, activeSection }) {
   const { cat } = useParams()
   const nav = useNavigate()
   const [q, setQ] = useState('')
   const results = search(q)
   const go = (c, id) => { nav(id ? `/${c}/${id}` : `/${c}`); setQ(''); onNavigate?.() }
-  const current = byId[cat]
   return (
     <div className="flex h-full flex-col bg-white">
       <div className="flex h-16 shrink-0 items-center gap-2.5 border-b border-slate-200 px-5">
@@ -66,7 +64,6 @@ export default function PreviewShell() {
   const [cmd, setCmd] = useState(false)
   const [active, setActive] = useState(null)
   const nav = useNavigate()
-  const { pathname } = useLocation()
   const { cat, section } = useParams()
 
   useEffect(() => {

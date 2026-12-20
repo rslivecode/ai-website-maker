@@ -1,6 +1,6 @@
 import { useState, useMemo, useRef, useEffect, useLayoutEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { ArrowUp, ArrowDown, ArrowUpDown, Copy, Check, AlertCircle, RefreshCw, Send, ArrowDownToLine, Languages, Cpu, CheckCircle2, XCircle, Clock } from 'lucide-react'
+import { ArrowUp, ArrowDown, ArrowUpDown, Copy, Check, AlertCircle, RefreshCw, Send, ArrowDownToLine, CheckCircle2, XCircle, Clock } from 'lucide-react'
 import { cn } from '../lib/cn.js'
 import { Button, Skeleton, EmptyState, Avatar, Badge } from './base.jsx'
 import { Checkbox, SearchInput, DropSelect } from './forms.jsx'
@@ -113,7 +113,7 @@ export function TypingIndicator() {
 export function Message({ name, avatar, time, children, own, role }) {
   return (
     <div className={cn('flex gap-3', own && 'flex-row-reverse')}>
-      <Avatar name={name} size="sm" />
+      <Avatar name={name} src={avatar} size="sm" />
       <div className={cn('flex min-w-0 max-w-[80%] flex-col', own && 'items-end')}>
         <div className="mb-1 flex items-center gap-2 text-xs"><span className="font-semibold text-slate-800">{name}</span>{role && <Badge variant="brand">{role}</Badge>}<span className="text-slate-500">{time}</span></div>
         <div className={cn('rounded-2xl px-4 py-2.5 text-sm leading-relaxed', own ? 'rounded-tr-md bg-brand-600 text-white' : 'rounded-tl-md bg-slate-100 text-slate-900')}>{children}</div>

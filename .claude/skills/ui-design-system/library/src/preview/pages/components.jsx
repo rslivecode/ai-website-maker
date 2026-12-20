@@ -1,9 +1,7 @@
 import { useState, useEffect } from 'react'
 import { Stage, Row, Grid } from '../kit.jsx'
 import { Button, ButtonGroup, Badge, Avatar, AvatarGroup, Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter, Separator, Skeleton, Spinner, Progress, CircularProgress, Tooltip, Kbd, AspectRatio, Item, Marker, MarkerDot, EmptyState, Placeholder } from '../../ui/base.jsx'
-import { useToast } from '../../ui/overlays.jsx'
-import { Plus, Download, ArrowRight, Trash2, Mail, ChevronDown, Bold, Italic, Underline, Settings, FileText, CreditCard, Shield, Inbox, Search, FolderOpen, Image as ImageIcon, MoreVertical, Info, Command } from 'lucide-react'
-
+import { Plus, Download, ArrowRight, Trash2, Mail, ChevronDown, Bold, Italic, Underline, Settings, FileText, CreditCard, Shield, Inbox, Search, FolderOpen, Image as ImageIcon, MoreVertical } from 'lucide-react'
 function ProgressDemo() {
   const [v, setV] = useState(35)
   useEffect(() => { const t = setInterval(() => setV((x) => (x >= 100 ? 0 : x + 5)), 700); return () => clearInterval(t) }, [])
@@ -18,9 +16,16 @@ function LoadingButton() {
   const [l, setL] = useState(false)
   return <Button loading={l} onClick={() => { setL(true); setTimeout(() => setL(false), 1800) }}>{l ? 'Saving…' : 'Click to save'}</Button>
 }
-function ToastButtons() {
-  const toast = useToast()
-  return <Row><Button variant="outline" onClick={() => toast({ variant: 'success', title: 'Changes saved', description: 'Your profile has been updated.' })}>Success toast</Button></Row>
+
+function ButtonGroupDemo() {
+  const [v, setV] = useState('week')
+  return (
+    <Stage><Row className="gap-6">
+      <ButtonGroup label="Range">{['day', 'week', 'month'].map((x) => <Button key={x} variant="outline" aria-pressed={v === x} className={v === x ? 'bg-brand-50 text-brand-700 !border-brand-300 z-10' : ''} onClick={() => setV(x)}>{x[0].toUpperCase() + x.slice(1)}</Button>)}</ButtonGroup>
+      <ButtonGroup label="Formatting"><Button variant="outline" size="icon" aria-label="Bold"><Bold size={16} /></Button><Button variant="outline" size="icon" aria-label="Italic"><Italic size={16} /></Button><Button variant="outline" size="icon" aria-label="Underline"><Underline size={16} /></Button></ButtonGroup>
+      <ButtonGroup label="Split"><Button>Publish</Button><Button size="icon" aria-label="More publish options" className="border-l border-brand-500"><ChevronDown size={16} /></Button></ButtonGroup>
+    </Row></Stage>
+  )
 }
 
 export const sections = [
@@ -36,16 +41,7 @@ export const sections = [
   },
   {
     id: 'button-group', title: 'Button Group', description: 'Joined buttons for related actions, segmented choices and split buttons.', keywords: 'segmented split',
-    render: () => {
-      const [v, setV] = useState('week')
-      return (
-        <Stage><Row className="gap-6">
-          <ButtonGroup label="Range">{['day', 'week', 'month'].map((x) => <Button key={x} variant="outline" aria-pressed={v === x} className={v === x ? 'bg-brand-50 text-brand-700 !border-brand-300 z-10' : ''} onClick={() => setV(x)}>{x[0].toUpperCase() + x.slice(1)}</Button>)}</ButtonGroup>
-          <ButtonGroup label="Formatting"><Button variant="outline" size="icon" aria-label="Bold"><Bold size={16} /></Button><Button variant="outline" size="icon" aria-label="Italic"><Italic size={16} /></Button><Button variant="outline" size="icon" aria-label="Underline"><Underline size={16} /></Button></ButtonGroup>
-          <ButtonGroup label="Split"><Button>Publish</Button><Button size="icon" aria-label="More publish options" className="border-l border-brand-500"><ChevronDown size={16} /></Button></ButtonGroup>
-        </Row></Stage>
-      )
-    },
+    render: () => <ButtonGroupDemo />,
   },
   {
     id: 'badge', title: 'Badge', description: 'Compact status and category labels.', keywords: 'tag label status pill',

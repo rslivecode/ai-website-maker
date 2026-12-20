@@ -1,12 +1,12 @@
-import { useState, useEffect, useMemo, useRef } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { motion } from 'framer-motion'
-import { Mail, Phone, MapPin, Clock, Send, Check, Search, BookOpen, CreditCard, Shield, Users, Settings, Rocket, HelpCircle, FileText, Camera, Download, Home, ArrowLeft, RefreshCw, Wrench, ServerCrash, Compass, Heart, Target, Award, Globe, Link2, ThumbsUp, ThumbsDown, Calendar, Bookmark, Share2, Image as ImageIcon, Bell, Trash2, Inbox, MessageSquare, ChevronRight, ExternalLink, AlertTriangle } from 'lucide-react'
+import { Mail, Phone, MapPin, Clock, Send, Check, Search, CreditCard, Shield, Users, Settings, Rocket, HelpCircle, FileText, Camera, Download, Home, ArrowLeft, RefreshCw, Wrench, Heart, Target, Globe, ThumbsUp, ThumbsDown, Calendar, Bookmark, Share2, Image as ImageIcon, Bell, Trash2, Inbox, MessageSquare, ChevronRight, AlertTriangle } from 'lucide-react'
 import { cn } from '../lib/cn.js'
-import { Button, Badge, Avatar, AvatarGroup, Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter, Placeholder, Progress, Separator, Alert, EmptyState, Item, MarkerDot, Marker, Kbd } from '../ui/base.jsx'
-import { Field, Input, InputGroup, Textarea, DropSelect, Switch, Checkbox, RadioGroup, SearchInput, FileUpload } from '../ui/forms.jsx'
+import { Button, Badge, Avatar, Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter, Placeholder, Progress, Separator, Alert, EmptyState, Item, MarkerDot, Marker } from '../ui/base.jsx'
+import { Field, Input, Textarea, DropSelect, Switch, SearchInput } from '../ui/forms.jsx'
 import { Tabs, A, Breadcrumb } from '../ui/nav.jsx'
-import { Dialog, AlertDialog, Accordion, useToast } from '../ui/overlays.jsx'
-import { Band, SectionHeader, Logo } from './common.jsx'
+import { AlertDialog, Accordion, useToast } from '../ui/overlays.jsx'
+import { Band, SectionHeader } from './common.jsx'
 import { posts, plans, faqs } from './marketing.jsx'
 import { Table, THead, TH, TR, TD } from '../ui/data.jsx'
 
@@ -149,8 +149,6 @@ export function HelpCenter() {
 /* ───────── Blog article ───────── */
 export function BlogArticle() {
   const [liked, setLiked] = useState(false), [saved, setSaved] = useState(false)
-  const [prog, setProg] = useState(0)
-  useEffect(() => { const t = setTimeout(() => setProg(0), 0); return () => clearTimeout(t) }, [])
   return (
     <article className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
       <Breadcrumb items={[{ label: 'Blog' }, { label: 'Design' }, { label: 'Accessible forms' }]} />

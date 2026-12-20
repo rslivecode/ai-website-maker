@@ -1,7 +1,5 @@
 import { BlockFrame, StateTabs } from '../kit.jsx'
 import * as S from '../../blocks/store.jsx'
-import { Band, SectionHeader } from '../../blocks/common.jsx'
-
 const F = ({ children }) => <BlockFrame>{children}</BlockFrame>
 const mk = (id, title, description, node, keywords) => ({ id, title, description, keywords, render: () => node })
 

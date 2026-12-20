@@ -1,12 +1,11 @@
 import { useState, useEffect } from 'react'
-import { createPortal } from 'react-dom'
 import { motion, AnimatePresence } from 'framer-motion'
-import { X, Menu, ArrowUp, ChevronDown, ChevronRight, Zap, BarChart3, MessageSquare, Shield, Code2, BookOpen, Cookie, Sparkles, Phone, Mail, MapPin, Globe, Send, Rss, AtSign, Video, Link2 } from 'lucide-react'
+import { X, Menu, ArrowUp, ChevronDown, ChevronRight, Zap, BarChart3, MessageSquare, Shield, Code2, BookOpen, Cookie, Sparkles, Phone, Mail, MapPin, Globe, Rss, AtSign, Video } from 'lucide-react'
 import { cn } from '../lib/cn.js'
-import { Button, Separator } from '../ui/base.jsx'
-import { Input, Checkbox, Switch } from '../ui/forms.jsx'
-import { NavigationMenu, A, Breadcrumb } from '../ui/nav.jsx'
-import { DropdownMenu, Sheet } from '../ui/overlays.jsx'
+import { Button } from '../ui/base.jsx'
+import { Switch } from '../ui/forms.jsx'
+import { NavigationMenu, A } from '../ui/nav.jsx'
+import { Sheet } from '../ui/overlays.jsx'
 import { Logo } from './common.jsx'
 
 /* ───────── Announcement bar ───────── */
@@ -36,10 +35,10 @@ const simple = (items) => <ul className="w-60">{items.map((x) => <li key={x}><A 
 export const mainNav = [{ label: 'Product', panel: mega }, { label: 'Solutions', panel: simple(['For startups', 'For enterprise', 'For agencies']) }, { label: 'Pricing' }, { label: 'Resources', panel: simple(['Blog', 'Guides', 'Help center', 'Changelog']) }]
 
 /* ───────── Site header w/ mega menu + mobile drawer ───────── */
-export function SiteHeader({ nav = mainNav, sticky, cta = 'Get started', links = ['Product', 'Solutions', 'Pricing', 'Resources', 'Company'] }) {
+export function SiteHeader({ nav = mainNav, sticky, cta = 'Get started', links = ['Product', 'Solutions', 'Pricing', 'Resources', 'Company'], className }) {
   const [open, setOpen] = useState(false)
   return (
-    <header className={cn('@container z-30 border-b border-slate-200 bg-white/90 backdrop-blur', sticky && 'sticky top-0')}>
+    <header className={cn('@container z-30 border-b border-slate-200 bg-white/90 backdrop-blur', sticky && 'sticky top-0', className)}>
       <div className="container-page flex h-16 items-center justify-between gap-4">
         <div className="flex items-center gap-8"><Logo /><div className="hidden @3xl:block"><NavigationMenu items={nav} /></div></div>
         <div className="hidden items-center gap-2 @3xl:flex"><Button variant="ghost">Sign in</Button><Button>{cta}</Button></div>

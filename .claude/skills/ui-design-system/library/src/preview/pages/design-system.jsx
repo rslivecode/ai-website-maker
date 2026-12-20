@@ -1,6 +1,6 @@
 import { Stage, Row, Grid, Swatch } from '../kit.jsx'
-import { Button, Badge, Card, CardContent } from '../../ui/base.jsx'
-import { Input, Select } from '../../ui/forms.jsx'
+import { Button, Badge } from '../../ui/base.jsx'
+import { Input } from '../../ui/forms.jsx'
 import { ThemeSwitch } from '../../ui/theme.jsx'
 import { Home, Search, Settings, Bell, User, Mail, Heart, Star } from 'lucide-react'
 

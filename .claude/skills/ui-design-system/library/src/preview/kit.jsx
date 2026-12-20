@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { cn } from '../lib/cn.js'
-import { Button } from '../ui/base.jsx'
-import { Code2, Check } from 'lucide-react'
+import { Check } from 'lucide-react'
 import { Tabs } from '../ui/nav.jsx'
 
 /** A titled, anchored section on a preview page. */
@@ -47,7 +46,7 @@ export function StateTabs({ states = ['ready', 'loading', 'empty', 'error'], chi
   const [s, setS] = useState(states[0])
   return (
     <div>
-      <div className="mb-3"><Tabs variant="pills" tabs={states.map((x) => ({ value: x, label: x[0].toUpperCase() + x.slice(1) }))} value={s} onChange={setS} /></div>
+      <div className="mb-3"><Tabs variant="pills" tabs={states.map((x) => ({ value: x, label: x[0].toUpperCase() + x.slice(1) }))} value={s} onChange={setS} label={label} /></div>
       {children(s)}
     </div>
   )

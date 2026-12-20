@@ -1,9 +1,9 @@
 import { useState, useMemo } from 'react'
-import { Copy, Check, Type, Search } from 'lucide-react'
-import { Button, Card, Badge } from '../ui/base.jsx'
-import { Textarea, SearchInput } from '../ui/forms.jsx'
+import { Copy, Check } from 'lucide-react'
+import { Button, Card } from '../ui/base.jsx'
+import { Textarea } from '../ui/forms.jsx'
 import { TemplateBar } from './shared.jsx'
-import { AnnouncementBar, SiteHeader, SiteFooter, BackToTop, CookieBanner } from '../blocks/global.jsx'
+import { AnnouncementBar, SiteHeader, SiteFooter, BackToTop } from '../blocks/global.jsx'
 import * as M from '../blocks/marketing.jsx'
 import { Band, SectionHeader } from '../blocks/common.jsx'
 import { ContactSection } from '../blocks/misc.jsx'
@@ -30,7 +30,7 @@ export default function ToolsSite() {
     <div className="bg-white">
       <TemplateBar current="tools" />
       <AnnouncementBar />
-      <SiteHeader sticky />
+      <SiteHeader sticky className="top-10" />
       <main>
         <M.Hero variant="centered" />
         <M.TrustedBy />

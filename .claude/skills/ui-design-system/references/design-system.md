@@ -84,7 +84,7 @@ framer-motion for overlays/accordion/carousel/toasts: 150–250ms, ease-out, opa
 - `cn()` from `lib/cn.js` (tailwind-merge) for all class composition; accept and forward `className`, `...rest`.
 - Props: `variant`, `size`, `disabled`, `loading`, `invalid/valid`, `className`; controlled + uncontrolled (`value`/`defaultValue`/`onChange`); `useControlled` from `lib/hooks.js`.
 - Floating panels use `useAutoPlace` (keeps within viewport); outside-click/escape via `useOutside`/`useEscape`.
-- Unique ids via `useId`/`uid`.
+- Unique ids via React `useId()` only: a module counter gives different ids on the server and in the browser, which breaks hydration.
 - Keep components small and composable (compound parts like `Card`, `CardHeader`, `CardContent`).
 - Lists need stable `key`s; avoid layout shift (reserve space with `Skeleton`, `AspectRatio`).
 

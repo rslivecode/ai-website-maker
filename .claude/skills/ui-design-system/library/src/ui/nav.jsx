@@ -30,7 +30,7 @@ export function Breadcrumb({ items, separator = 'chevron', collapse }) {
 }
 
 /* ───────── Tabs ───────── */
-export function Tabs({ tabs, value, defaultValue, onChange, variant = 'underline', className, children }) {
+export function Tabs({ tabs, value, defaultValue, onChange, variant = 'underline', className, children, label }) {
   const [v, setV] = useControlled(value, defaultValue ?? tabs[0].value, onChange)
   const uid = useId()
   const refs = useRef([])
@@ -52,7 +52,7 @@ export function Tabs({ tabs, value, defaultValue, onChange, variant = 'underline
   }[variant]
   return (
     <div className={className}>
-      <div role="tablist" onKeyDown={onKey} className={cn('flex max-w-full overflow-x-auto overflow-y-hidden scroll-thin', list)}>
+      <div role="tablist" aria-label={label} onKeyDown={onKey} className={cn('flex max-w-full overflow-x-auto overflow-y-hidden scroll-thin', list)}>
         {tabs.map((t, i) => {
           const on = v === t.value
           return (
@@ -180,7 +180,7 @@ export function Navbar({ logo, links, actions, sticky, className, activeLink, mo
           <motion.div initial={{ height: 0 }} animate={{ height: 'auto' }} exit={{ height: 0 }} className="overflow-hidden border-t border-slate-100 @3xl:hidden">
             <div className="container-page space-y-1 py-3">
               {links.map((l) => <A key={l.label} onClick={() => { setActive(l.label); setOpen(false) }} className="block rounded-md px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-100">{l.label}</A>)}
-              <div className="flex gap-2 pt-3">{actions}</div>
+              <div className="flex gap-2 pt-3">{mobileFooter ?? actions}</div>
             </div>
           </motion.div>
         )}

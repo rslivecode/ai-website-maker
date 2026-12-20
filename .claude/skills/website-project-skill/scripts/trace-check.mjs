@@ -41,11 +41,13 @@ for (const file of files) {
   const text = readFileSync(file, 'utf8');
   if (isPrompt) { promptText.push(text); promptFiles.push(rel); }
   if (rel === 'STATUS.md') statusText = text;
-  let inFence = false, table = 0, prevRow = false;   // table: which table of this file the line belongs to
+  // A definition table has `ID` as its first header cell, however many of them a file has (FRs grouped by area).
+  // Other tables in the home file (indexes per ENT, notes per SCR) add detail: their rows are references.
+  let inFence = false, prevRow = false, defTable = false;
   text.split(/\r?\n/).forEach((line, i) => {
     if (/^\s*```/.test(line)) { inFence = !inFence; prevRow = false; return; }
     const isRow = !inFence && /^\s*\|/.test(line);
-    if (isRow && !prevRow) table++;
+    if (isRow && !prevRow) defTable = (line.split('|')[1] ?? '').replace(/[*`\s]/g, '').toUpperCase() === 'ID';
     prevRow = isRow;
     const loc = `${rel}:${i + 1}`;
     const range = line.match(RANGE_RE);
@@ -55,13 +57,11 @@ for (const file of files) {
     if (!inFence && /^\s*\|/.test(line)) {
       const first = line.split('|')[1]?.replace(/[*`\s]/g, '') ?? '';
       const m = first.match(/^([A-Z]+)-\d{2,4}$/);
-      if (m && HOME[m[1]] && basename(file).startsWith(HOME[m[1]])) {
+      if (m && HOME[m[1]] && basename(file).startsWith(HOME[m[1]]) && defTable) {
         const rowRefs = new Set(ids.filter((x) => x !== first));
         const prev = defs.get(first);
-        // A later table of the same file (indexes per ENT, notes per SCR) adds detail: its rows are references, not definitions.
-        if (prev && prev.file === rel && prev.table !== table) { [first, ...rowRefs].forEach((r) => refs.has(r) ? refs.get(r).push(loc) : refs.set(r, [loc])); return; }
         if (prev) dupes.push(`${first} defined at ${prev.loc} and ${loc}`);
-        else defs.set(first, { loc, file: rel, table, refs: rowRefs, dropped: /Status:\s*Dropped\b/i.test(line) });
+        else defs.set(first, { loc, file: rel, refs: rowRefs, dropped: /Status:\s*Dropped\b/i.test(line) });
         rowRefs.forEach((r) => refs.has(r) ? refs.get(r).push(loc) : refs.set(r, [loc]));
         return;
       }
@@ -84,9 +84,20 @@ const rule = (name, list, msg) => list.forEach((id) => errors.push(`[${name}] ${
 
 dupes.forEach((d) => errors.push(`[DUP] ${d}`));
 errors.push(...rangeErrors);
-for (const [id, locs] of refs) if (!defs.has(id)) errors.push(`[DANGLING] ${id} referenced at ${locs.slice(0, 3).join(', ')} but never defined`);
+for (const [id, locs] of refs) if (!defs.has(id)) errors.push(`[DANGLING] ${id} referenced at ${locs.slice(0, 3).join(', ')} but never defined (a definition row sits in its home file, in a table whose first header is \`ID\`)`);
 
 rule('KPI→BR', ofType('KPI').filter((x) => !referencedBy(x, ['BR'])), 'is not linked by any BR');
+// Row links from the "Must link to" column of traceability.md
+rule('KPI→D', ofType('KPI').filter((x) => !rowHas(x, ['D'])), 'row has no D- source');
+rule('RISK→D/BR', ofType('RISK').filter((x) => !rowHas(x, ['D', 'BR'])), 'row has no D- or BR- source');
+rule('AC→FR/NFR', ofType('AC').filter((x) => !rowHas(x, ['FR', 'NFR'])), 'row links no FR or NFR');
+rule('ENT→FR', ofType('ENT').filter((x) => !rowHas(x, ['FR'])), 'row links no FR');
+rule('API→ENT', ofType('API').filter((x) => !rowHas(x, ['ENT'])), 'row links no ENT');
+rule('EP→BR', ofType('EP').filter((x) => !rowHas(x, ['BR'])), 'row links no BR');
+rule('US→EP', ofType('US').filter((x) => !rowHas(x, ['EP'])), 'row links no EP');
+rule('US→FR/NFR', ofType('US').filter((x) => !rowHas(x, ['FR', 'NFR'])), 'row links no FR or NFR');
+rule('US→AC', ofType('US').filter((x) => !rowHas(x, ['AC'])), 'row links no AC');
+rule('TC→AC/NFR/US', ofType('TC').filter((x) => !rowHas(x, ['AC', 'NFR', 'US'])), 'row verifies no AC, NFR or US');
 rule('BR→FR', ofType('BR').filter((x) => !referencedBy(x, ['FR', 'NFR'])), 'has no FR/NFR');
 rule('FR←BR', ofType('FR').filter((x) => !rowHas(x, ['BR'])), 'row has no BR- source');
 rule('NFR←BR/D', ofType('NFR').filter((x) => !rowHas(x, ['BR', 'D'])), 'row has no BR- or D- source');

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Layers, Star, StarHalf, Heart, ShoppingCart, Image as ImageIcon } from 'lucide-react'
+import { Layers, Star, Heart, ShoppingCart, Image as ImageIcon } from 'lucide-react'
 import { cn } from '../lib/cn.js'
 import { Button, Badge, Placeholder, Card } from '../ui/base.jsx'
 import { A } from '../ui/nav.jsx'

@@ -1,11 +1,10 @@
-import { useState, useRef, useEffect, useId, useCallback, createContext, useContext, useLayoutEffect, cloneElement, isValidElement } from 'react'
+import { useState, useRef, useEffect, useId, useCallback, createContext, useContext, cloneElement, isValidElement } from 'react'
 import { createPortal } from 'react-dom'
-import { motion, AnimatePresence, useDragControls } from 'framer-motion'
+import { motion, AnimatePresence } from 'framer-motion'
 import { X, ChevronDown, ChevronLeft, ChevronRight, Check, AlertTriangle } from 'lucide-react'
 import { cn } from '../lib/cn.js'
 import { useOutside, useEscape, useControlled, useAutoPlace, useIsClient } from '../lib/hooks.js'
-import { Button, Alert } from './base.jsx'
-
+import { Button } from './base.jsx'
 /* ───────── Modal base: portal, scrim, focus trap, scroll lock ───────── */
 const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]),select,textarea,[tabindex]:not([tabindex="-1"])'
 function Modal({ open, onClose, children, labelledBy, describedBy, role = 'dialog', side, className, dismissible = true, panelProps = {} }) {
@@ -275,7 +274,6 @@ export function ScrollArea({ children, className, orientation = 'vertical' }) {
 /* ───────── Menu (shared by Dropdown, Context, Menubar) ───────── */
 export function MenuItems({ items, onClose, className }) {
   const ref = useRef()
-  const [sub, setSub] = useState(null)
   useEffect(() => { ref.current?.querySelector('[role^="menuitem"]:not([disabled])')?.focus() }, [])
   const onKey = (e) => {
     const els = [...ref.current.querySelectorAll('[role^="menuitem"]:not([disabled])')]

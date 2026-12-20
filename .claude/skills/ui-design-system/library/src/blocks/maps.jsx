@@ -1,5 +1,5 @@
 import { useState, useRef } from 'react'
-import { MapPin, Plus, Minus, Locate, Clock, Phone, Navigation } from 'lucide-react'
+import { MapPin, Plus, Minus, Locate, Phone, Navigation } from 'lucide-react'
 import { cn } from '../lib/cn.js'
 import { Button, Badge } from '../ui/base.jsx'
 import { SearchInput } from '../ui/forms.jsx'

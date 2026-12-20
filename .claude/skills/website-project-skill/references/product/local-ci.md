@@ -525,7 +525,8 @@ if (existsSync('api/artisan')) { // Laravel (cPanel or VPS): shared hosting has 
   local(`scp -r web/dist/. ${ssh}:${dir}/web/dist/`);
   remote('cd api && composer install --no-dev --optimize-autoloader && php artisan migrate --force && php artisan config:cache');
 } else {                         // VPS + Node API
-  remote(`npm ci --prefix api --omit=dev && npm ci --prefix web && npm run migrate --prefix api && NODE_ENV=production VITE_API_URL=${process.env.DEPLOY_API_URL} npm run build --prefix web && pm2 reload api`);
+  // --include=dev: the web build needs vite and @tailwindcss/vite even when the server's shell exports NODE_ENV=production.
+  remote(`npm ci --prefix api --omit=dev && npm ci --prefix web --include=dev && npm run migrate --prefix api && NODE_ENV=production VITE_API_URL=${process.env.DEPLOY_API_URL} npm run build --prefix web && pm2 reload api`);
 }
 local(`node scripts/smoke.mjs ${url}`);   // 3. smoke test; if it fails, roll back (doc 06 §5)
 ```

@@ -1,9 +1,8 @@
 import { useState, useEffect } from 'react'
-import { motion } from 'framer-motion'
 import { Mail, Lock, Eye, EyeOff, ArrowLeft, CheckCircle2, ShieldCheck, KeyRound, Smartphone, User, MailCheck } from 'lucide-react'
 import { cn } from '../lib/cn.js'
 import { Button, Card, Alert, Separator } from '../ui/base.jsx'
-import { Field, Input, InputGroup, Checkbox, InputOTP } from '../ui/forms.jsx'
+import { Field, InputGroup, Checkbox, InputOTP } from '../ui/forms.jsx'
 import { A } from '../ui/nav.jsx'
 import { Logo } from './common.jsx'
 

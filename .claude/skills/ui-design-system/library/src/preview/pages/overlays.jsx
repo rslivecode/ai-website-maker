@@ -3,8 +3,7 @@ import { Stage, Row, Grid } from '../kit.jsx'
 import { Button, Badge, Avatar, Alert, Placeholder } from '../../ui/base.jsx'
 import { Field, Input, Select, Textarea, Switch } from '../../ui/forms.jsx'
 import { Dialog, AlertDialog, Sheet, Drawer, Popover, HoverCard, Collapsible, Accordion, Carousel, ScrollArea, useToast } from '../../ui/overlays.jsx'
-import { MapPin, Calendar, Link2, Sliders, Trash2, ChevronsUpDown, Star, Image as ImageIcon } from 'lucide-react'
-
+import { MapPin, Calendar, Sliders, Trash2, Star, Image as ImageIcon } from 'lucide-react'
 function DialogDemo() {
   const [a, setA] = useState(false), [b, setB] = useState(false), [loading, setL] = useState(false)
   const toast = useToast()

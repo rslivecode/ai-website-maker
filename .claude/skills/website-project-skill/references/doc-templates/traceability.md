@@ -22,7 +22,7 @@
 | `TC-###` | Test case | `05-backlog-test-plan.md` | `AC-`/`NFR-`, `US-` |
 
 ## Format rules (the trace checker depends on them)
-1. An ID is **defined** by being the **first cell of a table row in its home file**. Define each ID exactly once, in one table. A later table of the same file may start rows with it to add detail (indexes per `ENT`, notes per `SCR`); those rows count as references.
+1. An ID is **defined** by being the **first cell of a row in its home file, in a table whose first header cell is `ID`**. Define each ID exactly once: several `ID` tables in one file are fine (FRs grouped by area), but an ID in two of them is a `[DUP]`. A table with any other first header (indexes per `ENT`, notes per `SCR`) may start rows with an ID to add detail; those rows count as references.
 2. Links go in the same row, written as plain IDs, comma-separated (e.g. `BR-001, BR-003`). Ranges like `FR-001..005` are **not allowed** (the checker reports `[RANGE]`, also for `FR-001 to FR-005` and `FR-001–FR-005`).
 3. Mentioning an ID anywhere else (other docs, prompts, matrix) is a reference. Every reference must point to a defined ID.
 4. Number IDs sequentially, with no gaps or reuse. If something is cut, mark the row `Status: Dropped (D-0xx)` instead of deleting it. The trace check keeps a dropped ID valid for references and skips it in the coverage rules.
@@ -35,6 +35,7 @@
 - Every `AC` and every `US` is referenced by at least one `TC` row.
 - Every `SCR` and `API` row references at least one `FR`. Every `ENT` is referenced by at least one `API` row.
 - Every `FLOW` row references at least one `FR` and at least one `SCR`.
+- Every row links what the "Must link to" column above names: `KPI` → `D`; `RISK` → `D` or `BR`; `AC` → `FR` or `NFR`; `ENT` → `FR`; `API` → `ENT`; `EP` → `BR`; `US` → `EP`, `FR` or `NFR`, and `AC`; `TC` → at least one `AC`, `NFR` or `US`.
 - Every `SCR` row references exactly one `PNL`, and every `PNL` is referenced by at least one `SCR` row.
 - Every `SCR` appears in `07-content-seo.md` (its copy).
 - Every `FR`, `NFR`, `PNL`, `SCR`, `FLOW`, `ENT`, `API` and `TC` appears in at least one `prompts/P*.md`.

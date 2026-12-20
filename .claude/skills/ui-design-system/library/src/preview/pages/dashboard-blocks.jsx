@@ -1,12 +1,8 @@
-import { useState } from 'react'
 import { BlockFrame, StateTabs } from '../kit.jsx'
 import { Sidebar } from '../../ui/nav.jsx'
 import { Avatar } from '../../ui/base.jsx'
-import { Layers } from 'lucide-react'
 import * as D from '../../blocks/dashboard.jsx'
 import { Logo } from '../../blocks/common.jsx'
-import { people } from '../../data/sample.js'
-
 const P = ({ children, label, pad = true }) => <BlockFrame label={label}><div className={pad ? 'bg-slate-50 p-4 sm:p-6' : ''}>{children}</div></BlockFrame>
 const mk = (id, title, description, node, keywords) => ({ id, title, description, keywords, render: () => node })
 
