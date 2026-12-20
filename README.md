@@ -1,33 +1,64 @@
 # ai-website-maker
 
-Two AI-agent skills that take a website idea from a rough description to a finished, tested website, one panel at a time. You only copy and paste prompts.
+Turn a website idea into a finished, tested website by copying and pasting three prompts into an AI coding agent (Claude Code or Antigravity). You answer multiple-choice questions and approve a few things; the agent plans, builds, tests and deploys the site one panel at a time.
+
+## How it works
+
+```
+Your idea ──▶ Prompt 1 ──▶ MCQ rounds ──▶ "Business idea 100% clear" ──▶ the plan
+                            (you answer 1A 2C 3B)                        project-docs/ + one prompt per phase
+
+the plan ──▶ Prompt 2 ──▶ P01 Foundation ──▶ backend phases ──▶ one phase per panel ──▶ Launch
+             (new session      each phase: code + tests, local CI passes, commit, push main
+              every phase)
+
+any time ──▶ Prompt 3 ──▶ change request: impact, your OK, updated docs, new phases
+```
+
+This repository holds two skills that the agent loads automatically:
 
 | Skill | What it does |
 |---|---|
-| **`website-project-skill`** | Asks you multiple-choice questions (Banglish) until the idea is 100% clear. Then it writes 7 working documents, a phase plan sized to your project, and one copy-ready prompt per build phase. A script checks that every requirement is traced to a screen, an API, a test and a phase. |
-| **`ui-design-system`** | React 19 + Vite + Tailwind v4 design system with 178+ ready components, blocks and 4 page templates. Every screen of your site is built from it. |
+| **`website-project-skill`** | Asks you questions in Banglish until the idea is 100% clear. Then it writes 7 working documents, a phase plan sized to your project, and one copy-ready prompt per build phase. A script checks that every requirement is traced to a screen, an API, a test and a phase. |
+| **`ui-design-system`** | React 19 + Vite + Tailwind v4 design system with 178 ready components and blocks and 4 page templates. Every screen of your site is built from it, in light and dark mode. |
 
-Works with Claude Code (reads `.claude/skills/` automatically) and with Antigravity (`.agents/skills.json` points to the same folder).
+## What you need
 
-## 1. Set up (once per website)
+| Tool | Why |
+|---|---|
+| An AI coding agent: [Claude Code](https://claude.com/claude-code) or Antigravity | runs the prompts |
+| [Git](https://git-scm.com) | version history, push to `main` |
+| [Node.js](https://nodejs.org) 22+ | the website, the tests, the local CI |
+| [Docker Desktop](https://www.docker.com/products/docker-desktop/) | the local database |
+| Laravel backend only: PHP 8.3+, Composer, the PCOV extension | the API and its coverage check (the agent tells you if one is missing) |
+
+## Step 1: set up (once per website)
+
+Clone this repository into a new folder named after your website:
 
 ```powershell
 git clone --depth 1 https://github.com/rslivecode/ai-website-maker.git my-website
 ```
 
+Give the website its own fresh git history, so nothing is ever pushed back to this repository:
+
 ```powershell
 cd my-website; Remove-Item -Recurse -Force .git; git init -b main
 ```
 
-The second line gives your website its own fresh git history, so nothing is ever pushed back to this repository. To back the project up on GitHub, create an **empty** repository there and add it:
+Optional: to back the project up on GitHub, create an **empty** repository there and add it:
 
 ```powershell
 git remote add origin https://github.com/<you>/<your-repo>.git
 ```
 
-You also need [Node.js](https://nodejs.org) 22+ and [Docker Desktop](https://www.docker.com/products/docker-desktop/) (for the local database). For a Laravel backend also PHP 8.3+, Composer and the PCOV extension (for the test coverage check; the agent tells you if it is missing). Open the `my-website` folder in your AI agent (for example run `claude` in it).
+Open the `my-website` folder in your agent. For Claude Code:
 
-## 2. Prompt 1: start with your idea
+```powershell
+claude
+```
+
+## Step 2: Prompt 1, plan the website
 
 Copy this, fill in your idea, and paste it to the agent:
 
@@ -41,21 +72,28 @@ Tech: <jana thakle likhun, na janle "tumi suggest koro">
 Budget / Time: <monthly budget, kobe launch korte chan>
 ```
 
-The agent will then:
-1. Ask questions in rounds. Each question has a ⭐ recommended answer; reply like `1A 2C 3B`.
-2. Show a checklist and say **"Business idea 100% clear"**. Reply `ok` to confirm.
-3. Write the plan into `project-docs/`, plus `AGENTS.md` and `CLAUDE.md` (the rules every later agent session loads).
-4. Tell you which prompt to paste next.
+The agent then:
+1. Sums up your idea and lists what is still unknown.
+2. Asks 3–5 questions per round (idea and users, features, tech, business). Each has a ⭐ recommended answer with a reason. Reply like `1A 2C 3 Other: ...`. A question looks like this:
+   ```text
+   Q1.2 [USER-03] Tutor ke verify kora hobe kivabe?
+   A) Admin manually NID/certificate check korbe
+   B) Kono verify nai, review diye trust toiri hobe
+   C) Third-party verification service
+   D) Other (nije likhun)
+   ⭐ Recommended: A — launch-e choto volume, manual check sosta ar trust beshi.
+   ```
+3. Shows a 12-point checklist and says **"Business idea 100% clear"**. Reply `ok` to confirm. Nothing is written before this.
+4. Writes the plan into `project-docs/`, plus `AGENTS.md` and `CLAUDE.md` (the rules every later session loads), and runs the traceability check.
+5. Shows the phase list and tells you to paste Prompt 2.
 
-## 3. Prompt 2: continue building, one phase per session
+## Step 3: Prompt 2, build one phase per session
 
 Open a **new** agent session for every phase and paste this. It is the same text every time, and it also continues a phase that stopped halfway:
 
 ```text
 project-docs/STATUS.md poro. "Next" e je phase ache, tar prompt file project-docs/prompts/ theke kholo ar oi file-er box-er prompt hubohu follow kore phase-ta shesh koro.
 ```
-
-Or open `project-docs/prompts/` and paste the box from the next file yourself:
 
 | Phase | What it builds |
 |---|---|
@@ -64,24 +102,52 @@ Or open `project-docs/prompts/` and paste the box from the next file yourself:
 | `P0x-panel-….md` … | **one panel completely**: public website, user panel, admin panel… (a large panel is split into parts) |
 | `PNN-launch.md` | full tests, security and speed checks, production deploy, launch report |
 
-A small site has about 4–5 phases; a large one has up to about 16. Each phase prompt tells the agent to keep working until every "Done when" box is true. The agent stops only when it needs you: to spend money, create an account, put a secret in `.env`, or approve the first production deploy. Those items also appear under **"Waiting for the Owner"** in `project-docs/STATUS.md`.
+How many phases you get depends on the size of the project:
 
-When a phase finishes, the agent shows the evidence for each check, updates `STATUS.md`, commits, pushes `main`, and names the next prompt.
+| Size | Roughly | Phases |
+|---|---|---|
+| Small | up to 5 data tables, 12 screens, 1–2 panels | 4–5 |
+| Medium | up to 12 tables, 30 screens, 2–4 panels | 7–10 |
+| Large | more than that | 11–16 |
 
-## 4. Prompt 3: change something or add a feature
+The agent works on its own until every "Done when" box of the phase is true. At the end it shows the evidence for each check, updates `STATUS.md`, commits, pushes `main`, and names the next prompt. You can also open `project-docs/prompts/` and paste the box from the next file yourself.
+
+## Step 4: Prompt 3, change something or add a feature
+
+Use this any time after the plan exists, also in the middle of building:
 
 ```text
 website-project-skill use koro. Change request: <ki change ba notun feature chan>
 ```
 
-The agent saves it as `project-docs/changes/CR-###.md`, shows the impact, asks before anything that changes cost or scope, updates the docs and adds new phases. Finished phases are never edited.
+The agent saves it as `project-docs/changes/CR-###.md`, shows the impact (docs, phases, cost, time), asks you before anything that changes cost, scope or brand, updates the docs and adds new phases. Finished phases are never edited.
+
+## Your part as the Owner
+
+The agent stops and asks you only for things it must not do alone:
+- spending money, or creating an account (hosting, domain, email or payment service)
+- putting a secret into `.env` (you type it there yourself; secrets are never asked for in the chat)
+- the first production deploy, DNS changes, and destructive changes to non-local data
+- sending real messages to real people
+
+Everything waiting for you is listed under **"Waiting for the Owner"** in `project-docs/STATUS.md`.
+
+## What it builds with
+
+| Part | Options (you choose in the MCQ rounds, each with a ⭐ recommendation) |
+|---|---|
+| Frontend | always React 19 + Vite + Tailwind v4 from `ui-design-system` |
+| Backend | Node.js + TypeScript, PHP Laravel, Supabase, or none for a content site |
+| Database | PostgreSQL, MySQL/MariaDB, or Supabase Postgres |
+| Hosting | Vercel/Netlify + Render/Railway (auto-deploy on push), a VPS, or cPanel with SSH access |
+| Site language | English, Bangla, or both with a toggle |
 
 ## Testing and GitHub
 
-- **All checks run on your computer:** lint, unit and API tests with a coverage check, build with a bundle-size budget, browser tests with an accessibility scan and a console-error check, and a dependency audit (`npm run ci`). The Launch phase adds Lighthouse and a load test (`npm run ci:launch`). There are no GitHub Actions.
-- **Fast by design:** while coding, the agent runs `npm run ci:quick` (a few minutes) and only the browser tests it touched (`npm run e2e -- <spec>`). The full `npm run ci` runs once at the end of a phase; failures are fixed together and re-checked with `npm run e2e:failed`, not with a new full run. Browser tests run in parallel, each on its own data, and the mobile device runs only the tests that depend on screen size.
-- **Only the `main` branch is used.** A git pre-push hook blocks the push unless the full CI passed on exactly that code (it runs the CI again only if the code changed since), so GitHub only ever receives tested code.
-- **Production** updates from `main`: the host deploys automatically when you push (Vercel, Netlify, Render, Railway), or `npm run deploy` deploys it over SSH (VPS, or cPanel with SSH access). The agent asks you before the first production deploy.
+- **All checks run on your computer** with `npm run ci`: lint, unit and API tests with a coverage check, build with a bundle-size budget, browser tests with an accessibility scan and a console-error check, and a dependency audit. The Launch phase adds Lighthouse and a load test (`npm run ci:launch`). There are no GitHub Actions.
+- **Fast by design:** while coding, the agent runs `npm run ci:quick` (a few minutes) and only the browser tests it touched. The full `npm run ci` runs once at the end of a phase; failures are fixed together and re-checked with `npm run e2e:failed`.
+- **Only the `main` branch is used.** A git pre-push hook blocks the push unless the full CI passed on exactly that code, so GitHub only ever receives tested code.
+- **Production** updates from `main`: the host deploys automatically when you push (Vercel, Netlify, Render, Railway), or `npm run deploy` deploys over SSH (VPS, or cPanel with SSH access).
 
 ## What gets created
 
@@ -131,6 +197,16 @@ Check traceability yourself any time:
 node .claude/skills/website-project-skill/scripts/trace-check.mjs project-docs
 ```
 
+## Browse the component library
+
+See every component, block and template live before or while you plan:
+
+```powershell
+cd .claude/skills/ui-design-system/library; npm install; npm run dev
+```
+
+Open `http://localhost:5173`. Ctrl+K searches all 178 sections; the 4 full templates (tools website, user admin, storefront, super admin) are under **Page Templates**. The searchable list is in [`catalog.md`](.claude/skills/ui-design-system/references/catalog.md).
+
 ## Use the skills in an existing project
 
 Copy `.claude/skills/` (both skills, together) into your project's `.claude/` folder. To use them in every project, copy them into your user skills folder instead:
@@ -141,6 +217,10 @@ Copy-Item .\.claude\skills\* "$env:USERPROFILE\.claude\skills" -Recurse -Force
 
 Always copy **both** skills side by side: `website-project-skill` reads `../ui-design-system/`.
 
+## Update to a new version
+
+New versions are listed under [Releases](https://github.com/rslivecode/ai-website-maker/releases). To update a project, replace its `.claude/skills/` folder with the one from the new version. Your `project-docs/` and code are not touched, and prompt files already written keep their text; change requests and new plans use the new version.
+
 ## Troubleshooting
 
 | Problem | Fix |
@@ -150,3 +230,4 @@ Always copy **both** skills side by side: `website-project-skill` reads `../ui-d
 | Browser tests are slow | Ask the agent to check them against "Rules for every E2E test" in `.claude/skills/website-project-skill/references/product/local-ci.md` (parallel workers, own data, no fixed waits). |
 | You don't know which phase is next | Open `project-docs/STATUS.md` and look at **Next**. |
 | You want to change the plan after building started | Use Prompt 3, not Prompt 1. |
+| The agent doesn't use the skill | Check that the folder you opened contains `.claude/skills/`, and start the prompt with `website-project-skill use kore…`. |
