@@ -39,7 +39,7 @@ export const mainNav = [{ label: 'Product', panel: mega }, { label: 'Solutions',
 export function SiteHeader({ nav = mainNav, sticky, cta = 'Get started', links = ['Product', 'Solutions', 'Pricing', 'Resources', 'Company'] }) {
   const [open, setOpen] = useState(false)
   return (
-    <header className={cn('@container z-30 border-b border-slate-200 bg-white/90 backdrop-blur', sticky && 'sticky top-10')}>
+    <header className={cn('@container z-30 border-b border-slate-200 bg-white/90 backdrop-blur', sticky && 'sticky top-0')}>
       <div className="container-page flex h-16 items-center justify-between gap-4">
         <div className="flex items-center gap-8"><Logo /><div className="hidden @3xl:block"><NavigationMenu items={nav} /></div></div>
         <div className="hidden items-center gap-2 @3xl:flex"><Button variant="ghost">Sign in</Button><Button>{cta}</Button></div>

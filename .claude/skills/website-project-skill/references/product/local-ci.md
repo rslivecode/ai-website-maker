@@ -257,9 +257,10 @@ import { existsSync, mkdirSync } from 'node:fs';
 import { chromium } from '@playwright/test';
 
 // One entry per seed role (backend P0x seeds <role>@example.test with SEED_PASSWORD). Adapt labels to doc 07 copy.
+// P01 has no sign-in form and no users yet: ROLES stays empty until the panel phase that builds /login adds the entries.
 const ROLES = [
-  { role: 'admin', email: 'admin@example.test', home: '**/admin' },
-  { role: 'member', email: 'member@example.test', home: '**/app' },
+  // { role: 'admin', email: 'admin@example.test', home: '**/admin' },
+  // { role: 'member', email: 'member@example.test', home: '**/app' },
 ];
 
 export default async function globalSetup() {
@@ -393,6 +394,7 @@ module.exports = {
       startServerReadyPattern: 'API ready',   // printed by serve-api.mjs; vite preview is up long before it
       url: [...PUBLIC, ...APP],
       puppeteerScript: './e2e/lighthouse-login.cjs',
+      settings: { disableStorageReset: true },   // keep the session the login script created (a token in localStorage, or cookies)
       numberOfRuns: 1,
       chromePath: require('@playwright/test').chromium.executablePath(),   // the Chromium Playwright already installed
     },
@@ -416,9 +418,9 @@ module.exports = async (browser, { url }) => {
   if (!url.includes('/app')) return;
   const page = await browser.newPage();
   await page.goto('http://127.0.0.1:4173/login');
-  await page.type('input[name=email]', 'member@example.test');
-  await page.type('input[name=password]', process.env.SEED_PASSWORD);
-  await Promise.all([page.waitForNavigation(), page.click('button')]);
+  await page.type('input[type=email]', 'member@example.test');
+  await page.type('input[type=password]', process.env.SEED_PASSWORD);
+  await Promise.all([page.waitForNavigation(), page.click('form [type=submit], form button:not([type])')]);   // the form's submit button, not the password field's show/hide button
   await page.close();
 };
 ```
@@ -491,12 +493,12 @@ If a target is missed, look for the cause first (slow query, N+1, missing index,
 `fetch(<url>)` → 200 and the page contains the brand name. `fetch(<api url>/api/v1/health)` → 200. Exit 1 on any failure.
 
 ## `scripts/deploy.mjs` (only for a host without auto-deploy: VPS, shared cPanel; created in the Launch phase)
-Runs on the Owner's machine, only after the Owner approved the production deploy. `.env` holds `DEPLOY_SSH` (`user@host`), `DEPLOY_PATH` (the project folder on the server, with `git` and the `.env` of production already set up by the Owner), `DEPLOY_URL` and `DEPLOY_BACKUP_CMD` (the DB backup command that runs on the server; no double quotes in it).
+Runs on the Owner's machine, only after the Owner approved the production deploy. `.env` holds `DEPLOY_SSH` (`user@host`), `DEPLOY_PATH` (the project folder on the server, with `git` and the `.env` of production already set up by the Owner), `DEPLOY_URL` (the site), `DEPLOY_API_URL` (the production API base URL that the web build talks to) and `DEPLOY_BACKUP_CMD` (the DB backup command that runs on the server; no double quotes in it).
 ```js
 import { execSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 if (existsSync('.env')) process.loadEnvFile('.env');
-const missing = ['DEPLOY_SSH', 'DEPLOY_PATH', 'DEPLOY_URL', 'DEPLOY_BACKUP_CMD'].filter((v) => !process.env[v]);
+const missing = ['DEPLOY_SSH', 'DEPLOY_PATH', 'DEPLOY_URL', 'DEPLOY_API_URL', 'DEPLOY_BACKUP_CMD'].filter((v) => !process.env[v]);
 if (missing.length) { console.error(`Missing in .env: ${missing.join(', ')}`); process.exit(1); }
 const { DEPLOY_SSH: ssh, DEPLOY_PATH: dir, DEPLOY_URL: url, DEPLOY_BACKUP_CMD: backup } = process.env;
 const local = (cmd) => { console.log(`\n$ ${cmd}`); execSync(cmd, { stdio: 'inherit' }); };
@@ -507,11 +509,12 @@ local('git push origin main');   // the pre-push hook proves the full CI passed 
 remote(backup);                  // 1. backup the DB first
 remote('git pull --ff-only');    // 2. new code
 if (existsSync('api/artisan')) { // Laravel (cPanel or VPS): shared hosting has no Node, so build here and upload
-  local('npm run build --prefix web');
+  // A production build against the production API: never the local .env's VITE_API_URL or NODE_ENV.
+  execSync('npm run build --prefix web', { stdio: 'inherit', env: { ...process.env, NODE_ENV: 'production', VITE_API_URL: process.env.DEPLOY_API_URL } });
   local(`scp -r web/dist/. ${ssh}:${dir}/web/dist/`);
   remote('cd api && composer install --no-dev --optimize-autoloader && php artisan migrate --force && php artisan config:cache');
 } else {                         // VPS + Node API
-  remote('npm ci --prefix api --omit=dev && npm ci --prefix web && npm run migrate --prefix api && npm run build --prefix web && pm2 reload api');
+  remote(`npm ci --prefix api --omit=dev && npm ci --prefix web && npm run migrate --prefix api && NODE_ENV=production VITE_API_URL=${process.env.DEPLOY_API_URL} npm run build --prefix web && pm2 reload api`);
 }
 local(`node scripts/smoke.mjs ${url}`);   // 3. smoke test; if it fails, roll back (doc 06 §5)
 ```
@@ -523,7 +526,7 @@ local(`node scripts/smoke.mjs ${url}`);   // 3. smoke test; if it fails, roll ba
 | VPS | Node, nginx, pm2, DB, HTTPS (certbot); SSH key for the Owner's machine | `npm run deploy`: DB backup → `git pull` → `npm ci` → migrate → build web → `pm2 reload api` → smoke |
 | Shared cPanel (Laravel) | SSH access (cPanel → SSH Access) with git and composer on the server, the repo cloned into the project folder, the domain's document root on `web/dist` and the API's on `api/public` | `npm run deploy`: upload `web/dist` → `composer install --no-dev` → `php artisan migrate --force` → smoke |
 
-**SPA fallback** (the web app uses `BrowserRouter`): the host serves a pre-rendered file when one exists and `index.html` for every other path. P01 adds it for the chosen host: Vercel `vercel.json` rewrite to `/index.html` · Netlify `web/public/_redirects` with `/* /index.html 200` · nginx `try_files $uri $uri/ /index.html;` · cPanel `.htaccess` rewrite of non-files to `index.html`.
+**SPA fallback** (the web app uses `BrowserRouter`): the host serves a pre-rendered file when one exists and the app shell for every other path. P01 adds it for the chosen host with `/index.html` as the shell: Vercel `vercel.json` rewrite to `/index.html` · Netlify `web/public/_redirects` with `/* /index.html 200` · nginx `try_files $uri $uri/ /index.html;` · cPanel `.htaccess` rewrite of non-files to `index.html`. Once the public panel pre-renders `/` into `index.html`, change the fallback target to `/spa.html` (the untouched shell its pre-render script writes), so a logged-in route never shows the home page's HTML first. `vite preview` keeps falling back to `index.html`; `main.jsx` then renders fresh because `data-prerendered` doesn't match.
 
 ## Rollback
 - Code: `git revert <commit>` → `git push origin main` (redeploys), or the host's "redeploy previous" button.

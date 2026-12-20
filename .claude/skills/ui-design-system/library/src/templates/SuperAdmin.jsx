@@ -6,7 +6,6 @@ import { Logo } from '../blocks/common.jsx'
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, Badge, Progress, Alert, MarkerDot, Button } from '../ui/base.jsx'
 import { DataTable, Trace } from '../ui/data.jsx'
 import { ChartCard, ComposedChartView, BarChartView, AreaChartView, FunnelChartView, Heatmap } from '../ui/charts.jsx'
-import { StateTabs } from '../preview/kit.jsx'
 import { monthly, daily, funnel, heat } from '../data/sample.js'
 import { money, CHART_COLORS as C } from '../lib/format.js'
 
@@ -49,7 +48,7 @@ const Overview = () => (
 )
 const Tenants = () => (
   <Card className="p-4"><div className="mb-4"><h3 className="h4">Tenants</h3><p className="muted">Organizations on the platform</p></div>
-    <StateTabs states={['ready', 'loading', 'error']}>{(s) => <DataTable caption="Tenants" selectable state={s} onRetry={() => {}} rows={tenants} pageSize={5} searchKeys={['name', 'plan', 'region']} filterKey="status" filterOptions={['Active', 'Pending', 'Suspended'].map((x) => ({ value: x, label: x }))} columns={[{ key: 'name', header: 'Tenant', render: (r) => <span className="font-medium text-slate-900">{r.name}</span> }, { key: 'plan', header: 'Plan' }, { key: 'seats', header: 'Seats', className: 'text-right tabular-nums' }, { key: 'mrr', header: 'MRR', className: 'text-right tabular-nums', render: (r) => money(r.mrr) }, { key: 'region', header: 'Region' }, { key: 'status', header: 'Status', render: (r) => <Badge variant={statusV[r.status]} dot>{r.status}</Badge> }]} />}</StateTabs>
+    <DataTable caption="Tenants" selectable rows={tenants} pageSize={5} searchKeys={['name', 'plan', 'region']} filterKey="status" filterOptions={['Active', 'Pending', 'Suspended'].map((x) => ({ value: x, label: x }))} columns={[{ key: 'name', header: 'Tenant', render: (r) => <span className="font-medium text-slate-900">{r.name}</span> }, { key: 'plan', header: 'Plan' }, { key: 'seats', header: 'Seats', className: 'text-right tabular-nums' }, { key: 'mrr', header: 'MRR', className: 'text-right tabular-nums', render: (r) => money(r.mrr) }, { key: 'region', header: 'Region' }, { key: 'status', header: 'Status', render: (r) => <Badge variant={statusV[r.status]} dot>{r.status}</Badge> }]} />
   </Card>
 )
 const Analytics = () => (

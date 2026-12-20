@@ -10,7 +10,7 @@ import { DataTable, Table, THead, TH, TR, TD } from '../ui/data.jsx'
 import { ChartCard, AreaChartView, BarChartView, Sparkline, PieChartView, LineChartView } from '../ui/charts.jsx'
 import { daily, monthly, trafficSources, people, orders, activity } from '../data/sample.js'
 import { money, compact, CHART_COLORS as C, LOCALE } from '../lib/format.js'
-import { statusBadge } from '../preview/pages/data-display.jsx'
+import { statusBadge } from './common.jsx'
 
 /* ───────── Dashboard header ───────── */
 const defaultAccountMenu = [{ label: 'Profile', icon: User }, { label: 'Settings', icon: Settings }, { label: 'Help', icon: HelpCircle }, { separator: true }, { label: 'Sign out', destructive: true }]

@@ -50,8 +50,8 @@ export function Login() {
       {st === 'ok' && <Alert variant="success" title="Signed in" className="mb-4">Redirecting to your dashboard…</Alert>}
       {st === 'fail' && <Alert variant="error" title="Incorrect credentials" className="mb-4">The email or password you entered is wrong.</Alert>}
       <form onSubmit={submit} noValidate className="space-y-4">
-        <Field label="Email" required error={err.email}><InputGroup type="email" autoComplete="email" left={<Mail size={16} />} placeholder="you@company.com" value={v.email} onChange={(e) => setV({ ...v, email: e.target.value })} /></Field>
-        <Field label="Password" required error={err.password}><PasswordInput autoComplete="current-password" placeholder="••••••••" value={v.password} onChange={(e) => setV({ ...v, password: e.target.value })} /></Field>
+        <Field label="Email" required error={err.email}><InputGroup type="email" name="email" autoComplete="email" left={<Mail size={16} />} placeholder="you@company.com" value={v.email} onChange={(e) => setV({ ...v, email: e.target.value })} /></Field>
+        <Field label="Password" required error={err.password}><PasswordInput name="password" autoComplete="current-password" placeholder="••••••••" value={v.password} onChange={(e) => setV({ ...v, password: e.target.value })} /></Field>
         <div className="flex items-center justify-between"><Checkbox label="Remember me" /><A className="text-sm font-medium text-brand-600 hover:underline">Forgot password?</A></div>
         <Button type="submit" className="w-full" loading={st === 'loading'}>Sign in</Button>
       </form>
@@ -79,8 +79,8 @@ export function Signup() {
     <AuthCard title="Create your account" description="Start your 14-day free trial. No credit card required." footer={<>Already have an account? <A className="font-semibold text-brand-600 hover:underline">Sign in</A></>}>
       <form onSubmit={submit} noValidate className="space-y-4">
         <Field label="Full name" required error={err.name}><InputGroup left={<User size={16} />} placeholder="Amelia Hart" autoComplete="name" value={v.name} onChange={(e) => setV({ ...v, name: e.target.value })} /></Field>
-        <Field label="Work email" required error={err.email}><InputGroup type="email" left={<Mail size={16} />} placeholder="you@company.com" autoComplete="email" value={v.email} onChange={(e) => setV({ ...v, email: e.target.value })} /></Field>
-        <div className="space-y-2"><Field label="Password" required error={err.password}><PasswordInput autoComplete="new-password" value={v.password} onChange={(e) => setV({ ...v, password: e.target.value })} /></Field><StrengthMeter value={v.password} /></div>
+        <Field label="Work email" required error={err.email}><InputGroup type="email" name="email" left={<Mail size={16} />} placeholder="you@company.com" autoComplete="email" value={v.email} onChange={(e) => setV({ ...v, email: e.target.value })} /></Field>
+        <div className="space-y-2"><Field label="Password" required error={err.password}><PasswordInput name="password" autoComplete="new-password" value={v.password} onChange={(e) => setV({ ...v, password: e.target.value })} /></Field><StrengthMeter value={v.password} /></div>
         <div><Checkbox checked={v.agree} onChange={(a) => setV({ ...v, agree: a })} label={<>I agree to the <A className="text-brand-600 underline">Terms</A> and <A className="text-brand-600 underline">Privacy Policy</A></>} />{err.agree && <p role="alert" className="mt-1.5 text-sm text-danger-600">{err.agree}</p>}</div>
         <Button type="submit" className="w-full" loading={st === 'loading'}>Create account</Button>
       </form>
@@ -95,7 +95,7 @@ export function ForgotPassword() {
   if (st === 'sent') return <AuthCard icon={MailCheck} title="Check your email" description={`We sent a password reset link to ${email}.`} footer={<A onClick={() => setSt('idle')} className="inline-flex items-center gap-1 font-semibold text-brand-600 hover:underline"><ArrowLeft size={14} />Back to sign in</A>}><Button variant="outline" className="w-full" onClick={() => setSt('idle')}>Didn't get it? Resend</Button></AuthCard>
   return (
     <AuthCard icon={KeyRound} title="Forgot password?" description="Enter your email and we'll send you a reset link." footer={<A className="inline-flex items-center gap-1 font-semibold text-brand-600 hover:underline"><ArrowLeft size={14} />Back to sign in</A>}>
-      <form onSubmit={submit} noValidate className="space-y-4"><Field label="Email" required error={st === 'error' ? 'Enter a valid email address.' : undefined}><InputGroup type="email" left={<Mail size={16} />} placeholder="you@company.com" value={email} onChange={(e) => { setEmail(e.target.value); setSt('idle') }} /></Field><Button type="submit" className="w-full" loading={st === 'loading'}>Send reset link</Button></form>
+      <form onSubmit={submit} noValidate className="space-y-4"><Field label="Email" required error={st === 'error' ? 'Enter a valid email address.' : undefined}><InputGroup type="email" name="email" left={<Mail size={16} />} placeholder="you@company.com" value={email} onChange={(e) => { setEmail(e.target.value); setSt('idle') }} /></Field><Button type="submit" className="w-full" loading={st === 'loading'}>Send reset link</Button></form>
     </AuthCard>
   )
 }
@@ -107,8 +107,8 @@ export function ResetPassword() {
   return (
     <AuthCard icon={Lock} title="Set a new password" description="Choose a strong password you haven't used before.">
       <form onSubmit={(e) => { e.preventDefault(); if (strength(p) < 3 || p !== c) return setSt('error'); setSt('loading'); setTimeout(() => setSt('ok'), 900) }} noValidate className="space-y-4">
-        <div className="space-y-2"><Field label="New password" required><PasswordInput autoComplete="new-password" value={p} onChange={(e) => setP(e.target.value)} /></Field><StrengthMeter value={p} /></div>
-        <Field label="Confirm password" required error={mismatch ? 'Passwords do not match.' : st === 'error' && strength(p) < 3 ? 'Choose a stronger password.' : undefined}><PasswordInput autoComplete="new-password" value={c} onChange={(e) => setC(e.target.value)} /></Field>
+        <div className="space-y-2"><Field label="New password" required><PasswordInput name="password" autoComplete="new-password" value={p} onChange={(e) => setP(e.target.value)} /></Field><StrengthMeter value={p} /></div>
+        <Field label="Confirm password" required error={mismatch ? 'Passwords do not match.' : st === 'error' && strength(p) < 3 ? 'Choose a stronger password.' : undefined}><PasswordInput name="password_confirmation" autoComplete="new-password" value={c} onChange={(e) => setC(e.target.value)} /></Field>
         <Button type="submit" className="w-full" loading={st === 'loading'}>Reset password</Button>
       </form>
     </AuthCard>

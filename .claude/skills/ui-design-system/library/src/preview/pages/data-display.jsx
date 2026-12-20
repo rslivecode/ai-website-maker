@@ -7,7 +7,8 @@ import { ToggleGroup } from '../../ui/forms.jsx'
 import { people, monthly, money, CHART_COLORS } from '../../data/sample.js'
 import { Plus, Download } from 'lucide-react'
 
-export const statusBadge = (s) => <Badge variant={{ Active: 'success', Pending: 'warning', Suspended: 'danger', Delivered: 'success', Shipped: 'brand', Processing: 'warning', Cancelled: 'danger' }[s] || 'neutral'} dot>{s}</Badge>
+export { statusBadge } from '../../blocks/common.jsx'
+import { statusBadge } from '../../blocks/common.jsx'
 export const userCols = [
   { key: 'name', header: 'User', render: (r) => <div className="flex items-center gap-3"><Avatar name={r.name} size="sm" /><div><p className="font-medium text-slate-900">{r.name}</p><p className="text-xs text-slate-500">{r.email}</p></div></div> },
   { key: 'role', header: 'Role' },

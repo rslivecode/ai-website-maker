@@ -1,9 +1,9 @@
-import { useState, useRef, useEffect, useId, useCallback, createContext, useContext, useLayoutEffect } from 'react'
+import { useState, useRef, useEffect, useId, useCallback, createContext, useContext, useLayoutEffect, cloneElement, isValidElement } from 'react'
 import { createPortal } from 'react-dom'
 import { motion, AnimatePresence, useDragControls } from 'framer-motion'
 import { X, ChevronDown, ChevronLeft, ChevronRight, Check, AlertTriangle } from 'lucide-react'
 import { cn } from '../lib/cn.js'
-import { useOutside, useEscape, useControlled, useAutoPlace } from '../lib/hooks.js'
+import { useOutside, useEscape, useControlled, useAutoPlace, useIsClient } from '../lib/hooks.js'
 import { Button, Alert } from './base.jsx'
 
 /* ───────── Modal base: portal, scrim, focus trap, scroll lock ───────── */
@@ -36,6 +36,8 @@ function Modal({ open, onClose, children, labelledBy, describedBy, role = 'dialo
     top: { initial: { y: '-100%' }, animate: { y: 0 }, exit: { y: '-100%' } },
   }[side || 'center']
   const pos = { center: 'items-center justify-center p-4', right: 'justify-end', left: 'justify-start', bottom: 'items-end justify-center', top: 'items-start justify-center' }[side || 'center']
+  const client = useIsClient()
+  if (!client) return null   // server render / hydration: no document.body yet
   return createPortal(
     <AnimatePresence>
       {open && (
@@ -110,6 +112,13 @@ export function Drawer({ open, onClose, title, description, children, footer }) 
   )
 }
 
+/** Puts the popup's ARIA attributes and handlers on the trigger element itself (a <span> may not carry aria-expanded or aria-haspopup). */
+function triggerWith(trigger, props) {
+  if (!isValidElement(trigger)) return <button type="button" {...props}>{trigger}</button>
+  const own = trigger.props
+  return cloneElement(trigger, { ...props, onClick: (e) => { own.onClick?.(e); props.onClick?.(e) }, onKeyDown: (e) => { own.onKeyDown?.(e); props.onKeyDown?.(e) } })
+}
+
 /* ───────── Popover ───────── */
 export function Popover({ trigger, children, align = 'start', side = 'bottom', className, label = 'Popover' }) {
   const [open, setOpen] = useState(false)
@@ -119,7 +128,7 @@ export function Popover({ trigger, children, align = 'start', side = 'bottom', c
   const below = (side === 'bottom') !== place.flip
   return (
     <div ref={ref} className="relative inline-block">
-      <span aria-haspopup="dialog" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)} className="inline-flex">{trigger}</span>
+      <span className="inline-flex">{triggerWith(trigger, { 'aria-haspopup': 'dialog', 'aria-expanded': open, 'aria-controls': open ? id : undefined, onClick: () => setOpen(!open) })}</span>
       <AnimatePresence>
         {open && (
           <motion.div ref={place.ref} style={align === 'center' ? undefined : place.style} id={id} role="dialog" aria-label={label} initial={{ opacity: 0, y: below ? -4 : 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.12 }}
@@ -305,7 +314,8 @@ export function DropdownMenu({ trigger, items, align = 'start', label }) {
   useEscape(() => { setOpen(false); ref.current?.querySelector('[aria-haspopup]')?.focus() }, open)
   return (
     <div ref={ref} className="relative inline-block">
-      <span aria-haspopup="menu" aria-expanded={open} aria-controls={id} aria-label={label} onClick={() => setOpen(!open)} onKeyDown={(e) => { if (e.key === 'ArrowDown') { e.preventDefault(); setOpen(true) } }} className="inline-flex">{trigger}</span>
+      {/* label names an icon-only trigger; a trigger with visible text keeps its own name (WCAG 2.5.3). */}
+      <span className="inline-flex">{triggerWith(trigger, { 'aria-haspopup': 'menu', 'aria-expanded': open, 'aria-controls': open ? id : undefined, ...(label && !trigger?.props?.['aria-label'] && typeof trigger?.props?.children !== 'string' ? { 'aria-label': label } : {}), onClick: () => setOpen(!open), onKeyDown: (e) => { if (e.key === 'ArrowDown') { e.preventDefault(); setOpen(true) } } })}</span>
       <AnimatePresence>
         {open && <motion.div ref={place.ref} style={place.style} id={id} initial={{ opacity: 0, y: place.flip ? 4 : -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.12 }} className={cn('absolute z-40', place.flip ? 'bottom-full mb-1.5' : 'top-full mt-1.5', align === 'end' ? 'right-0' : 'left-0')}><MenuItems items={items} onClose={() => setOpen(false)} /></motion.div>}
       </AnimatePresence>

@@ -16,7 +16,7 @@ export function StoreHeader({ cartCount = 2, onCart, sticky, categories = ['New'
   const [q, setQ] = useState('')
   const [menu, setMenu] = useState(false)
   return (
-    <header className={cn('@container z-30 border-b border-slate-200 bg-white', sticky && 'sticky top-10')}>
+    <header className={cn('@container z-30 border-b border-slate-200 bg-white', sticky && 'sticky top-0')}>
       <div className="bg-slate-900 py-1.5 text-center text-xs text-slate-200">Free shipping on orders over $75 · 30-day returns</div>
       <div className="container-page flex h-16 items-center gap-4">
         <Button variant="ghost" size="icon" className="@3xl:hidden" aria-label="Open menu" onClick={() => setMenu(true)}><Menu size={20} /></Button>

@@ -3,9 +3,10 @@ import { createPortal } from 'react-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Check, ChevronDown, ChevronLeft, ChevronRight, ChevronsUpDown, Calendar as CalIcon, UploadCloud, File as FileIcon, X, Search, Minus, AlertCircle, CheckCircle2 } from 'lucide-react'
 import { cn } from '../lib/cn.js'
-import { useControlled, useOutside, useEscape, useAutoPlace } from '../lib/hooks.js'
+import { useControlled, useOutside, useEscape, useAutoPlace, useIsClient } from '../lib/hooks.js'
 import { Button, Spinner } from './base.jsx'
 import { LOCALE } from '../lib/format.js'
+import { weeksOf, dayLabel } from '../lib/date.js'
 
 /* ───────── Label + Field ───────── */
 export function Label({ htmlFor, required, children, className }) {
@@ -136,7 +137,7 @@ export function ToggleGroup({ items, type = 'single', value, defaultValue, onCha
   return (
     <div role="group" aria-label={label} className="inline-flex rounded-lg border border-slate-300 bg-white p-0.5 shadow-xs">
       {items.map((it) => (
-        <button key={it.value} type="button" aria-pressed={isOn(it.value)} aria-label={it.label} onClick={() => toggle(it.value)}
+        <button key={it.value} type="button" aria-pressed={isOn(it.value)} aria-label={it.text && it.label ? `${it.text}, ${it.label}` : it.label} onClick={() => toggle(it.value)}
           className={cn('inline-flex items-center justify-center gap-1.5 rounded-[9px] text-sm font-medium transition-colors', size === 'sm' ? 'h-7 min-w-7 px-2' : 'h-9 min-w-9 px-3', isOn(it.value) ? 'bg-brand-600 text-white' : 'text-slate-600 hover:bg-slate-100')}>
           {it.icon && <it.icon size={16} aria-hidden />}{it.text}
         </button>
@@ -222,8 +223,9 @@ export function Select({ options, value, defaultValue, onChange, placeholder = '
   const [v, setV] = useControlled(value, defaultValue ?? '', onChange)
   const [open, setOpen] = useState(false)
   const [rect, setRect] = useState(null)
-  const ref = useRef(); const lid = useId()
-  useOutside(ref, () => setOpen(false), open); useEscape(() => setOpen(false), open)
+  const ref = useRef(); const popRef = useRef(); const lid = useId(); const client = useIsClient()
+  // The list is portalled: a mousedown on it (its scrollbar, a disabled option) is not "outside".
+  useOutside([ref, popRef], () => setOpen(false), open); useEscape(() => setOpen(false), open)
   const pick = (i) => { const o = options[i]; if (o && !o.disabled) { setV(o.value); setOpen(false) } }
   const [active, setActive, onKey] = useListNav(options.length, pick, open, setOpen)
   useEffect(() => { if (open) setActive(Math.max(0, options.findIndex((o) => o.value === v))) }, [open]) // eslint-disable-line
@@ -249,7 +251,7 @@ export function Select({ options, value, defaultValue, onChange, placeholder = '
         <span className={cn('truncate', !cur && 'text-slate-400')}>{cur?.label ?? placeholder}</span>
         <ChevronsUpDown size={16} className="shrink-0 text-slate-400" aria-hidden />
       </button>
-      {createPortal(<AnimatePresence>{open && pop && <motion.div style={pop} {...popAnim} className="z-[300] overflow-hidden rounded-lg border border-slate-200 bg-white shadow-lg"><Listbox id={lid} options={options} active={active} setActive={setActive} value={v} onPick={pick} /></motion.div>}</AnimatePresence>, document.body)}
+      {client && createPortal(<AnimatePresence>{open && pop && <motion.div ref={popRef} style={pop} {...popAnim} className="z-[300] overflow-hidden rounded-lg border border-slate-200 bg-white shadow-lg"><Listbox id={lid} options={options} active={active} setActive={setActive} value={v} onPick={pick} /></motion.div>}</AnimatePresence>, document.body)}
     </div>
   )
 }
@@ -314,17 +316,17 @@ export function Calendar({ value, onChange, min, max }) {
       </div>
       <div role="grid" aria-label={`${MONTHS[view.getMonth()]} ${view.getFullYear()}`}>
         <div role="row" className="grid grid-cols-7">{['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].map((d) => <div key={d} role="columnheader" className="py-1 text-center text-xs font-medium text-slate-400">{d}</div>)}</div>
-        <div className="grid grid-cols-7">
-          {days.map((d) => {
+        <div role="rowgroup" className="grid grid-cols-7">
+          {weeksOf(days).map((week, wi) => <div key={wi} role="row" className="contents">{week.map((d) => {
             const out = d.getMonth() !== view.getMonth(), sel = sameDay(d, value), isFocus = sameDay(d, focus)
             return (
-              <button key={d.toISOString()} type="button" role="gridcell" aria-selected={sel} aria-label={d.toDateString()} disabled={disabled(d)} tabIndex={isFocus ? 0 : -1}
+              <button key={d.toISOString()} type="button" role="gridcell" aria-selected={sel} aria-label={dayLabel(d)} disabled={disabled(d)} tabIndex={isFocus ? 0 : -1}
                 onClick={() => { setFocus(d); onChange?.(d) }}
                 className={cn('mx-auto flex h-9 w-9 items-center justify-center rounded-md text-sm transition-colors disabled:cursor-not-allowed disabled:opacity-30', out && 'text-slate-400', sel ? 'bg-brand-600 font-semibold text-white' : 'hover:bg-slate-100', sameDay(d, today) && !sel && 'font-semibold text-brand-600 ring-1 ring-inset ring-brand-300')}>
                 {d.getDate()}
               </button>
             )
-          })}
+          })}</div>)}
         </div>
       </div>
     </div>

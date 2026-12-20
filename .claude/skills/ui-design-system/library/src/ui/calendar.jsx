@@ -5,8 +5,10 @@ import { Button } from './base.jsx'
 import { Dialog } from './overlays.jsx'
 import { Field, Input, ToggleGroup } from './forms.jsx'
 import { TimePicker } from './datetime.jsx'
-import { addDays, addMonths, fmtLong, fmtTime, fromIso, isoDate, monthGrid, monthLabel, sameDay, sameMonth, startOfDay, startOfWeek, toMinutes, WEEKDAYS } from '../lib/date.js'
+import { addDays, addMonths, fmtLong, fmtTime, fromIso, isoDate, monthGrid, monthLabel, sameDay, sameMonth, startOfDay, startOfWeek, toMinutes, WEEKDAYS, weeksOf } from '../lib/date.js'
 import { LOCALE } from '../lib/format.js'
+
+const shortTime = (t) => fmtTime(t).replace(':00', '').replace(' ', '').toLowerCase()   // "10:00 AM" -> "10am"
 
 export const EVENT_COLORS = {
   brand: { chip: 'border-brand-600 bg-brand-50 text-brand-700', dot: 'bg-brand-600' },
@@ -87,9 +89,9 @@ export function FullCalendar({ events, onChange, defaultView = 'month', classNam
 
   const chip = (e, compact) => (
     <button key={e.id} type="button" draggable={view === 'month'} onDragStart={(ev) => { setDragId(e.id); ev.dataTransfer.effectAllowed = 'move'; ev.dataTransfer.setData('text/plain', e.id) }} onDragEnd={() => { setDragId(null); setOver(null) }}
-      onClick={(ev) => { ev.stopPropagation(); setDraft(e) }} aria-label={`${e.title}, ${fmtTime(e.start)} to ${fmtTime(e.end)}. Edit`}
+      onClick={(ev) => { ev.stopPropagation(); setDraft(e) }} aria-label={`${compact ? `${shortTime(e.start)} ` : ''}${e.title}, ${fmtTime(e.start)} to ${fmtTime(e.end)}. Edit`}
       className={cn('block min-h-6 w-full truncate rounded-md border-l-[3px] px-1.5 py-1 text-left text-xs font-medium transition-opacity hover:brightness-95', EVENT_COLORS[e.color || 'brand'].chip, dragId === e.id && 'opacity-40')}>
-      {compact && <span className="mr-1 font-normal opacity-75">{fmtTime(e.start).replace(':00', '').replace(' ', '').toLowerCase()}</span>}{e.title}
+      {compact && <span className="font-normal">{shortTime(e.start)} </span>}{e.title}
     </button>
   )
 
@@ -112,8 +114,8 @@ export function FullCalendar({ events, onChange, defaultView = 'month', classNam
       {view === 'month' ? (
         <div role="grid" aria-label={monthLabel(cursor)}>
           <div role="row" className="grid grid-cols-7 border-b border-slate-200 bg-slate-50 text-xs font-medium text-slate-500">{WEEKDAYS.map((w) => <div key={w} role="columnheader" className="px-2 py-2 text-center sm:text-left"><span className="sm:hidden">{w[0]}</span><span className="hidden sm:inline">{w}</span></div>)}</div>
-          <div className="grid grid-cols-7">
-            {monthGrid(cursor).map((d, i) => {
+          <div role="rowgroup" className="grid grid-cols-7">
+            {weeksOf(monthGrid(cursor)).map((week, wi) => <div key={wi} role="row" className="contents">{week.map((d, di) => { const i = wi * 7 + di
               const list = byDay[isoDate(d)] || []; const isToday = sameDay(d, today); const out = !sameMonth(d, cursor)
               return (
                 <div key={i} role="gridcell" onClick={() => (window.matchMedia('(max-width: 639px)').matches && list.length ? (setCursor(d), setView('day')) : create(d))} onDragOver={(e) => { e.preventDefault(); setOver(isoDate(d)) }} onDragLeave={() => setOver(null)} onDrop={(e) => { e.preventDefault(); drop(d) }}
@@ -129,7 +131,7 @@ export function FullCalendar({ events, onChange, defaultView = 'month', classNam
                   </div>
                 </div>
               )
-            })}
+            })}</div>)}
           </div>
         </div>
       ) : (
@@ -150,7 +152,7 @@ export function FullCalendar({ events, onChange, defaultView = 'month', classNam
                     {list.map(({ e, col, cols }) => {
                       const top = ((Math.max(toMinutes(e.start), FIRST * 60) - FIRST * 60) / 60) * HOUR_H, h = Math.max(22, ((Math.min(toMinutes(e.end), LAST * 60) - Math.max(toMinutes(e.start), FIRST * 60)) / 60) * HOUR_H)
                       return (
-                        <button key={e.id} type="button" onClick={(ev) => { ev.stopPropagation(); setDraft(e) }} aria-label={`${e.title}, ${fmtTime(e.start)} to ${fmtTime(e.end)}. Edit`}
+                        <button key={e.id} type="button" onClick={(ev) => { ev.stopPropagation(); setDraft(e) }} aria-label={`${e.title} ${fmtTime(e.start)} – ${fmtTime(e.end)}. Edit`}
                           className={cn('absolute overflow-hidden rounded-md border-l-[3px] px-1.5 py-1 text-left text-xs transition hover:brightness-95', EVENT_COLORS[e.color || 'brand'].chip)} style={{ top, height: h - 2, left: `calc(${(col / cols) * 100}% + 2px)`, width: `calc(${100 / cols}% - 4px)` }}>
                           <span className="block truncate font-semibold">{e.title}</span>{h > 36 && <span className="block truncate opacity-80">{fmtTime(e.start)} – {fmtTime(e.end)}</span>}
                         </button>

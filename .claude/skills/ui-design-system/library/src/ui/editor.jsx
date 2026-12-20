@@ -5,7 +5,9 @@ import { Button } from './base.jsx'
 
 const blocks = [['p', 'Paragraph'], ['h1', 'Heading 1'], ['h2', 'Heading 2'], ['h3', 'Heading 3']]
 const safeUrl = (u) => { const t = u.trim(); if (!t) return null; if (/^(https?:|mailto:|tel:|\/|#)/i.test(t)) return t; if (/^[a-z][a-z0-9+.-]*:/i.test(t)) return null; return 'https://' + t }
-const textOf = (html) => { const d = document.createElement('div'); d.innerHTML = html; return d.textContent || '' }
+const escapeHtml = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+// DOMParser builds an inert document (no script runs, no image loads); the server has no DOM, so strip tags there.
+const textOf = (html) => (typeof DOMParser === 'undefined' ? html.replace(/<[^>]*>/g, ' ') : new DOMParser().parseFromString(html, 'text/html').body.textContent || '')
 
 function Tool({ label, icon: I, active, onClick, disabled }) {
   return (
@@ -48,7 +50,7 @@ export function RichTextEditor({ value, defaultValue = '', onChange, placeholder
     e?.preventDefault()
     const url = safeUrl(link || ''); if (!url) return
     ref.current.focus(); const s = window.getSelection(); s.removeAllRanges(); if (saved.current) s.addRange(saved.current)
-    if (s.isCollapsed) document.execCommand('insertHTML', false, `<a href="${url}" target="_blank" rel="noopener noreferrer">${url}</a>`)
+    if (s.isCollapsed) document.execCommand('insertHTML', false, `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(url)}</a>`)
     else { document.execCommand('createLink', false, url); ref.current.querySelectorAll('a').forEach((a) => { a.target = '_blank'; a.rel = 'noopener noreferrer' }) }
     emit(); setLink(null)
   }

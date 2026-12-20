@@ -8,7 +8,6 @@ import { Tabs, A, Breadcrumb } from '../ui/nav.jsx'
 import { Dialog, AlertDialog, Accordion, useToast } from '../ui/overlays.jsx'
 import { Band, SectionHeader, Logo } from './common.jsx'
 import { posts, plans, faqs } from './marketing.jsx'
-import { statusBadge } from '../preview/pages/data-display.jsx'
 import { Table, THead, TH, TR, TD } from '../ui/data.jsx'
 
 /* ───────── Contact ───────── */

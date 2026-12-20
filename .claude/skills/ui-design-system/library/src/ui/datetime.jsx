@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { ChevronLeft, ChevronRight, Calendar as CalIcon, Clock, ArrowRight } from 'lucide-react'
 import { cn } from '../lib/cn.js'
 import { useOutside, useEscape, useControlled, useAutoPlace } from '../lib/hooks.js'
-import { addDays, addMonths, monthGrid, monthLabel, sameDay, sameMonth, startOfDay, startOfMonth, WEEKDAYS, fmtShort } from '../lib/date.js'
+import { addDays, addMonths, monthGrid, monthLabel, sameDay, sameMonth, startOfDay, startOfMonth, WEEKDAYS, fmtShort, weeksOf, dayLabel } from '../lib/date.js'
 import { Button } from './base.jsx'
 
 const ctl = 'rounded-md border border-slate-300 bg-white text-sm text-slate-900 shadow-xs transition-colors focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-200'
@@ -22,8 +22,8 @@ function Month({ month, range, hover, onPick, onHover, min, max, focus, setFocus
       </div>
       <div role="grid" aria-label={monthLabel(month)}>
         <div role="row" className="grid grid-cols-7">{WEEKDAYS.map((w) => <span key={w} role="columnheader" className="flex h-8 items-center justify-center text-xs font-medium text-slate-500">{w[0]}<span className="sr-only">{w}</span></span>)}</div>
-        <div className="grid grid-cols-7">
-          {cells.map((d) => {
+        <div role="rowgroup" className="grid grid-cols-7">
+          {weeksOf(cells).map((week, wi) => <div key={wi} role="row" className="contents">{week.map((d) => {
             const out = !sameMonth(d, month)
             const dis = (min && d < min) || (max && d > max)
             const isFrom = sameDay(d, from), isTo = sameDay(d, end)
@@ -31,7 +31,7 @@ function Month({ month, range, hover, onPick, onHover, min, max, focus, setFocus
             return (
               <div key={d.toISOString()} role="gridcell" className={cn('relative flex h-9 items-center justify-center', mid && 'bg-brand-50', isFrom && end && !sameDay(from, end) && 'rounded-l-full bg-brand-50', isTo && from && !sameDay(from, end) && 'rounded-r-full bg-brand-50')}>
                 {out ? null : (
-                  <button type="button" disabled={dis} tabIndex={sameDay(d, focus) ? 0 : -1} aria-label={d.toDateString()} aria-pressed={isFrom || isTo}
+                  <button type="button" disabled={dis} tabIndex={sameDay(d, focus) ? 0 : -1} aria-label={dayLabel(d)} aria-pressed={isFrom || isTo}
                     onClick={() => { onPick(d); setFocus(d) }} onMouseEnter={() => onHover(d)} onFocus={() => onHover(d)}
                     className={cn('flex h-9 w-9 items-center justify-center rounded-full text-sm tabular-nums transition-colors disabled:opacity-30',
                       isFrom || isTo ? 'bg-brand-600 font-semibold text-white' : mid ? 'text-brand-700 hover:bg-brand-100' : 'text-slate-700 hover:bg-slate-100',
@@ -39,7 +39,7 @@ function Month({ month, range, hover, onPick, onHover, min, max, focus, setFocus
                 )}
               </div>
             )
-          })}
+          })}</div>)}
         </div>
       </div>
     </div>

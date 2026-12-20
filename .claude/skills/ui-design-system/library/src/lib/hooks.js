@@ -1,9 +1,15 @@
-import { useEffect, useLayoutEffect, useRef, useState, useId } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, useId, useSyncExternalStore } from 'react'
 
+const noop = () => () => {}
+/** false on the server and while hydrating pre-rendered HTML, true afterwards: gate portals and other browser-only output with it. */
+export const useIsClient = () => useSyncExternalStore(noop, () => true, () => false)
+
+/** Calls handler on a mousedown outside ref (or outside every ref of an array, e.g. a trigger and its portalled popup). */
 export function useOutside(ref, handler, active = true) {
   useEffect(() => {
     if (!active) return
-    const h = (e) => { if (ref.current && !ref.current.contains(e.target)) handler(e) }
+    const refs = Array.isArray(ref) ? ref : [ref]
+    const h = (e) => { if (refs.some((r) => r.current) && !refs.some((r) => r.current?.contains(e.target))) handler(e) }
     document.addEventListener('mousedown', h)
     return () => document.removeEventListener('mousedown', h)
   }, [ref, handler, active])

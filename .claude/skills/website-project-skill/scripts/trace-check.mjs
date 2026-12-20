@@ -41,9 +41,12 @@ for (const file of files) {
   const text = readFileSync(file, 'utf8');
   if (isPrompt) { promptText.push(text); promptFiles.push(rel); }
   if (rel === 'STATUS.md') statusText = text;
-  let inFence = false;
+  let inFence = false, table = 0, prevRow = false;   // table: which table of this file the line belongs to
   text.split(/\r?\n/).forEach((line, i) => {
-    if (/^\s*```/.test(line)) { inFence = !inFence; return; }
+    if (/^\s*```/.test(line)) { inFence = !inFence; prevRow = false; return; }
+    const isRow = !inFence && /^\s*\|/.test(line);
+    if (isRow && !prevRow) table++;
+    prevRow = isRow;
     const loc = `${rel}:${i + 1}`;
     const range = line.match(RANGE_RE);
     if (range) rangeErrors.push(`[RANGE] ${loc} "${range[0]}": list every ID one by one`);
@@ -54,8 +57,11 @@ for (const file of files) {
       const m = first.match(/^([A-Z]+)-\d{2,4}$/);
       if (m && HOME[m[1]] && basename(file).startsWith(HOME[m[1]])) {
         const rowRefs = new Set(ids.filter((x) => x !== first));
-        if (defs.has(first)) dupes.push(`${first} defined at ${defs.get(first).loc} and ${loc}`);
-        else defs.set(first, { loc, refs: rowRefs, dropped: /Status:\s*Dropped\b/i.test(line) });
+        const prev = defs.get(first);
+        // A later table of the same file (indexes per ENT, notes per SCR) adds detail: its rows are references, not definitions.
+        if (prev && prev.file === rel && prev.table !== table) { [first, ...rowRefs].forEach((r) => refs.has(r) ? refs.get(r).push(loc) : refs.set(r, [loc])); return; }
+        if (prev) dupes.push(`${first} defined at ${prev.loc} and ${loc}`);
+        else defs.set(first, { loc, file: rel, table, refs: rowRefs, dropped: /Status:\s*Dropped\b/i.test(line) });
         rowRefs.forEach((r) => refs.has(r) ? refs.get(r).push(loc) : refs.set(r, [loc]));
         return;
       }
@@ -82,6 +88,8 @@ for (const [id, locs] of refs) if (!defs.has(id)) errors.push(`[DANGLING] ${id} 
 
 rule('KPI→BR', ofType('KPI').filter((x) => !referencedBy(x, ['BR'])), 'is not linked by any BR');
 rule('BR→FR', ofType('BR').filter((x) => !referencedBy(x, ['FR', 'NFR'])), 'has no FR/NFR');
+rule('FR←BR', ofType('FR').filter((x) => !rowHas(x, ['BR'])), 'row has no BR- source');
+rule('NFR←BR/D', ofType('NFR').filter((x) => !rowHas(x, ['BR', 'D'])), 'row has no BR- or D- source');
 rule('FR→AC', ofType('FR').filter((x) => !referencedBy(x, ['AC'])), 'has no AC');
 rule('FR→US', ofType('FR').filter((x) => !referencedBy(x, ['US'])), 'has no user story');
 rule('NFR→TC', ofType('NFR').filter((x) => !referencedBy(x, ['TC'])), 'has no test case');
@@ -100,7 +108,7 @@ rule('ENT→API', ofType('ENT').filter((x) => !referencedBy(x, ['API'])), 'is us
 rule('BR←D', ofType('BR').filter((x) => !rowHas(x, ['D'])), 'row has no D- source');
 if (promptText.length) {
   const all = promptText.join('\n');
-  rule('PROMPT', ['FR', 'NFR', 'PNL', 'SCR', 'ENT', 'API', 'TC'].flatMap(ofType).filter((x) => !new RegExp(`\\b${x}\\b`).test(all)), 'is not covered by any phase prompt');
+  rule('PROMPT', ['FR', 'NFR', 'PNL', 'SCR', 'FLOW', 'ENT', 'API', 'TC'].flatMap(ofType).filter((x) => !new RegExp(`\\b${x}\\b`).test(all)), 'is not covered by any phase prompt');
   promptFiles.filter((f) => !/^prompts\/P\d{2}-[\w-]+\.md$/.test(f)).forEach((f) => errors.push(`[PROMPT-NAME] ${f} must be named prompts/PNN-<slug>.md`));
   promptFiles.filter((f) => /\{\{/.test(readFileSync(join(dir, f), 'utf8'))).forEach((f) => errors.push(`[PROMPT-FILL] ${f} still has {{…}} placeholders`));
 } else warns.push('No prompts/ folder found: prompt coverage not checked');

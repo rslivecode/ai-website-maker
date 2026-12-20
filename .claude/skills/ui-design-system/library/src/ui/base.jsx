@@ -86,7 +86,7 @@ export function Avatar({ name = 'User', src, size = 'md', status, className }) {
   return (
     <span className={cn('relative inline-flex shrink-0', className)}>
       <span className={cn('inline-flex items-center justify-center overflow-hidden rounded-full font-semibold', avSizes[size], color)} role="img" aria-label={name}>
-        {src && !err ? <img src={src} alt="" onError={() => setErr(true)} className="h-full w-full object-cover" /> : initials}
+        {src && !err ? <img src={src} alt="" onError={() => setErr(true)} className="h-full w-full object-cover" /> : <span aria-hidden data-initials={initials} className="before:content-[attr(data-initials)]" />}
       </span>
       {status && <span className={cn('absolute bottom-0 right-0 rounded-full ring-2 ring-white', size === '2xl' ? 'h-4 w-4 bottom-1 right-1 ring-[3px]' : 'h-2.5 w-2.5', { online: 'bg-success-600', away: 'bg-warning-600', busy: 'bg-danger-600', offline: 'bg-slate-400' }[status])} title={status} />}
     </span>

@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { ChevronRight, ChevronLeft, ChevronDown, Search, MoreHorizontal, CornerDownLeft, GripVertical, Menu as MenuIcon, X, PanelLeftClose, PanelLeft } from 'lucide-react'
 import { cn } from '../lib/cn.js'
-import { useOutside, useEscape, useControlled, useAutoPlace } from '../lib/hooks.js'
+import { useOutside, useEscape, useControlled, useAutoPlace, useIsClient } from '../lib/hooks.js'
 import { Button, Kbd } from './base.jsx'
 import { MenuItems } from './overlays.jsx'
 
@@ -246,6 +246,8 @@ export function CommandMenu({ open, onClose, groups, placeholder = 'Type a comma
   }
   const lid = useId()
   let idx = -1
+  const client = useIsClient()
+  if (!client) return null   // server render / hydration: no document.body yet
   return createPortal(
     <AnimatePresence>
       {open && (

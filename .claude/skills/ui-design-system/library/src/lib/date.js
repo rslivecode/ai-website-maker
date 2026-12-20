@@ -14,6 +14,10 @@ export const fmtShort = (d) => d?.toLocaleDateString(LOCALE, { month: 'short', d
 export const fmtLong = (d) => d?.toLocaleDateString(LOCALE, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })
 export const monthLabel = (d) => d.toLocaleDateString(LOCALE, { month: 'long', year: 'numeric' })
 export const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+/** Splits grid cells into weeks of 7: each week is one role="row" of an ARIA grid. */
+export const weeksOf = (cells) => Array.from({ length: Math.ceil(cells.length / 7) }, (_, i) => cells.slice(i * 7, i * 7 + 7))
+/** Accessible name of a day button that starts with its visible number (WCAG 2.5.3), e.g. "14, Tuesday, December 2026". */
+export const dayLabel = (d) => `${d.getDate()}, ${d.toLocaleDateString(LOCALE, { weekday: 'long', month: 'long', year: 'numeric' })}`
 /** 42 cells (6 weeks) for the month containing `d`. */
 export const monthGrid = (d) => { const s = startOfWeek(startOfMonth(d)); return Array.from({ length: 42 }, (_, i) => addDays(s, i)) }
 /** "14:30" -> "2:30 PM" */

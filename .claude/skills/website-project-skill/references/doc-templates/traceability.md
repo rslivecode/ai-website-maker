@@ -22,14 +22,14 @@
 | `TC-###` | Test case | `05-backlog-test-plan.md` | `AC-`/`NFR-`, `US-` |
 
 ## Format rules (the trace checker depends on them)
-1. An ID is **defined** by being the **first cell of a table row in its home file**. Define each ID exactly once.
+1. An ID is **defined** by being the **first cell of a table row in its home file**. Define each ID exactly once, in one table. A later table of the same file may start rows with it to add detail (indexes per `ENT`, notes per `SCR`); those rows count as references.
 2. Links go in the same row, written as plain IDs, comma-separated (e.g. `BR-001, BR-003`). Ranges like `FR-001..005` are **not allowed** (the checker reports `[RANGE]`, also for `FR-001 to FR-005` and `FR-001–FR-005`).
 3. Mentioning an ID anywhere else (other docs, prompts, matrix) is a reference. Every reference must point to a defined ID.
 4. Number IDs sequentially, with no gaps or reuse. If something is cut, mark the row `Status: Dropped (D-0xx)` instead of deleting it. The trace check keeps a dropped ID valid for references and skips it in the coverage rules.
 
 ## Required chain (checked by `scripts/trace-check.mjs`)
 - Every `KPI` is referenced by at least one `BR` row.
-- Every `BR` is referenced by at least one `FR` or `NFR` row.
+- Every `BR` is referenced by at least one `FR` or `NFR` row. Every `FR` row names its `BR` source, and every `NFR` row its `BR` or `D` source.
 - Every `FR` is referenced by at least one `AC` row and at least one `US` row.
 - Every `NFR` is referenced by at least one `TC` row.
 - Every `AC` and every `US` is referenced by at least one `TC` row.
@@ -37,7 +37,7 @@
 - Every `FLOW` row references at least one `FR` and at least one `SCR`.
 - Every `SCR` row references exactly one `PNL`, and every `PNL` is referenced by at least one `SCR` row.
 - Every `SCR` appears in `07-content-seo.md` (its copy).
-- Every `FR`, `NFR`, `PNL`, `SCR`, `ENT`, `API` and `TC` appears in at least one `prompts/P*.md`.
+- Every `FR`, `NFR`, `PNL`, `SCR`, `FLOW`, `ENT`, `API` and `TC` appears in at least one `prompts/P*.md`.
 - Every prompt file listed in `STATUS.md` exists, and every prompt file is listed there.
 - No duplicate definitions and no dangling references.
 - The folder holds docs 01–05, otherwise the checker stops with exit 2 (wrong folder).

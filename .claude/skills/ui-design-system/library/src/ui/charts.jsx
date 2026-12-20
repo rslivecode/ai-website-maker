@@ -197,7 +197,7 @@ export function Heatmap({ data, hours = ['8a', '9a', '10a', '11a', '12p', '1p', 
 export function Sparkline({ data, color = CHART_COLORS[0], height = 36 }) {
   const id = useId().replace(/:/g, '')
   return (
-    <div style={{ height }} aria-hidden className="w-full"><Chart><AreaChart data={data.map((v, i) => ({ i, v }))} margin={{ top: 2, bottom: 2, left: 0, right: 0 }}><defs><linearGradient id={id} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={color} stopOpacity={0.3} /><stop offset="1" stopColor={color} stopOpacity={0} /></linearGradient></defs><Area type="monotone" dataKey="v" stroke={color} strokeWidth={2} fill={`url(#${id})`} isAnimationActive={false} /></AreaChart></Chart></div>
+    <div style={{ height }} aria-hidden className="w-full"><Chart><AreaChart accessibilityLayer={false} tabIndex={-1} data={data.map((v, i) => ({ i, v }))} margin={{ top: 2, bottom: 2, left: 0, right: 0 }}><defs><linearGradient id={id} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={color} stopOpacity={0.3} /><stop offset="1" stopColor={color} stopOpacity={0} /></linearGradient></defs><Area type="monotone" dataKey="v" stroke={color} strokeWidth={2} fill={`url(#${id})`} isAnimationActive={false} /></AreaChart></Chart></div>
   )
 }
 

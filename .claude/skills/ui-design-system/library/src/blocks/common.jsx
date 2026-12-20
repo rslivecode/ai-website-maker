@@ -6,6 +6,9 @@ import { A } from '../ui/nav.jsx'
 import { money } from '../lib/format.js'
 import { useToast } from '../ui/overlays.jsx'
 
+/** Status text → Badge colour (Active, Pending, Suspended, Delivered, Shipped, Processing, Cancelled; anything else is neutral). */
+export const statusBadge = (s) => <Badge variant={{ Active: 'success', Pending: 'warning', Suspended: 'danger', Delivered: 'success', Shipped: 'brand', Processing: 'warning', Cancelled: 'danger' }[s] || 'neutral'} dot>{s}</Badge>
+
 export const Logo = ({ name = 'Acme', className, light }) => (
   <A className={cn('inline-flex items-center gap-2 text-lg font-bold', light ? 'text-white' : 'text-slate-900', className)} aria-label={`${name} home`}>
     <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-600 text-white"><Layers size={18} aria-hidden /></span>{name}
