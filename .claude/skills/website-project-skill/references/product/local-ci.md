@@ -36,8 +36,8 @@ A host that doesn't auto-deploy (VPS, cPanel) also gets `"deploy": "node scripts
 Adapt the steps to the stack (D- decision), and keep the script names the same:
 | Stack | Change |
 |---|---|
-| Laravel API (TECH-01 = B) | `api` steps become `cd api && php vendor/bin/pint --test` (call PHP tools through `php`: `vendor/bin/…` alone fails in the Windows shell), `php artisan test --parallel` (Laravel creates one database per process, `app_test_test_1`, `app_test_test_2`…, so the test DB user needs CREATE DATABASE permission), `composer audit`; coverage gate: `php artisan test --parallel --coverage --min=80` (see "Coverage gate"). E2E reset: `php artisan migrate:fresh --seed --force`; run `php artisan schema:dump` once the migrations settle, so the reset stays fast. The API config reads `DB_URL` (and `SANCTUM_STATEFUL_DOMAINS` / CORS for `127.0.0.1:4173` when `APP_ENV=e2e`). |
-| Supabase (TECH-01 = C) | no `api/`: `supabase/` holds migrations, RLS policies and edge functions; run `supabase start` locally, `supabase db reset` before tests and in the E2E global setup, and test RLS and RPCs with integration tests through `supabase-js`. There is one local database: drop `scripts/serve-api.mjs` and its webServer entry (the API is the running `supabase start` stack), point `TEST_DATABASE_URL` and `E2E_DATABASE_URL` at it, and run the API tests and E2E one after the other (never at the same time), since both reset it; drop the coverage gate step (there is no service layer: the RLS and RPC tests are the check) |
+| Laravel API (TECH-01 = B) | `api` steps become `cd api && php vendor/bin/pint --test` (call PHP tools through `php`: `vendor/bin/…` alone fails in the Windows shell), `php artisan test --parallel` (Laravel creates one database per process, `app_test_test_1`, `app_test_test_2`…, so the test DB user needs CREATE DATABASE permission), `composer audit`; in the full CI the API test step is `cd api && php artisan test --parallel --coverage --min=80` (see "Coverage gate"). E2E reset: `php artisan migrate:fresh --seed --force`; run `php artisan schema:dump` once the migrations settle, so the reset stays fast. The API config reads `DB_URL` (and `SANCTUM_STATEFUL_DOMAINS` / CORS for `127.0.0.1:4173` when `APP_ENV=e2e`). |
+| Supabase (TECH-01 = C) | no `api/`: `supabase/` holds migrations, RLS policies and edge functions; run `supabase start` locally, `supabase db reset` before tests and in the E2E global setup, and test RLS and RPCs with integration tests through `supabase-js`. There is one local database: drop `scripts/serve-api.mjs` and its webServer entry (the API is the running `supabase start` stack), point `TEST_DATABASE_URL` and `E2E_DATABASE_URL` at it, and run the API tests and E2E one after the other (never at the same time), since both reset it; the API test step runs without coverage (there is no service layer: the RLS and RPC tests are the check) |
 | No backend (content site) | drop every `api` step, the DB scripts, `scripts/serve-api.mjs`, the coverage gate and both database URL checks |
 
 ## Three databases, never shared
@@ -53,7 +53,7 @@ E2E data can never leak into API tests (and the other way round), and every E2E 
 Runs the steps in order, stops at the first failing step, and prints a summary table. Playwright reports **every** failing test of the run, not only the first.
 ```js
 import { execSync } from 'node:child_process';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync, readdirSync } from 'node:fs';
 if (existsSync('.env')) process.loadEnvFile('.env');   // Node 22+: the shell doesn't load .env, so load it here
 const has = (flag) => process.argv.includes(flag);
 const quick = has('--quick'), launch = has('--launch'), verify = has('--verify');
@@ -86,16 +86,19 @@ const test = { ...process.env, NODE_ENV: 'test', DATABASE_URL: process.env.TEST_
 // Never build with NODE_ENV=test: React would ship its development build. The build talks to the E2E API.
 const build = { ...process.env, NODE_ENV: 'production', VITE_API_URL: 'http://127.0.0.1:4100' };
 const e2e = { ...process.env, E2E_PREVIEW: '1' };   // E2E runs against the production build just made
-// Service-layer line coverage >= 80% (quality-bar.md), before E2E so a missing test fails in minutes. Setup: "Coverage gate".
-const coverage = existsSync('api/artisan') ? 'cd api && php artisan test --parallel --coverage --min=80' : 'npm run coverage --prefix api';
+// The full CI runs the API tests once, with the coverage gate (service layer >= 80%, quality-bar.md). Setup: "Coverage gate".
+// The gate starts with the first service file: with nothing to measure (P01), PHPUnit's --min fails every run.
+const services = existsSync('api/artisan') ? 'api/app/Services' : 'api/src/services';
+const hasServices = existsSync(services) && readdirSync(services, { recursive: true }).some((f) => /\.(php|[jt]s)$/.test(f));
+const gate = !quick && hasServices;
+const apiTests = gate ? 'npm run coverage --prefix api' : 'npm test --prefix api';
 const steps = [
   ['lint', 'npm run lint --prefix web && npm run lint --prefix api', test],
-  ['unit + integration (api)', 'npm test --prefix api', test],
+  [gate ? 'unit + integration + coverage (api)' : 'unit + integration (api)', apiTests, test],
   ['unit (web)', 'npm test --prefix web', test],
   ['build (web)', 'npm run build --prefix web', build],
   ['bundle budget', 'node scripts/bundle-budget.mjs', process.env],
   ...(quick ? [] : [
-    ['coverage gate (api)', coverage, test],
     ['e2e + axe (desktop + mobile)', 'npx playwright test', e2e],
     ['audit', 'npm audit --audit-level=high --prefix web && npm audit --audit-level=high --prefix api', test],
   ]),
@@ -139,9 +142,9 @@ if (total > INITIAL || big.length) {
 The budget holds because P01 sets it up that way: every logged-in panel layout is loaded with `React.lazy`, and heavy libraries (recharts, editors, maps) are imported only inside lazy routes. The public panel stays in the main chunk so pre-rendering works.
 
 ## Coverage gate (full CI only)
-Service-layer line coverage ≥ 80% (`quality-bar.md`) is a CI step, not a hope. `ci.mjs` runs it before E2E, so a missing test fails in minutes. It measures the service layer only (the business rules), not controllers or config.
+Service-layer line coverage ≥ 80% (`quality-bar.md`) is a CI check, not a hope. The full CI runs the API tests once with coverage (no second run), before E2E, so a missing test fails in minutes; `ci:quick` runs them without coverage, and so does the full CI until the first service file exists (P01 has none: PHPUnit's `--min` fails when there is nothing to measure). It measures the service layer only (the business rules), not controllers or config.
 - Node API: `@vitest/coverage-v8`, a `"coverage": "vitest run --coverage"` script in `api/package.json`, and in `api/vitest.config.js`: `coverage: { provider: 'v8', include: ['src/services/**'], thresholds: { lines: 80 } }`.
-- Laravel: the PCOV extension (`php -m` lists `pcov`), `phpunit.xml` with `<source><include><directory>app/Services</directory></include></source>`, and the `--min=80` flag already in `ci.mjs`.
+- Laravel: the PCOV extension (`php -m` lists `pcov`; Xdebug with `XDEBUG_MODE=coverage` also works, but slower), `phpunit.xml` with `<source><include><directory>app/Services</directory></include></source>`, and `php artisan test --parallel --coverage --min=80` as the full CI's API test step. Tested: 33% coverage fails the step, 100% passes, in the same time as a run without coverage. Keep at least one test in `tests/Unit` (or remove that suite from `phpunit.xml`): an empty suite makes a parallel coverage run crash.
 Never lower the threshold or widen the exclude list to make it pass: write the missing tests.
 
 ## `.githooks/pre-push`

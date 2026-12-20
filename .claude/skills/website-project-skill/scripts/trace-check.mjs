@@ -8,8 +8,9 @@ import { join, relative, basename } from 'node:path';
 const dir = process.argv[2] || 'project-docs';
 const ID_RE = /\b(D|KPI|RISK|ASM|BR|FR|NFR|AC|PNL|FLOW|SCR|ENT|API|EP|US|TC)-\d{2,4}\b/g;
 const TYPES = 'D|KPI|RISK|ASM|BR|FR|NFR|AC|PNL|FLOW|SCR|ENT|API|EP|US|TC';
-// FR-001..005, FR-001–FR-005, FR-001 to FR-005: a range hides the IDs in between from every coverage rule.
-const RANGE_RE = new RegExp(`\\b(?:${TYPES})-\\d{2,4}\\s*(?:(?:\\.{2,3}|…|–|—)\\s*(?:(?:${TYPES})-)?\\d{2,4}|to\\s+(?:${TYPES})-\\d{2,4})\\b`);
+// FR-001..005, FR-001–005, FR-001–FR-005, FR-001 to FR-005: a range hides the IDs in between from every coverage rule.
+// A bare end number counts only right after the dash ("NFR-001 – 500 ms" is a sentence, not a range).
+const RANGE_RE = new RegExp(`\\b(?:${TYPES})-\\d{2,4}(?:(?:\\.{2,3}|…|–|—)\\d{2,4}|\\s*(?:\\.{2,3}|…|–|—|to)\\s*(?:${TYPES})-\\d{2,4})\\b`);
 const HOME = { D: '02', KPI: '01', RISK: '01', ASM: '01', BR: '02', FR: '02', NFR: '02', AC: '02',
   PNL: '04', FLOW: '04', SCR: '04', ENT: '03', API: '03', EP: '05', US: '05', TC: '05' };
 
