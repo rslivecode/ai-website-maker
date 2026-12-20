@@ -85,20 +85,45 @@ The agent saves it as `project-docs/changes/CR-###.md`, shows the impact, asks b
 
 ## What gets created
 
+The cloned folder is your project root. It fills up in three steps:
+
 ```
-AGENTS.md, CLAUDE.md          rules every agent session loads
-project-docs/
-  01-business-case-gtm.md     money, market, risks, legal, marketing, assumptions
-  02-prd.md                   requirements and the decision log (your MCQ answers)
-  03-srs-tech-design.md       architecture, database, API
-  04-ux-ui-spec.md            panels, flows, screens (each from the UI library)
-  05-backlog-test-plan.md     user stories and test cases
-  06-release-launch-plan.md   local CI, deploy, rollback, launch checklist
-  07-content-seo.md           all text on the site, SEO, emails, FAQ, legal drafts
-  STATUS.md                   where the project is, and the next prompt
-  prompts/P01-….md …          one copy-ready prompt per phase
-  self-check.md               traceability check result
+my-website/
+│  ── after cloning ──
+├─ .claude/skills/
+│  ├─ website-project-skill/   planning: MCQs, docs, phase prompts, trace check
+│  └─ ui-design-system/        design system and the component library (library/)
+├─ .agents/skills.json         points Antigravity to the same skills
+├─ .gitignore  .gitattributes
+├─ README.md                   this file (P01 replaces it with your project's README)
+│
+│  ── after Prompt 1 (the plan) ──
+├─ AGENTS.md  CLAUDE.md        rules every agent session loads
+├─ project-docs/
+│  ├─ 01-business-case-gtm.md     money, market, risks, legal, marketing, assumptions
+│  ├─ 02-prd.md                   requirements and the decision log (your MCQ answers)
+│  ├─ 03-srs-tech-design.md       architecture, database, API
+│  ├─ 04-ux-ui-spec.md            panels, flows, screens (each from the UI library)
+│  ├─ 05-backlog-test-plan.md     user stories and test cases
+│  ├─ 06-release-launch-plan.md   local CI, deploy, rollback, launch checklist
+│  ├─ 07-content-seo.md           all text on the site, SEO, emails, FAQ, legal drafts
+│  ├─ STATUS.md                   where the project is, and the next prompt
+│  ├─ prompts/P01-….md …          one copy-ready prompt per phase
+│  ├─ changes/CR-###.md           change requests (Prompt 3)
+│  ├─ self-check.md               traceability check result
+│  └─ launch-report.md            written by the Launch phase
+│
+│  ── after the build phases (P01 … Launch) ──
+├─ web/                        React website; pages/ has one folder per panel, ui/ blocks/ lib/ are copied from the library
+├─ api/                        backend (Laravel uses its own layout; Supabase uses supabase/; a content site has none)
+├─ e2e/                        browser tests (Playwright)
+├─ scripts/                    local CI, bundle budget, smoke test, deploy
+├─ .githooks/pre-push          blocks a push until the full CI passed
+├─ docker-compose.yml          local databases (dev, test, e2e)
+└─ .env.example                every setting, no real values (.env is never committed)
 ```
+
+Product code never goes inside `.claude/skills/`: the needed library files are copied into `web/src/`. The full layout is in [`folder-structure.md`](.claude/skills/website-project-skill/references/product/folder-structure.md).
 
 Check traceability yourself any time:
 
