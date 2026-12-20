@@ -23,7 +23,7 @@
 
 ## Format rules (the trace checker depends on them)
 1. An ID is **defined** by being the **first cell of a table row in its home file**. Define each ID exactly once.
-2. Links go in the same row, written as plain IDs, comma-separated (e.g. `BR-001, BR-003`). Ranges like `FR-001..005` are **not allowed**.
+2. Links go in the same row, written as plain IDs, comma-separated (e.g. `BR-001, BR-003`). Ranges like `FR-001..005` are **not allowed** (the checker reports `[RANGE]`, also for `FR-001 to FR-005` and `FR-001–FR-005`).
 3. Mentioning an ID anywhere else (other docs, prompts, matrix) is a reference. Every reference must point to a defined ID.
 4. Number IDs sequentially, with no gaps or reuse. If something is cut, mark the row `Status: Dropped (D-0xx)` instead of deleting it. The trace check keeps a dropped ID valid for references and skips it in the coverage rules.
 
@@ -40,6 +40,7 @@
 - Every `FR`, `NFR`, `PNL`, `SCR`, `ENT`, `API` and `TC` appears in at least one `prompts/P*.md`.
 - Every prompt file listed in `STATUS.md` exists, and every prompt file is listed there.
 - No duplicate definitions and no dangling references.
+- The folder holds docs 01–05, otherwise the checker stops with exit 2 (wrong folder).
 
 ## Writing quality (applies to every doc)
 - Every document starts with this header: `Project · Version 1.0 · Date · Owner · Status: Draft for Owner review`.

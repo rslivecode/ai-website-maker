@@ -31,12 +31,14 @@ GitHub main ──(host auto-deploy, or npm run deploy)──▶ production ─�
   }
 }
 ```
+A host that doesn't auto-deploy (VPS, cPanel) also gets `"deploy": "node scripts/deploy.mjs"`: the Launch phase adds it (`scripts/deploy.mjs` below).
+
 Adapt the steps to the stack (D- decision), and keep the script names the same:
 | Stack | Change |
 |---|---|
-| Laravel API (TECH-01 = B) | `api` steps become `cd api && php vendor/bin/pint --test` (call PHP tools through `php`: `vendor/bin/…` alone fails in the Windows shell), `php artisan test --parallel` (Laravel creates one database per process, `app_test_test_1`, `app_test_test_2`…, so the test DB user needs CREATE DATABASE permission), `composer audit`. E2E reset: `php artisan migrate:fresh --seed --force`; run `php artisan schema:dump` once the migrations settle, so the reset stays fast. The API config reads `DB_URL` (and `SANCTUM_STATEFUL_DOMAINS` / CORS for `127.0.0.1:4173` when `APP_ENV=e2e`). |
-| Supabase (TECH-01 = C) | no `api/`: `supabase/` holds migrations, RLS policies and edge functions; run `supabase start` locally, `supabase db reset` before tests and in the E2E global setup, and test RLS and RPCs with integration tests through `supabase-js`. There is one local database: drop `scripts/serve-api.mjs` and its webServer entry (the API is the running `supabase start` stack), point `TEST_DATABASE_URL` and `E2E_DATABASE_URL` at it, and run the API tests and E2E one after the other (never at the same time), since both reset it |
-| No backend (content site) | drop every `api` step, the DB scripts, `scripts/serve-api.mjs` and both database URL checks |
+| Laravel API (TECH-01 = B) | `api` steps become `cd api && php vendor/bin/pint --test` (call PHP tools through `php`: `vendor/bin/…` alone fails in the Windows shell), `php artisan test --parallel` (Laravel creates one database per process, `app_test_test_1`, `app_test_test_2`…, so the test DB user needs CREATE DATABASE permission), `composer audit`; coverage gate: `php artisan test --parallel --coverage --min=80` (see "Coverage gate"). E2E reset: `php artisan migrate:fresh --seed --force`; run `php artisan schema:dump` once the migrations settle, so the reset stays fast. The API config reads `DB_URL` (and `SANCTUM_STATEFUL_DOMAINS` / CORS for `127.0.0.1:4173` when `APP_ENV=e2e`). |
+| Supabase (TECH-01 = C) | no `api/`: `supabase/` holds migrations, RLS policies and edge functions; run `supabase start` locally, `supabase db reset` before tests and in the E2E global setup, and test RLS and RPCs with integration tests through `supabase-js`. There is one local database: drop `scripts/serve-api.mjs` and its webServer entry (the API is the running `supabase start` stack), point `TEST_DATABASE_URL` and `E2E_DATABASE_URL` at it, and run the API tests and E2E one after the other (never at the same time), since both reset it; drop the coverage gate step (there is no service layer: the RLS and RPC tests are the check) |
+| No backend (content site) | drop every `api` step, the DB scripts, `scripts/serve-api.mjs`, the coverage gate and both database URL checks |
 
 ## Three databases, never shared
 | Database | Used by | Reset |
@@ -84,6 +86,8 @@ const test = { ...process.env, NODE_ENV: 'test', DATABASE_URL: process.env.TEST_
 // Never build with NODE_ENV=test: React would ship its development build. The build talks to the E2E API.
 const build = { ...process.env, NODE_ENV: 'production', VITE_API_URL: 'http://127.0.0.1:4100' };
 const e2e = { ...process.env, E2E_PREVIEW: '1' };   // E2E runs against the production build just made
+// Service-layer line coverage >= 80% (quality-bar.md), before E2E so a missing test fails in minutes. Setup: "Coverage gate".
+const coverage = existsSync('api/artisan') ? 'cd api && php artisan test --parallel --coverage --min=80' : 'npm run coverage --prefix api';
 const steps = [
   ['lint', 'npm run lint --prefix web && npm run lint --prefix api', test],
   ['unit + integration (api)', 'npm test --prefix api', test],
@@ -91,6 +95,7 @@ const steps = [
   ['build (web)', 'npm run build --prefix web', build],
   ['bundle budget', 'node scripts/bundle-budget.mjs', process.env],
   ...(quick ? [] : [
+    ['coverage gate (api)', coverage, test],
     ['e2e + axe (desktop + mobile)', 'npx playwright test', e2e],
     ['audit', 'npm audit --audit-level=high --prefix web && npm audit --audit-level=high --prefix api', test],
   ]),
@@ -133,6 +138,12 @@ if (total > INITIAL || big.length) {
 ```
 The budget holds because P01 sets it up that way: every logged-in panel layout is loaded with `React.lazy`, and heavy libraries (recharts, editors, maps) are imported only inside lazy routes. The public panel stays in the main chunk so pre-rendering works.
 
+## Coverage gate (full CI only)
+Service-layer line coverage ≥ 80% (`quality-bar.md`) is a CI step, not a hope. `ci.mjs` runs it before E2E, so a missing test fails in minutes. It measures the service layer only (the business rules), not controllers or config.
+- Node API: `@vitest/coverage-v8`, a `"coverage": "vitest run --coverage"` script in `api/package.json`, and in `api/vitest.config.js`: `coverage: { provider: 'v8', include: ['src/services/**'], thresholds: { lines: 80 } }`.
+- Laravel: the PCOV extension (`php -m` lists `pcov`), `phpunit.xml` with `<source><include><directory>app/Services</directory></include></source>`, and the `--min=80` flag already in `ci.mjs`.
+Never lower the threshold or widen the exclude list to make it pass: write the missing tests.
+
 ## `.githooks/pre-push`
 ```sh
 #!/bin/sh
@@ -141,6 +152,8 @@ if [ "$branch" != "main" ]; then echo "Only main is pushed in this project."; ex
 node scripts/ci.mjs --verify || { echo "Local CI failed: push blocked."; exit 1; }
 ```
 Make it executable (`git update-index --chmod=+x .githooks/pre-push`). `npm install` runs `prepare`, which activates the hook. `--verify` skips the run only when the last full `npm run ci` passed on exactly the code being pushed (a later commit that changes only `project-docs/` or root `*.md` files is allowed); any code change runs the full CI again.
+
+`.gitattributes` in the project root contains `* text=auto eol=lf`. Without it, Git on Windows can check the hook out with CRLF line endings, and `sh` then fails on it with a syntax error.
 
 ## `scripts/serve-api.mjs` (the E2E API on `:4100`, started by Playwright)
 ```js
@@ -291,12 +304,25 @@ export function authFor(storageState) {
   return { state, headers, cookie };
 }
 ```
-- `e2e/support/test.js`, imported by every spec instead of `@playwright/test`:
+- `e2e/support/test.js`, imported by every spec instead of `@playwright/test`. Fixtures: `unique`, `api`, `cleanup`, and a `page` that fails the test on any console error or uncaught exception:
 ```js
 import { test as base, expect } from '@playwright/test';
 import { authFor, API } from './auth.js';
 let n = 0;
 export const test = base.extend({
+  // Console errors this test produces on purpose, e.g. test.use({ allowedConsoleErrors: [/Invalid token/] }).
+  allowedConsoleErrors: [[], { option: true }],
+  // 0 console errors on every route (quality-bar.md): a console error or an uncaught page error fails the test.
+  // "Failed to load resource" is the browser's log of a 4xx/5xx response: validation and 403 tests cause it on purpose,
+  // and the API tests check the status codes, so it is ignored.
+  page: async ({ page, allowedConsoleErrors }, use) => {
+    const errors = [];
+    const ignored = (text) => /Failed to load resource/.test(text) || allowedConsoleErrors.some((re) => re.test(text));
+    page.on('console', (m) => { if (m.type() === 'error' && !ignored(m.text())) errors.push(`console: ${m.text()}`); });
+    page.on('pageerror', (e) => errors.push(`uncaught: ${e.message}`));
+    await use(page);
+    expect(errors, 'console errors on the page').toEqual([]);
+  },
   // A value no other test, worker or seed row uses. unique.digits(16) for format-bound values (an ID like ca-pub-…).
   unique: async ({}, use, info) => {
     const id = `${info.workerIndex}${Date.now().toString(36)}${(n++).toString(36)}`;
@@ -340,6 +366,7 @@ export { expect };
 - **Locators:** `getByRole` / `getByLabel` with `{ exact: true }`, scoped to the region (`page.getByRole('dialog')`, a table row). No CSS classes, `nth()` or text that also appears elsewhere on the page.
 - **Waiting:** only web-first assertions (`await expect(locator).toBeVisible()`, `toHaveText`, `toHaveURL`). Never `waitForTimeout`, never `if (await x.isVisible())`. After a save, wait for the response (`const saved = page.waitForResponse(...)` before the click, `await saved` after), then assert the resulting state (the row, the new value), not only the toast. For eventual results (queued email, job) use `await expect(async () => { … }).toPass({ timeout: 15_000 })`.
 - **Focus:** use `fill()` for inputs. A keyboard-only test checks `await expect(el).toBeFocused()` before it presses keys.
+- **Clean console.** The `page` fixture fails a test on any console error or uncaught exception. Fix the cause. Only a deliberate error is allowed, with `test.use({ allowedConsoleErrors: [/message/] })` in that spec.
 - **Tags:** every FLOW happy path and each panel's `e2e/responsive-<panel>.spec.js` (every route at 375 px: no horizontal scroll, mobile navigation opens, axe) get `{ tag: '@mobile' }`. Validation, permission and CRUD variants run on desktop only; their logic does not depend on the viewport.
 - **Proof of stability:** a new or changed spec passes `npm run e2e -- <spec> --repeat-each=3` before its task is committed.
 - **Speed target:** the E2E step of `npm run ci` stays under about 10 minutes. If it grows past that, open the HTML report, sort by duration, and move slow UI setup to the `api` fixture.
@@ -460,6 +487,32 @@ If a target is missed, look for the cause first (slow query, N+1, missing index,
 ## `scripts/smoke.mjs <url>`
 `fetch(<url>)` → 200 and the page contains the brand name. `fetch(<api url>/api/v1/health)` → 200. Exit 1 on any failure.
 
+## `scripts/deploy.mjs` (only for a host without auto-deploy: VPS, shared cPanel; created in the Launch phase)
+Runs on the Owner's machine, only after the Owner approved the production deploy. `.env` holds `DEPLOY_SSH` (`user@host`), `DEPLOY_PATH` (the project folder on the server, with `git` and the `.env` of production already set up by the Owner), `DEPLOY_URL` and `DEPLOY_BACKUP_CMD` (the DB backup command that runs on the server; no double quotes in it).
+```js
+import { execSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
+if (existsSync('.env')) process.loadEnvFile('.env');
+const missing = ['DEPLOY_SSH', 'DEPLOY_PATH', 'DEPLOY_URL', 'DEPLOY_BACKUP_CMD'].filter((v) => !process.env[v]);
+if (missing.length) { console.error(`Missing in .env: ${missing.join(', ')}`); process.exit(1); }
+const { DEPLOY_SSH: ssh, DEPLOY_PATH: dir, DEPLOY_URL: url, DEPLOY_BACKUP_CMD: backup } = process.env;
+const local = (cmd) => { console.log(`\n$ ${cmd}`); execSync(cmd, { stdio: 'inherit' }); };
+const remote = (cmd) => local(`ssh ${ssh} "cd ${dir} && ${cmd}"`);
+
+if (execSync('git rev-parse --abbrev-ref HEAD').toString().trim() !== 'main') { console.error('Deploy only from main.'); process.exit(1); }
+local('git push origin main');   // the pre-push hook proves the full CI passed on this code
+remote(backup);                  // 1. backup the DB first
+remote('git pull --ff-only');    // 2. new code
+if (existsSync('api/artisan')) { // shared cPanel + Laravel: build the web app here and upload it
+  local('npm run build --prefix web');
+  local(`scp -r web/dist/. ${ssh}:${dir}/web/dist/`);
+  remote('cd api && composer install --no-dev --optimize-autoloader && php artisan migrate --force && php artisan config:cache');
+} else {                         // VPS + Node API
+  remote('npm ci --prefix api --omit=dev && npm ci --prefix web && npm run migrate --prefix api && npm run build --prefix web && pm2 reload api');
+}
+local(`node scripts/smoke.mjs ${url}`);   // 3. smoke test; if it fails, roll back (doc 06 §5)
+```
+
 ## Deploy by hosting decision (TECH-03)
 | Hosting | One-time setup (the Owner does it, the agent gives steps) | Every release |
 |---|---|---|
@@ -479,4 +532,4 @@ If a target is missed, look for the cause first (slow query, N+1, missing index,
 - The full `npm run ci` runs once at the end of a phase, not after every fix. While fixing, run only the failing spec or `npm run e2e:failed`.
 - Never `git push --no-verify`, never force-push, never push another branch, never edit or create `.ci-pass` by hand.
 - Secrets live in `.env` (local) and in the host's settings (production), never in the repo.
-- `.gitignore` also covers `.ci-pass`, `test-results/`, `playwright-report/`, `.lighthouseci/` and `e2e/.auth/`.
+- `.gitignore` also covers `.ci-pass`, `test-results/`, `playwright-report/`, `.lighthouseci/` and `e2e/.auth/`. `.gitattributes` has `* text=auto eol=lf`.

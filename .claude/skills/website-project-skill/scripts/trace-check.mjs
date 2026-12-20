@@ -7,6 +7,9 @@ import { join, relative, basename } from 'node:path';
 
 const dir = process.argv[2] || 'project-docs';
 const ID_RE = /\b(D|KPI|RISK|ASM|BR|FR|NFR|AC|PNL|FLOW|SCR|ENT|API|EP|US|TC)-\d{2,4}\b/g;
+const TYPES = 'D|KPI|RISK|ASM|BR|FR|NFR|AC|PNL|FLOW|SCR|ENT|API|EP|US|TC';
+// FR-001..005, FR-001–FR-005, FR-001 to FR-005: a range hides the IDs in between from every coverage rule.
+const RANGE_RE = new RegExp(`\\b(?:${TYPES})-\\d{2,4}\\s*(?:(?:\\.{2,3}|…|–|—)\\s*(?:(?:${TYPES})-)?\\d{2,4}|to\\s+(?:${TYPES})-\\d{2,4})\\b`);
 const HOME = { D: '02', KPI: '01', RISK: '01', ASM: '01', BR: '02', FR: '02', NFR: '02', AC: '02',
   PNL: '04', FLOW: '04', SCR: '04', ENT: '03', API: '03', EP: '05', US: '05', TC: '05' };
 
@@ -20,9 +23,12 @@ function walk(d) {
 let files;
 try { files = walk(dir); } catch { console.error(`Cannot read ${dir}`); process.exit(2); }
 files = files.filter((f) => basename(f) !== 'self-check.md');
+const absent = ['01', '02', '03', '04', '05'].filter((n) => !files.some((f) => basename(f).startsWith(`${n}-`)));
+if (absent.length) { console.error(`${dir} has no ${absent.map((n) => `${n}-*.md`).join(', ')}: wrong folder?`); process.exit(2); }
 
 const defs = new Map();      // id -> {file, line, refs:Set}
 const dupes = [];
+const rangeErrors = [];
 const refs = new Map();      // id -> [file:line]
 const promptText = [];
 const promptFiles = [];
@@ -38,6 +44,8 @@ for (const file of files) {
   text.split(/\r?\n/).forEach((line, i) => {
     if (/^\s*```/.test(line)) { inFence = !inFence; return; }
     const loc = `${rel}:${i + 1}`;
+    const range = line.match(RANGE_RE);
+    if (range) rangeErrors.push(`[RANGE] ${loc} "${range[0]}": list every ID one by one`);
     const ids = [...line.matchAll(ID_RE)].map((m) => m[0]);
     if (!ids.length) return;
     if (!inFence && /^\s*\|/.test(line)) {
@@ -68,6 +76,7 @@ const warns = [];
 const rule = (name, list, msg) => list.forEach((id) => errors.push(`[${name}] ${id} ${msg}`));
 
 dupes.forEach((d) => errors.push(`[DUP] ${d}`));
+errors.push(...rangeErrors);
 for (const [id, locs] of refs) if (!defs.has(id)) errors.push(`[DANGLING] ${id} referenced at ${locs.slice(0, 3).join(', ')} but never defined`);
 
 rule('KPI→BR', ofType('KPI').filter((x) => !referencedBy(x, ['BR'])), 'is not linked by any BR');
