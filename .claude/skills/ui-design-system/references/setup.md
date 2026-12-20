@@ -20,9 +20,9 @@ Copy from `library/`:
 - `src/index.css` (tokens, dark mode, headings, scrollbars, org-chart, print) — **always**
 - `src/lib/*` (`cn.js`, `hooks.js`, `theme.js`, `date.js`, `format.js`) — **always**. Set `LOCALE` and `CURRENCY` in `format.js` (e.g. `'en-IN'` + `'BDT'` → `৳1,50,000`).
 - `src/ui/base.jsx` — **always**; other `src/ui/*.jsx` as needed (`forms`, `nav`, `overlays`, `data`, `charts`, `flow`, `datetime`, `dnd`, `calendar`, `editor`, `tree`, `theme`)
-- `src/blocks/*.jsx` needed (check imports: blocks import `ui/*`, `blocks/common.jsx`, `lib/format.js`; a few demo blocks also import records from `data/sample.js`)
+- `src/blocks/*.jsx` needed, with every file they import (section E lists them: blocks import `ui/*`, `blocks/common.jsx`, `lib/format.js`, and some import other blocks, e.g. `misc.jsx` and `store.jsx` need `marketing.jsx`, `apps.jsx` needs `documents.jsx`)
 - Never ship `src/data/sample.js`. If a copied block imports records from it (`dashboard.jsx`, `marketing.jsx`, `store.jsx`, `SuperAdmin.jsx`), change that block to take the data as props or from the API, then delete the import.
-- `src/templates/*` only when starting from a template (`shared.jsx` needed for the admin ones)
+- `src/templates/*` only when starting from a template; every template needs `templates/shared.jsx`
 
 `index.html` `<head>` (fonts + no-flash theme):
 ```html
@@ -66,8 +66,31 @@ Open `http://localhost:5173/#/design-system`, `/#/components`, `/#/forms`, `/#/n
 5. Run `npm run lint` in `library/`: it must pass with no warnings, so the files a project copies never fail that project's lint (no unused imports or variables).
 
 ## E. Dependency map (what needs what)
-- `charts.jsx` → recharts, `lib/format.js` (colors, compact numbers) · `calendar/dnd/editor/tree/flow/datetime` → only `base`, `forms`, `lib/*`
-- `overlays.jsx` / `nav.jsx` → framer-motion, `lib/hooks.js` (`useOutside`, `useEscape`, `useAutoPlace`)
-- `blocks/*` → `ui/*`, `blocks/common.jsx`, `lib/format.js` (demo records from `data/sample.js` in dashboard/marketing/store); `blocks/documents.jsx` → `printElement` (print stylesheet in `index.css`)
+Every file uses `react`, `lucide-react` and `lib/cn.js`, and `ui/base.jsx` uses framer-motion, so those are always installed. Copy a file together with every library file in its row, and those files' own rows in turn.
+
+| File | Also imports |
+|---|---|
+| `ui/forms.jsx` | `base`, `lib/hooks`, `lib/date`, `lib/format`, react-dom |
+| `ui/overlays.jsx` | `base`, `lib/hooks` (`useOutside`, `useEscape`, `useAutoPlace`), react-dom |
+| `ui/nav.jsx` | `base`, `overlays`, `lib/hooks`, react-dom |
+| `ui/data.jsx` | `base`, `forms`, `nav`, `lib/hooks` |
+| `ui/charts.jsx` | `base`, `forms`, `lib/format` (colors, compact numbers), recharts |
+| `ui/datetime.jsx` | `base`, `lib/date`, `lib/hooks` |
+| `ui/calendar.jsx` | `base`, `forms`, `datetime`, `overlays`, `lib/date`, `lib/format`, `lib/hooks` |
+| `ui/dnd.jsx`, `ui/editor.jsx`, `ui/tree.jsx` | `base` |
+| `ui/flow.jsx` | `lib/hooks` |
+| `ui/theme.jsx` | `base`, `lib/theme`, `lib/hooks` |
+| `blocks/common.jsx` | `ui/base`, `ui/nav`, `ui/overlays`, `lib/format` |
+| `blocks/auth.jsx`, `blocks/global.jsx` | `common`, `ui/base`, `ui/forms`, `ui/nav` (global also `ui/overlays`) |
+| `blocks/marketing.jsx` | `common`, `ui/base`, `ui/forms`, `ui/nav`, `ui/overlays`, `data/sample.js` (products) |
+| `blocks/misc.jsx` | `marketing` (posts, plans, faqs), `common`, `ui/base`, `ui/data`, `ui/forms`, `ui/nav`, `ui/overlays` |
+| `blocks/store.jsx` | `marketing` (`CustomerReviews`), `common`, `ui/base`, `ui/forms`, `ui/nav`, `ui/overlays`, `lib/format`, `data/sample.js` |
+| `blocks/dashboard.jsx` | `common`, `ui/base`, `ui/charts`, `ui/data`, `ui/forms`, `ui/nav`, `ui/overlays`, `lib/format`, `data/sample.js` |
+| `blocks/documents.jsx` | `common`, `ui/base`, `ui/overlays`, `lib/date`, `lib/format`; `printElement` needs the print stylesheet in `index.css` |
+| `blocks/apps.jsx` | `documents`, `ui/base`, `ui/flow`, `ui/forms`, `ui/overlays`, `lib/format`, `lib/hooks` |
+| `blocks/maps.jsx` | `ui/base`, `ui/forms` |
+| `templates/*.jsx` | `templates/shared.jsx` (all four), plus the blocks each one imports; `shared.jsx` needs react-router-dom, `blocks/dashboard`, `ui/nav`, `ui/overlays`, `lib/theme` |
+
+Notes:
 - `blocks/maps.jsx` → no network (illustrative SVG map). For real maps swap in Leaflet/Mapbox.
 - `editor.jsx` uses `contentEditable`/`execCommand`: sanitize HTML server-side before storing/rendering.

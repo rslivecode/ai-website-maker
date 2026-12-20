@@ -7,6 +7,7 @@ import { Field, Input, ToggleGroup } from './forms.jsx'
 import { TimePicker } from './datetime.jsx'
 import { addDays, addMonths, fmtLong, fmtTime, fromIso, isoDate, monthGrid, monthLabel, sameDay, sameMonth, startOfDay, startOfWeek, toMinutes, WEEKDAYS, weeksOf } from '../lib/date.js'
 import { LOCALE } from '../lib/format.js'
+import { radioKeys, radioTabIndex } from '../lib/hooks.js'
 
 const shortTime = (t) => fmtTime(t).replace(':00', '').replace(' ', '').toLowerCase()   // "10:00 AM" -> "10am"
 
@@ -58,8 +59,8 @@ function EventForm({ draft, onClose, onSave, onDelete }) {
         </div>
         {err && e.title.trim() && <p role="alert" className="text-sm text-danger-600">{err}</p>}
         <fieldset><legend className="mb-2 text-sm font-medium">Color</legend>
-          <div className="flex gap-2" role="radiogroup" aria-label="Event color">{Object.entries(EVENT_COLORS).map(([k, c]) => (
-            <button key={k} type="button" role="radio" aria-checked={e.color === k} aria-label={k} onClick={() => setE({ ...e, color: k })} className={cn('h-7 w-7 rounded-full ring-offset-2 ring-offset-white transition', c.dot, e.color === k ? 'ring-2 ring-slate-900' : 'hover:scale-110')} />
+          <div className="flex gap-2" role="radiogroup" aria-label="Event color" onKeyDown={radioKeys}>{Object.entries(EVENT_COLORS).map(([k, c], i, all) => (
+            <button key={k} type="button" role="radio" aria-checked={e.color === k} tabIndex={radioTabIndex(i, all.findIndex(([x]) => x === e.color))} aria-label={k} onClick={() => setE({ ...e, color: k })} className={cn('h-7 w-7 rounded-full ring-offset-2 ring-offset-white transition', c.dot, e.color === k ? 'ring-2 ring-slate-900' : 'hover:scale-110')} />
           ))}</div>
         </fieldset>
       </div>

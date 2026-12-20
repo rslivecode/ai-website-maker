@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Check, ChevronDown, ChevronLeft, ChevronRight, ChevronsUpDown, Calendar as CalIcon, UploadCloud, File as FileIcon, X, Search, Minus, AlertCircle, CheckCircle2 } from 'lucide-react'
 import { cn } from '../lib/cn.js'
-import { useControlled, useOutside, useEscape, useAutoPlace, useIsClient } from '../lib/hooks.js'
+import { useControlled, useOutside, useEscape, useAutoPlace, useIsClient, radioKeys, radioTabIndex } from '../lib/hooks.js'
 import { Button, Spinner } from './base.jsx'
 import { LOCALE } from '../lib/format.js'
 import { weeksOf, dayLabel } from '../lib/date.js'
@@ -89,10 +89,10 @@ export function RadioGroup({ options, value, defaultValue, onChange, name, label
   }
   return (
     <div role="radiogroup" aria-label={label} ref={ref} onKeyDown={onKey} className={cn('flex gap-3', orientation === 'vertical' ? 'flex-col' : 'flex-row flex-wrap')}>
-      {options.map((o) => {
+      {options.map((o, i) => {
         const on = v === o.value
         return (
-          <button key={o.value} type="button" role="radio" data-v={o.value} aria-checked={on} tabIndex={on ? 0 : -1} disabled={o.disabled} onClick={() => setV(o.value)} name={name}
+          <button key={o.value} type="button" role="radio" data-v={o.value} aria-checked={on} tabIndex={radioTabIndex(i, options.findIndex((x) => x.value === v), options.findIndex((x) => !x.disabled))} disabled={o.disabled} onClick={() => setV(o.value)} name={name}
             className={cn('flex gap-3 text-left text-sm disabled:cursor-not-allowed disabled:opacity-50', o.description ? 'items-start' : 'items-center', cards && cn('rounded-lg border p-4 transition-colors', on ? 'border-brand-600 bg-brand-50/60 ring-1 ring-brand-600' : 'border-slate-200 bg-white hover:bg-slate-50'))}>
             <span className={cn(o.description && 'mt-0.5', 'flex h-5 w-5 shrink-0 items-center justify-center rounded-full border transition-colors', on ? 'border-brand-600' : 'border-slate-300 bg-white')}>
               {on && <motion.span layoutId={cards ? undefined : undefined} initial={{ scale: 0 }} animate={{ scale: 1 }} className="h-2.5 w-2.5 rounded-full bg-brand-600" />}
@@ -441,7 +441,7 @@ export function Questionnaire({ questions, onFinish }) {
         <motion.div key={i} initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -16 }} transition={{ duration: 0.15 }}>
           <h3 className="mb-3 text-base font-semibold" id={`q-${i}`}>{q.text}</h3>
           {q.type === 'rating' ? (
-            <div role="radiogroup" aria-labelledby={`q-${i}`} className="flex gap-2">{[1, 2, 3, 4, 5].map((n) => <button key={n} type="button" role="radio" aria-checked={ans[q.id] === n} onClick={() => setAns({ ...ans, [q.id]: n })} className={cn('h-11 w-11 rounded-md border text-sm font-semibold transition-colors', ans[q.id] === n ? 'border-brand-600 bg-brand-600 text-white' : 'border-slate-300 hover:bg-slate-50')}>{n}</button>)}</div>
+            <div role="radiogroup" aria-labelledby={`q-${i}`} onKeyDown={radioKeys} className="flex gap-2">{[1, 2, 3, 4, 5].map((n) => <button key={n} type="button" role="radio" aria-checked={ans[q.id] === n} tabIndex={radioTabIndex(n - 1, (ans[q.id] ?? 0) - 1)} onClick={() => setAns({ ...ans, [q.id]: n })} className={cn('h-11 w-11 rounded-md border text-sm font-semibold transition-colors', ans[q.id] === n ? 'border-brand-600 bg-brand-600 text-white' : 'border-slate-300 hover:bg-slate-50')}>{n}</button>)}</div>
           ) : q.type === 'text' ? (
             <Textarea aria-labelledby={`q-${i}`} value={ans[q.id] || ''} onChange={(e) => setAns({ ...ans, [q.id]: e.target.value })} placeholder="Type your answer…" rows={3} />
           ) : (

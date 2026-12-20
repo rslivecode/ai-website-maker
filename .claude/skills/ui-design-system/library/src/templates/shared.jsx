@@ -26,7 +26,7 @@ export function TemplateBar({ current }) {
       <nav aria-label="Templates" className="flex items-center gap-1 overflow-x-auto">
         {templates.map((t) => <Link key={t.id} to={t.path} aria-current={t.id === current ? 'page' : undefined} className={cn('whitespace-nowrap rounded-md px-2.5 py-1 font-medium', t.id === current ? 'bg-[#ffffff] text-[#0f172a]' : 'hover:bg-white/10')}>{t.short}</Link>)}
       </nav>
-      <button type="button" onClick={toggle} aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'} aria-pressed={theme === 'dark'} className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md hover:bg-white/10">{theme === 'dark' ? <Sun size={14} /> : <Moon size={14} />}</button>
+      <button type="button" onClick={toggle} aria-label="Dark mode" aria-pressed={theme === 'dark'} className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md hover:bg-white/10">{theme === 'dark' ? <Sun size={14} /> : <Moon size={14} />}</button>
     </div>
   )
 }

@@ -52,7 +52,7 @@ export function ProductCard({ p, i = 0, onAdd }) {
       <div className="relative aspect-square overflow-hidden bg-slate-100">
         <div className="h-full w-full transition-transform duration-300 group-hover:scale-105"><Placeholder i={p.id + i} icon={ImageIcon} /></div>
         {p.badge && <Badge variant={p.badge === 'Sale' ? 'danger' : p.badge === 'New' ? 'brand' : 'solid'} className={cn('absolute left-3 top-3', p.badge !== 'Best seller' && 'bg-white/95')}>{p.badge}</Badge>}
-        <button type="button" aria-label={fav ? `Remove ${p.name} from wishlist` : `Add ${p.name} to wishlist`} aria-pressed={fav} onClick={() => setFav(!fav)} className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-white/95 shadow-sm hover:bg-white"><Heart size={16} className={fav ? 'fill-rose-500 text-rose-500' : 'text-slate-600'} /></button>
+        <button type="button" aria-label={`Save ${p.name} to wishlist`} aria-pressed={fav} onClick={() => setFav(!fav)} className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-white/95 shadow-sm hover:bg-white"><Heart size={16} className={fav ? 'fill-rose-500 text-rose-500' : 'text-slate-600'} /></button>
       </div>
       <div className="p-4">
         <p className="text-xs text-slate-500">{p.category}</p>

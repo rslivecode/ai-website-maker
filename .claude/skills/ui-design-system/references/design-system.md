@@ -76,6 +76,7 @@ framer-motion for overlays/accordion/carousel/toasts: 150–250ms, ease-out, opa
 - Every input has a visible `Label` (via `Field`); required marked; errors linked and announced (`role="alert"` on error `Alert`).
 - Custom widgets expose the right ARIA role/state (`tablist/tab`, `dialog aria-modal`, `menu`, `combobox`, `switch`, `progressbar`…) — the library components already do; keep that when editing.
 - Keyboard: all interactive reachable; arrow-key navigation in menus/tabs/radio/listbox; `Esc` closes overlays; dialogs trap and restore focus.
+- A custom `role="radiogroup"` (one not built with `RadioGroup`) gets `onKeyDown={radioKeys}` and `tabIndex={radioTabIndex(i, checkedIndex)}` on each radio, both from `lib/hooks.js`. A toggle button keeps one fixed `aria-label` and shows its state only through `aria-pressed`.
 - Contrast AA: text ≥ 4.5:1 (≥ 3:1 for large text/UI borders). `slate-400` is for decorative/disabled only.
 - Images: meaningful `alt`, decorative `alt=""`. Charts: provide the table/summary (`ChartCard` has `summary` and `table` support).
 - Don't rely on hover only; provide tap/keyboard equivalents.

@@ -35,6 +35,20 @@ export function useLoading(ms = 1600) {
 }
 export { useId }
 
+/** Roving tabindex for a custom role="radio" group: the checked radio, or (none checked) the first enabled one, is the group's only Tab stop. */
+export const radioTabIndex = (i, checked, firstEnabled = 0) => ((checked >= 0 ? checked : firstEnabled) === i ? 0 : -1)
+/** onKeyDown for a custom role="radiogroup" (WAI-ARIA radio group): arrow keys move to the next or previous enabled radio, wrap around, and select it. */
+export function radioKeys(e) {
+  const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key]
+  if (!step) return
+  const radios = [...e.currentTarget.querySelectorAll('[role="radio"]:not(:disabled)')]
+  const i = radios.indexOf(e.target.closest('[role="radio"]'))
+  if (i < 0) return
+  e.preventDefault()
+  const next = radios[(i + step + radios.length) % radios.length]
+  next.focus(); next.click()
+}
+
 /** Keeps a floating panel inside the viewport: flips above the trigger when there is no room below and nudges it sideways when it would overflow. */
 export function useAutoPlace(open) {
   const ref = useRef(null)
