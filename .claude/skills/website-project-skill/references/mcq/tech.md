@@ -15,5 +15,5 @@ The frontend is fixed: React 19 + Vite + Tailwind v4 from the `ui-design-system`
 | TECH-09 | Domain ready ache? | A) Haa (likhun) · B) Kinbo, suggest korun · C) Ekhon subdomain-e chalabo | | C10 |
 
 ## Rules
-- TECH-03 = C (cPanel) means `npm run deploy` over SSH/FTP. Note it in the decision log and use the cPanel row of `product/local-ci.md`.
+- TECH-03 = C (cPanel) means `npm run deploy` over SSH: the host must offer SSH access (FTP-only hosting can't run migrations or composer; then recommend A or B). Note it in the decision log and use the cPanel row of `product/local-ci.md`.
 - Each answer becomes a D- decision, and the SRS architecture section cites it.

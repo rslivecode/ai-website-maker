@@ -25,7 +25,7 @@ The second line gives your website its own fresh git history, so nothing is ever
 git remote add origin https://github.com/<you>/<your-repo>.git
 ```
 
-You also need [Node.js](https://nodejs.org) 22+ and [Docker Desktop](https://www.docker.com/products/docker-desktop/) (for the local database). Open the `my-website` folder in your AI agent (for example run `claude` in it).
+You also need [Node.js](https://nodejs.org) 22+ and [Docker Desktop](https://www.docker.com/products/docker-desktop/) (for the local database). For a Laravel backend also PHP 8.3+, Composer and the PCOV extension (for the test coverage check; the agent tells you if it is missing). Open the `my-website` folder in your AI agent (for example run `claude` in it).
 
 ## 2. Prompt 1: start with your idea
 
@@ -78,10 +78,10 @@ The agent saves it as `project-docs/changes/CR-###.md`, shows the impact, asks b
 
 ## Testing and GitHub
 
-- **All checks run on your computer:** lint, unit and API tests, build, browser tests with an accessibility scan, and a dependency audit (`npm run ci`). There are no GitHub Actions.
+- **All checks run on your computer:** lint, unit and API tests with a coverage check, build with a bundle-size budget, browser tests with an accessibility scan and a console-error check, and a dependency audit (`npm run ci`). The Launch phase adds Lighthouse and a load test (`npm run ci:launch`). There are no GitHub Actions.
 - **Fast by design:** while coding, the agent runs `npm run ci:quick` (a few minutes) and only the browser tests it touched (`npm run e2e -- <spec>`). The full `npm run ci` runs once at the end of a phase; failures are fixed together and re-checked with `npm run e2e:failed`, not with a new full run. Browser tests run in parallel, each on its own data, and the mobile device runs only the tests that depend on screen size.
 - **Only the `main` branch is used.** A git pre-push hook blocks the push unless the full CI passed on exactly that code (it runs the CI again only if the code changed since), so GitHub only ever receives tested code.
-- **Production** updates from `main`: the host deploys automatically when you push (Vercel, Netlify, Render, Railway), or `npm run deploy` deploys it (VPS or cPanel). The agent asks you before the first production deploy.
+- **Production** updates from `main`: the host deploys automatically when you push (Vercel, Netlify, Render, Railway), or `npm run deploy` deploys it over SSH (VPS, or cPanel with SSH access). The agent asks you before the first production deploy.
 
 ## What gets created
 

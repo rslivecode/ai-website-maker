@@ -506,7 +506,7 @@ if (execSync('git rev-parse --abbrev-ref HEAD').toString().trim() !== 'main') { 
 local('git push origin main');   // the pre-push hook proves the full CI passed on this code
 remote(backup);                  // 1. backup the DB first
 remote('git pull --ff-only');    // 2. new code
-if (existsSync('api/artisan')) { // shared cPanel + Laravel: build the web app here and upload it
+if (existsSync('api/artisan')) { // Laravel (cPanel or VPS): shared hosting has no Node, so build here and upload
   local('npm run build --prefix web');
   local(`scp -r web/dist/. ${ssh}:${dir}/web/dist/`);
   remote('cd api && composer install --no-dev --optimize-autoloader && php artisan migrate --force && php artisan config:cache');
@@ -521,7 +521,7 @@ local(`node scripts/smoke.mjs ${url}`);   // 3. smoke test; if it fails, roll ba
 |---|---|---|
 | Vercel/Netlify (web) + Render/Railway (API) | Connect the GitHub repo, production branch `main`; set env vars in the host dashboard; API pre-deploy command `npm run migrate` | `git push origin main` → the host builds and deploys → `npm run smoke -- <url>` |
 | VPS | Node, nginx, pm2, DB, HTTPS (certbot); SSH key for the Owner's machine | `npm run deploy`: DB backup → `git pull` → `npm ci` → migrate → build web → `pm2 reload api` → smoke |
-| Shared cPanel (Laravel) | cPanel Git Version Control pulling `main`, or SSH access | `npm run deploy`: upload `web/dist` → `composer install --no-dev` → `php artisan migrate --force` → smoke |
+| Shared cPanel (Laravel) | SSH access (cPanel → SSH Access) with git and composer on the server, the repo cloned into the project folder, the domain's document root on `web/dist` and the API's on `api/public` | `npm run deploy`: upload `web/dist` → `composer install --no-dev` → `php artisan migrate --force` → smoke |
 
 **SPA fallback** (the web app uses `BrowserRouter`): the host serves a pre-rendered file when one exists and `index.html` for every other path. P01 adds it for the chosen host: Vercel `vercel.json` rewrite to `/index.html` · Netlify `web/public/_redirects` with `/* /index.html 200` · nginx `try_files $uri $uri/ /index.html;` · cPanel `.htaccess` rewrite of non-files to `index.html`.
 
