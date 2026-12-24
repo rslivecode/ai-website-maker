@@ -159,9 +159,10 @@ export function ScatterChartView({ data }) {
 }
 export function FunnelChartView({ data }) {
   return (
-    <div className="flex h-full flex-col gap-4 sm:flex-row sm:items-center">
-      <div className="h-full min-h-40 flex-1"><Chart><FunnelChart>{tip()}<Funnel dataKey="value" nameKey="name" data={data} isAnimationActive /></FunnelChart></Chart></div>
-      <ul className="grid shrink-0 gap-2 text-sm sm:w-56" aria-label="Funnel stages">
+    // Follows the card's width, not the screen's: in a narrow card the stage list goes under the funnel.
+    <div className="@container h-full"><div className="flex h-full flex-col gap-4 @md:flex-row @md:items-center">
+      <div className="min-h-32 min-w-0 flex-1 @md:h-full"><Chart><FunnelChart>{tip()}<Funnel dataKey="value" nameKey="name" data={data} isAnimationActive /></FunnelChart></Chart></div>
+      <ul className="grid shrink-0 gap-2 text-sm @md:w-56" aria-label="Funnel stages">
         {data.map((d) => (
           <li key={d.name} className="flex items-center gap-2.5">
             <span className="h-3 w-3 shrink-0 rounded-sm" style={{ background: d.fill }} />
@@ -171,7 +172,7 @@ export function FunnelChartView({ data }) {
           </li>
         ))}
       </ul>
-    </div>
+    </div></div>
   )
 }
 

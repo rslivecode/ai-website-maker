@@ -1,8 +1,30 @@
+import { useEffect, useRef, useState } from 'react'
+import { cn } from '../../lib/cn.js'
 import { Stage, Row, Grid, Swatch } from '../kit.jsx'
 import { Button, Badge } from '../../ui/base.jsx'
 import { Input } from '../../ui/forms.jsx'
 import { ThemeSwitch } from '../../ui/theme.jsx'
 import { Home, Search, Settings, Bell, User, Mail, Heart, Star } from 'lucide-react'
+
+/** Swatch that measures its own rendered colours, so the ratio stays true in dark mode and after a rebrand. */
+function Contrast({ children, className }) {
+  const ref = useRef()
+  const [ratio, setRatio] = useState(null)
+  useEffect(() => {
+    const ctx = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true })
+    const lum = (color) => {
+      ctx.fillStyle = color; ctx.fillRect(0, 0, 1, 1)
+      const [r, g, b] = [...ctx.getImageData(0, 0, 1, 1).data].slice(0, 3).map((v) => { const c = v / 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4 })
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b
+    }
+    const measure = () => { const cs = getComputedStyle(ref.current), a = lum(cs.color), b = lum(cs.backgroundColor); setRatio((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)) }
+    measure()
+    const theme = new MutationObserver(measure)
+    theme.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] })
+    return () => theme.disconnect()
+  }, [])
+  return <div ref={ref} className={cn('rounded-lg p-4', className)}>{children}<br /><span className="text-xs">{ratio ? `Contrast ${ratio.toFixed(1)} : 1 — ${ratio >= 7 ? 'AAA' : ratio >= 4.5 ? 'AA' : 'large text only'}` : 'Measuring contrast…'}</span></div>
+}
 
 const brand = { 50: '#eef2ff', 100: '#e0e7ff', 200: '#c7d2fe', 300: '#a5b4fc', 400: '#818cf8', 500: '#6366f1', 600: '#4f46e5', 700: '#4338ca', 800: '#3730a3', 900: '#312e81' }
 const slate = { 50: '#f8fafc', 100: '#f1f5f9', 200: '#e2e8f0', 300: '#cbd5e1', 400: '#67768d', 500: '#586882', 600: '#475569', 700: '#334155', 800: '#1e293b', 900: '#0f172a' }
@@ -16,9 +38,9 @@ export const sections = [
         <Stage label="Neutral (slate)"><div className="grid grid-cols-5 gap-3 sm:grid-cols-10">{Object.entries(slate).map(([k, v]) => <Swatch key={k} name={`slate-${k}`} value={v} text={k < 400 ? 'text-slate-900' : 'text-white'} />)}</div></Stage>
         <Stage label="Semantic"><div className="grid grid-cols-2 gap-3 sm:grid-cols-4"><Swatch name="success-600" value="#047857" /><Swatch name="warning-600" value="#b45309" /><Swatch name="danger-600" value="#dc2626" /><Swatch name="info (sky-600)" value="#0284c7" /></div></Stage>
         <Stage label="Contrast guidance"><div className="grid gap-3 sm:grid-cols-3 text-sm">
-          <div className="rounded-lg bg-brand-600 p-4 text-white">White on brand-600<br /><span className="text-xs">Contrast 6.3 : 1 — AA/AAA large</span></div>
-          <div className="rounded-lg bg-slate-900 p-4 text-slate-100">Slate-100 on slate-900<br /><span className="text-xs">Contrast 16 : 1 — AAA</span></div>
-          <div className="rounded-lg border border-slate-200 bg-white p-4 text-slate-500">Slate-500 on white<br /><span className="text-xs">Contrast 5.7 : 1 — AA</span></div></div></Stage>
+          <Contrast className="bg-brand-600 text-white">White on brand-600</Contrast>
+          <Contrast className="bg-slate-900 text-slate-100">Slate-100 on slate-900</Contrast>
+          <Contrast className="border border-slate-200 bg-white text-slate-500">Slate-500 on white</Contrast></div></Stage>
       </>
     ),
   },

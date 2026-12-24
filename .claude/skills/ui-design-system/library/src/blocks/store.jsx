@@ -145,7 +145,7 @@ export function ProductDetails({ onAdd }) {
   return (
     <Band className="!py-10">
       <Breadcrumb items={[{ label: 'Home' }, { label: 'Footwear' }, { label: p.name }]} />
-      <div className="mt-6 grid gap-10 lg:grid-cols-2">
+      <div className="mt-6 grid gap-10 md:grid-cols-2 md:gap-8 lg:gap-10">
         <ProductGallery />
         <div>
           <Badge variant="success" dot>In stock</Badge><h1 className="h1 mt-3">{p.name}</h1>
