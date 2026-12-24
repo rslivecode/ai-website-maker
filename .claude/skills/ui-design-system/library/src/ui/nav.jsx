@@ -197,9 +197,10 @@ export function Sidebar({ brand, sections, footer, active, onSelect, collapsible
   const sel = (l) => { setCur(l); onSelect?.(l) }
   return (
     <aside aria-label="Sidebar" className={cn('flex shrink-0 flex-col border-r border-slate-200 bg-white transition-[width] duration-200', collapsed ? 'w-[4.5rem]' : 'w-64', className)}>
-      <div className={cn('flex h-16 items-center border-b border-slate-100 px-4', collapsed ? 'justify-center' : 'justify-between')}>
+      <div className={cn('flex h-16 items-center border-b border-slate-100', collapsed ? 'px-3' : 'justify-between pl-4 pr-3')}>
         {!collapsed && brand}
-        {collapsible && <Button variant="ghost" size="icon-sm" aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} aria-expanded={!collapsed} onClick={() => setCollapsed(!collapsed)}>{collapsed ? <PanelLeft size={18} /> : <PanelLeftClose size={18} />}</Button>}
+        {/* same hover box as the nav items below it */}
+        {collapsible && <Tooltip side="right" content={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} className={cn('ml-auto', collapsed && 'w-full')}><Button variant="ghost" size="icon" className={cn('text-slate-600 hover:text-slate-900', collapsed && 'w-full')} aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} aria-expanded={!collapsed} onClick={() => setCollapsed(!collapsed)}>{collapsed ? <PanelLeft size={18} /> : <PanelLeftClose size={18} />}</Button></Tooltip>}
       </div>
       <nav className="scroll-thin flex-1 space-y-5 overflow-y-auto p-3" aria-label="Sidebar navigation">
         {sections.map((s, si) => (
