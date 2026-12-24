@@ -206,8 +206,8 @@ Everything waiting for you is listed under **"Waiting for the Owner"** in `proje
 ## Testing and GitHub
 
 - **All checks run on your computer** with `npm run ci`: lint, unit and API tests with a coverage check, build with a bundle-size budget, browser tests with an accessibility scan and a console-error check, and a dependency audit. The Launch phase adds Lighthouse and a load test (`npm run ci:launch`). There are no GitHub Actions.
-- **Fast by design:** while coding, the agent runs `npm run ci:quick` (a few minutes) and only the browser tests it touched. The full `npm run ci` runs once at the end of a phase; failures are fixed together and re-checked with `npm run e2e:failed`.
-- **Only the `main` branch is used.** A git pre-push hook blocks the push unless the full CI passed on exactly that code, so GitHub only ever receives tested code.
+- **Fast by design:** while coding, the agent runs `npm run ci:quick` (a few minutes) and only the browser tests it touched. `npm run ci` runs once at the end of a phase, with that phase's browser tests plus one main flow per panel. If something fails, all failures are fixed together and `npm run ci:failed` repeats only the failed browser tests. Every browser test of every panel runs in the Launch phase, before production.
+- **Only the `main` branch is used.** A git pre-push hook blocks the push unless CI passed on exactly that code, so GitHub only ever receives tested code.
 - **Production** updates from `main`: the host deploys automatically when you push (Vercel, Netlify, Render, Railway), or `npm run deploy` deploys over SSH (VPS, or cPanel with SSH access).
 
 ## What gets created
@@ -245,7 +245,7 @@ my-website/
 ├─ api/                        backend (Laravel uses its own layout; Supabase uses supabase/; a content site has none)
 ├─ e2e/                        browser tests (Playwright)
 ├─ scripts/                    local CI, bundle budget, smoke test, deploy
-├─ .githooks/pre-push          blocks a push until the full CI passed
+├─ .githooks/pre-push          blocks a push until CI passed
 ├─ docker-compose.yml          local databases (dev, test, e2e)
 └─ .env.example                every setting, no real values (.env is never committed)
 ```
@@ -287,7 +287,7 @@ New versions are listed under [Releases](https://github.com/rslivecode/ai-websit
 | Problem | Fix |
 |---|---|
 | The agent stopped in the middle of a phase | Open a new session and paste Prompt 2. It continues from "Stopped mid-phase" in `STATUS.md`. |
-| `git push` is blocked | Local CI failed. Run `npm run ci`, or ask the agent: "npm run ci fail korche, sob fail ekshathe thik koro, tarpor npm run e2e:failed diye check koro". |
+| `git push` is blocked | Local CI failed. Run `npm run ci`, or ask the agent: "npm run ci fail korche, sob fail ekshathe thik koro, tarpor npm run ci:failed diye check koro". |
 | Browser tests are slow | Ask the agent to check them against "Rules for every E2E test" in `.claude/skills/website-project-skill/references/product/local-ci.md` (parallel workers, own data, no fixed waits). |
 | You don't know which phase is next | Open `project-docs/STATUS.md` and look at **Next**. |
 | You want to change the plan after building started | Use Prompt 3, not Prompt 1. |

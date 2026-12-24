@@ -33,7 +33,7 @@ Lead: QA · With: Frontend, Backend · Every story and test traces to PRD IDs.
 
 ### B3. Entry / exit criteria
 - Entry: the phase's code is committed, seed data loaded, `npm run ci` runs.
-- Exit (per phase): every TC of the phase passes in `npm run ci`. Exit (launch): 100% Must TCs pass; 0 open Critical/High; launch report complete.
+- Exit (per phase): every TC of the phase passes in `npm run ci`. Exit (launch): 100% Must TCs of every panel pass in `npm run ci:launch`; 0 open Critical/High; launch report complete.
 
 ### B4. Defect severity
 | Severity | Definition | Fix before launch? |

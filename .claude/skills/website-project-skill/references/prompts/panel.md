@@ -37,7 +37,7 @@ TASKS
    const root = document.getElementById('root'); const app = <App />;
    if (root.dataset.prerendered === location.pathname) hydrateRoot(root, app); else { root.textContent = ''; createRoot(root).render(app) }
    Library components render on the server (portals and the theme wait for the browser), so pre-rendering needs no stubs.}}
-6. Tests named with their TC ID: component tests for {{key components/hooks}}; Playwright E2E for {{FLOW IDs}} that follow "Rules for every E2E test" in local-ci.md (own unique data with cleanup, saved seed sessions, setup through the api fixture, site-wide settings only in e2e/global-settings.spec.js); e2e/responsive-{{panel slug}}.spec.js with every route of this panel at 375 px and its axe check, tagged @mobile together with each FLOW happy path. While working, run only the specs you touch (npm run e2e -- <spec>). Add this panel's key routes to lighthouserc.cjs.{{ The panel that builds /login: fill ROLES in e2e/global-setup.js with one entry per seed role, so later specs can use the saved sessions.}}
+6. Tests named with their TC ID: component tests for {{key components/hooks}}; Playwright E2E for {{FLOW IDs}} that follow "Rules for every E2E test" in local-ci.md (own unique data with cleanup, saved seed sessions, setup through the api fixture, site-wide settings only in e2e/global-settings.spec.js); e2e/responsive-{{panel slug}}.spec.js with every route of this panel at 375 px and its axe check, tagged @mobile together with each FLOW happy path (@mobile tests run on the phone viewport only, all others on desktop only). Tag this panel's main flow @smoke as well and remove @smoke from its P01 shell test: exactly one @smoke test per panel{{; part 2 keeps the one from part 1}}. If you change something an earlier panel uses, run that panel's specs too. While working, run only the specs you touch (npm run e2e -- <spec>). Add this panel's key routes to lighthouserc.cjs.{{ The panel that builds /login: fill ROLES in e2e/global-setup.js with one entry per seed role, so later specs can use the saved sessions.}}
 
 RULES
 - Library first, tokens only, lucide icons only. Light and dark mode both work.
@@ -49,7 +49,7 @@ DONE WHEN (every box needs evidence)
 [ ] Every FLOW above can be completed with the keyboard only, within its step target.
 [ ] No horizontal scroll at 375, 768 and 1280 px; dark mode has no white boxes or unreadable text; 0 console errors.
 [ ] axe: 0 serious or critical violations on every route of this panel.
-[ ] {{Public panel: Lighthouse mobile (npm run ci:quick and npm run e2e, then npx @lhci/cli autorun) on {{key routes}} — Performance ≥ 90, Accessibility ≥ 95, Best Practices ≥ 90, SEO ≥ 90. Logged-in panels: Performance ≥ 85, Accessibility ≥ 95.}}
+[ ] {{Public panel: Lighthouse mobile (npm run ci:quick and npm run e2e -- <one spec of this phase>, then npx @lhci/cli autorun) on {{key routes}} — Performance ≥ 90, Accessibility ≥ 95, Best Practices ≥ 90, SEO ≥ 90. Logged-in panels: Performance ≥ 85, Accessibility ≥ 95.}}
 [ ] {{Public panel: the built HTML of every indexable route (web/dist/<route>/index.html) already contains its title, meta description and og:title.}}
 [ ] Tests exist and pass for {{TC IDs}}; every E2E spec of this phase passes npm run e2e -- <spec> --repeat-each=3 (no flaky test) and contains no waitForTimeout.
 [ ] npm run ci passes.

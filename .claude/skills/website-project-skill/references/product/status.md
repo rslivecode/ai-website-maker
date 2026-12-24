@@ -38,6 +38,6 @@ Last updated: YYYY-MM-DD · Size: <S / M / L> (<n> ENT, <n> API, <n> SCR in <n> 
 ```
 
 Rules
-- Status values: `☐ todo`, `◐ in progress`, `✅ done`. A phase is done only when every "Done when" box of its prompt is true and `npm run ci` passed.
+- Status values: `☐ todo`, `◐ in progress`, `✅ done`. A phase is done only when every "Done when" box of its prompt is true and `npm run ci` (or `npm run ci:failed` after it; `ci:launch` for the Launch phase) passed.
 - **Next** always points at the first phase that is not done.
 - Never change the row of a done phase. Rework goes into a new phase row added by a change request.

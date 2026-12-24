@@ -9,7 +9,7 @@ P01 Foundation  →  backend phases  →  one phase per panel  →  Launch
 - **P01 Foundation** (`prompts/foundation.md`): repo, tooling, local CI, git hooks, DB connection, API skeleton, and the web app with an empty, routed shell for every panel.
 - **Backend phases** (`prompts/backend.md`): the data model and the API, split by domain group. The first backend phase is always auth + users + roles.
 - **Panel phases** (`prompts/panel.md`): one phase builds **one panel's frontend completely**: its layout, navigation, every screen, real API data, copy from doc 07, and its tests. The whole website is never built in one phase.
-- **Launch** (`prompts/launch.md`): cross-panel E2E, performance, security and accessibility checks, the production deploy, monitoring and the launch report.
+- **Launch** (`prompts/launch.md`): every panel's E2E tests together (the earlier phases run only their own plus one `@smoke` flow per panel), cross-panel E2E, performance, security and accessibility checks, the production deploy, monitoring and the launch report.
 
 ## Size limits (one phase = one agent session)
 | Phase type | Limit per phase | If the limit is exceeded |
@@ -41,7 +41,7 @@ For example, a parent books in the parent panel and the tutor confirms in the tu
 ## Numbering and file names
 - Two-digit numbers in run order: `P01`, `P02` … Files: `P01-foundation.md`, `P02-backend-accounts.md`, `P04-panel-public.md`, `P06-panel-admin-1.md`, `P07-panel-admin-2.md`, `P08-launch.md`.
 - The backlog `Phase` column in doc 05 uses these numbers.
-- New work from a change request gets new numbers after the last phase (`P09-…`). Done phases are never renumbered.
+- New work from a change request gets new numbers after the last phase (`P09-…`). Done phases are never renumbered. If the Launch phase is already done, the last new phase runs `npm run ci:launch` instead of `npm run ci`, so every panel is tested again before the change goes live.
 
 ## Coverage check (before writing the prompts)
 - Every FR: backend phase (if it has an API) **and** panel phase (if it has an SCR).

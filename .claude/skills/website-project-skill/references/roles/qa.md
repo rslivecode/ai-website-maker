@@ -13,7 +13,7 @@
 |---|---|---|
 | Unit | Vitest (web), Vitest/Jest or PHPUnit (api) | services, utils, validation |
 | API integration | Supertest or HTTP tests against a test DB | every API-: happy path, validation, auth |
-| E2E | Playwright, parallel (projects from `product/local-ci.md`): `global` (site-wide settings spec) runs first; `desktop` (Desktop Chrome) runs every other spec; `mobile` (Pixel 7) runs only `@mobile` tests: each panel's responsive spec + every FLOW happy path | every primary FLOW- |
+| E2E | Playwright, parallel (projects from `product/local-ci.md`): `global` (site-wide settings spec) runs first; `desktop` (Desktop Chrome) runs every other spec; `mobile` (Pixel 7) runs the `@mobile` tests (each panel's responsive spec + every FLOW happy path), which don't run on desktop again. A phase runs its own specs + one `@smoke` flow per panel; the Launch phase runs all | every primary FLOW- |
 | Accessibility | @axe-core/playwright on key SCR- | NFR a11y |
 | Performance | Lighthouse CI on key pages, plus a simple load script | NFR perf |
 
@@ -23,7 +23,7 @@
 - Must-have FRs: 100% automated TCs. Other FRs can be manual if marked so.
 
 ## Exit criteria (before production)
-- 100% of Must-have TCs pass in local CI (`npm run ci`). 0 open Critical or High defects.
+- 100% of Must-have TCs pass in local CI (`npm run ci:launch`). 0 open Critical or High defects.
 - The launch report has evidence (test name + local CI output, screenshot path or live URL) for every AC.
 
 ## Red flags

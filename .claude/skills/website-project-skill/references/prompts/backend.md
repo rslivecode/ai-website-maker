@@ -35,6 +35,7 @@ TASKS
 RULES
 - The API contract in SRS §4 is the source of truth. If a change is unavoidable, add a D- row with the reason to 02-prd.md Appendix A and update SRS §4 in the same commit.
 - No real external calls in tests. Never seed production.
+- If you change an endpoint or seed row that a built panel already uses, run that panel's E2E specs (npm run e2e -- <specs>).
 
 DONE WHEN (every box needs evidence)
 [ ] Migrations run from scratch on an empty DB and roll back cleanly.

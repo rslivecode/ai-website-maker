@@ -7,7 +7,7 @@ Use these numbers when writing NFRs in doc 02 and the "Done when" lists of the p
 | Tests | All pass. Every Must FR has an automated test named with its TC ID. Service-layer line coverage ≥ 80%. | `npm run ci` (API test step with coverage) |
 | Static checks | Lint and build: 0 errors. 0 console errors on every route. | `npm run ci`: the `page` fixture in `e2e/support/test.js` fails any test that logs a console error |
 | Bundle size | Initial JS ≤ 200 KB gzip; every lazy chunk ≤ 250 KB gzip. Logged-in panels and heavy libraries are lazy-loaded. | `scripts/bundle-budget.mjs` (in `ci:quick`) |
-| Test suite health | 0 flaky tests (new specs pass `--repeat-each=3`, `retries: 0`); no `waitForTimeout`; the E2E step of `npm run ci` runs in parallel and finishes in about 10 minutes or less. | Playwright report |
+| Test suite health | 0 flaky tests (new specs pass `--repeat-each=3`, `retries: 0`); no `waitForTimeout`; E2E runs in parallel: about 5 minutes or less in `npm run ci`, 15 or less in `npm run ci:launch`. | Playwright report |
 | Dependencies | No high or critical advisories. | `npm audit --audit-level=high` (or `composer audit`) |
 | Security | OWASP Top 10 reviewed; secrets only in env; HTTPS + HSTS; security headers; rate limit on auth and public write endpoints; ownership checks (403 tested). | integration tests, `curl -I` |
 | Accessibility | WCAG 2.2 AA. axe: 0 serious or critical violations on every route. Every primary flow can be finished with the keyboard only. | `@axe-core/playwright`, E2E keyboard test |

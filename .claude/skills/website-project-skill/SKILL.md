@@ -124,7 +124,7 @@ Use this when `project-docs/STATUS.md` exists and the Owner wants to change scop
 1. Save the request as the next `project-docs/changes/CR-###.md`: the request in the Owner's words, then an impact table (docs, IDs, phases, cost, time).
 2. If the change affects cost, legal exposure, scope or brand, ask 1–3 MCQs with a ⭐ recommendation and get the Owner's "yes" first.
 3. Update every affected doc. New items get new IDs; removed items get `Status: Dropped (D-0xx)`. Never renumber.
-4. Done phases are never edited. Add new phases after the last one (`product/phase-plan.md` limits apply), plus a rework phase if built code must change. Pending phases may be edited.
+4. Done phases are never edited. Add new phases after the last one (`product/phase-plan.md` limits and its rule for changes after launch apply), plus a rework phase if built code must change. Pending phases may be edited.
 5. Add the CR row and the new phase rows to `STATUS.md`, re-run the trace check, and tell the Owner which prompt to paste next.
 
 ## Hard rules
@@ -135,6 +135,6 @@ Use this when `project-docs/STATUS.md` exists and the Owner wants to change scop
 - Only the files listed in this skill are created. No extra reports, notes or summaries in `project-docs/`.
 - The build plan never builds the whole website in one phase. A panel phase builds one panel (or one part of a large panel) completely.
 - All tests and CI run locally (`npm run ci`, enforced by a pre-push hook). Only the `main` branch is pushed. No GitHub Actions, no pull requests.
-- The full CI runs once per phase. Tasks use `npm run ci:quick` and the touched E2E spec; fixes are re-checked with `npm run e2e:failed` (`product/local-ci.md`).
+- `npm run ci` runs once per phase, with that phase's E2E specs plus one `@smoke` flow per panel; every E2E test runs only in the Launch phase (`npm run ci:launch`). Tasks use `npm run ci:quick` and the touched E2E spec. After a failure only `npm run ci:failed` runs, never the whole CI again (`product/local-ci.md`).
 - Every prompt names the approval gates: money, accounts, first production deploy, DNS, destructive changes to non-local data, real messages to real people. Secrets are never asked for in the chat.
 - Monitoring is not a separate setup: a free uptime check and free error tracking are one line each in the launch checklist.

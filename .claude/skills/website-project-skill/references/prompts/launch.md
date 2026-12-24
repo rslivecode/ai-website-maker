@@ -22,7 +22,7 @@ READ FIRST
 - .claude/skills/website-project-skill/references/product/launch-report.md
 
 TASKS
-1. Cross-panel E2E not yet covered: {{FLOW IDs}}, following "Rules for every E2E test" in local-ci.md (each passes --repeat-each=3). Every Must TC is automated and passes.
+1. This is the first run of every panel's E2E tests together, so expect failures from later phases that changed shared code: fix the code, not the test. Cross-panel E2E not yet covered: {{FLOW IDs}}, following "Rules for every E2E test" in local-ci.md (each passes --repeat-each=3). Every Must TC is automated and passes.
 2. Performance: install autocannon, then e2e/load.mjs exactly as in local-ci.md (it starts and stops its own API server, signs in with the saved E2E session and computes p95 itself) for {{endpoints}} per {{NFR IDs}} against the local production build with seed data; make sure lighthouserc.cjs covers {{routes}}. Both run in npm run ci:launch (local-ci.md), not in the pre-push hook.
 3. Security: headers (HSTS, CSP baseline, X-Content-Type-Options, Referrer-Policy), CORS allow-list, cookie flags, rate limits; check with curl -I. Re-run npm audit.
 4. Production setup for {{host, D-0xx}} as in doc 06 §2–§4. Everything that needs an account, a payment, a domain or a secret goes under "Waiting for the Owner" with exact click-by-click steps, and you STOP and ask before the first production deploy. If the host doesn't auto-deploy (VPS, cPanel), create scripts/deploy.mjs and the "deploy" script in package.json exactly as in local-ci.md, add DEPLOY_SSH, DEPLOY_PATH, DEPLOY_URL, DEPLOY_API_URL and DEPLOY_BACKUP_CMD to .env.example, and list the server setup under "Waiting for the Owner".
@@ -35,7 +35,7 @@ RULES
 - Never put secret values in the repo, the report or the chat.
 
 DONE WHEN (every box needs evidence)
-[ ] npm run ci:launch passes (all CI steps + Lighthouse + load test); 100% of Must TCs pass; 0 open Critical or High defects.
+[ ] npm run ci:launch passes (all CI steps with every E2E test of every panel + Lighthouse + load test; after a failure, npm run ci:failed); 100% of Must TCs pass; 0 open Critical or High defects.
 [ ] Production serves the latest main and the smoke test is green (or the deploy is listed under "Waiting for the Owner").
 [ ] Backup restore test and rollback rehearsal are recorded.
 [ ] launch-report.md lists every AC and NFR with evidence; result is GO, or NO-GO with reasons.
