@@ -104,7 +104,7 @@ function ContextMenu({ items, children, className })
 
 ## ui/data.jsx
 ```
-const Table = ({ children, className, caption }) =>
+function Table({ children, className, caption })
 const THead = ({ children }) =>
 const TH = ({ children, className, sort, onSort, ...p }) =>
 const TR = ({ children, className, selected, ...p }) =>

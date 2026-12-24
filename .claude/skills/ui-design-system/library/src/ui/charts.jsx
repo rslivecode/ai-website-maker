@@ -2,6 +2,7 @@ import { useState, useMemo, useEffect, useId } from 'react'
 import { ResponsiveContainer, AreaChart, Area, BarChart, Bar, LineChart, Line, PieChart, Pie, Cell, RadarChart, Radar, PolarGrid, PolarAngleAxis, PolarRadiusAxis, RadialBarChart, RadialBar, ComposedChart, ScatterChart, Scatter, ZAxis, FunnelChart, Funnel, XAxis, YAxis, CartesianGrid, Tooltip as RTooltip, Legend } from 'recharts'
 import { AlertCircle, RefreshCw, BarChart3, Table2 } from 'lucide-react'
 import { cn } from '../lib/cn.js'
+import { useScrollHint } from '../lib/hooks.js'
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, EmptyState, Button } from './base.jsx'
 import { ToggleGroup } from './forms.jsx'
 import { CHART_COLORS, LOCALE, compact, money, moneyCompact } from '../lib/format.js'
@@ -180,10 +181,11 @@ export function FunnelChartView({ data }) {
 export function Heatmap({ data, hours = ['8a', '9a', '10a', '11a', '12p', '1p', '2p', '3p', '4p', '5p', '6p', '7p'] }) {
   const max = Math.max(...data.flatMap((d) => d.hours))
   const [hover, setHover] = useState(null)
+  const box = useScrollHint()
   const shade = (v) => { const t = v / max; return `color-mix(in oklab, var(--color-brand-600) ${Math.round((0.08 + t * 0.92) * 100)}%, transparent)` }   // follows the project's brand colour
   return (
     <div>
-      <div className="overflow-x-auto scroll-thin"><div className="min-w-[30rem]">
+      <div ref={box} className="overflow-x-auto scroll-thin"><div className="min-w-[30rem]">
         <div className="mb-1 grid grid-cols-[2.5rem_repeat(12,minmax(0,1fr))] gap-1 text-xs text-slate-500"><span />{hours.map((h) => <span key={h} className="text-center">{h}</span>)}</div>
         {data.map((row) => (
           <div key={row.day} className="mb-1 grid grid-cols-[2.5rem_repeat(12,minmax(0,1fr))] gap-1">
@@ -193,7 +195,7 @@ export function Heatmap({ data, hours = ['8a', '9a', '10a', '11a', '12p', '1p', 
         ))}
       </div></div>
       <div className="mt-3 flex items-center justify-between text-xs text-slate-500">
-        <span aria-live="polite" className="h-5 font-medium text-slate-700">{hover ? `${hover.d} ${hover.h} — ${hover.v} sessions` : 'Hover or focus a cell for details'}</span>
+        <span aria-live="polite" className="h-5 font-medium text-slate-700">{hover ? `${hover.d} ${hover.h} — ${hover.v} sessions` : 'Hover or tap a cell for details'}</span>
         <span className="flex items-center gap-2">Less{[0.1, 0.35, 0.6, 0.85, 1].map((t) => <span key={t} className="h-3 w-3 rounded-sm" style={{ background: `color-mix(in oklab, var(--color-brand-600) ${Math.round((0.08 + t * 0.92) * 100)}%, transparent)` }} />)}More</span>
       </div>
     </div>

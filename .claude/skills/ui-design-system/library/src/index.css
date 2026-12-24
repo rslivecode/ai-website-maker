@@ -124,6 +124,10 @@ textarea::-webkit-resizer { background: linear-gradient(135deg, transparent 50%,
 .dark .to-white { --tw-gradient-to: var(--surface); }
 .dark .to-sky-50 { --tw-gradient-to: #1e2b40; }
 
+/* useScrollHint: more content past the end of a sideways-scrolling box. Off while focused, because a mask would also cut the focus ring. */
+[data-more]:not(:focus-visible) { mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent); }
+[dir="rtl"] [data-more]:not(:focus-visible) { mask-image: linear-gradient(to left, #000 calc(100% - 2.5rem), transparent); }
+
 /* intentionally dark surfaces (tooltips, code, bars, dark buttons) keep a light-on-dark palette inside */
 .dark .bg-slate-900, .dark .bg-slate-950, .dark .bg-slate-800 {
   --color-slate-50: #f8fafc; --color-slate-100: #f1f5f9; --color-slate-200: #e2e8f0; --color-slate-300: #cbd5e1; --color-slate-400: #94a3b8;

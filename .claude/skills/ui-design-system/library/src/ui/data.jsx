@@ -5,14 +5,17 @@ import { cn } from '../lib/cn.js'
 import { Button, Skeleton, EmptyState, Avatar, Badge } from './base.jsx'
 import { Checkbox, SearchInput, DropSelect, Input } from './forms.jsx'
 import { Pagination } from './nav.jsx'
-import { useControlled } from '../lib/hooks.js'
+import { useControlled, useScrollHint } from '../lib/hooks.js'
 
 /* ───────── Table primitives ───────── */
-export const Table = ({ children, className, caption }) => (
-  <div className={cn('scroll-thin w-full overflow-x-auto rounded-xl border border-slate-200 bg-white', className)} tabIndex={0} role="region" aria-label={caption || 'Table'}>
-    <table className="w-full min-w-max border-collapse text-left text-sm">{caption && <caption className="sr-only">{caption}</caption>}{children}</table>
-  </div>
-)
+export function Table({ children, className, caption }) {
+  const box = useScrollHint()
+  return (
+    <div ref={box} className={cn('scroll-thin w-full overflow-x-auto rounded-xl border border-slate-200 bg-white', className)} tabIndex={0} role="region" aria-label={caption || 'Table'}>
+      <table className="w-full min-w-max border-collapse text-left text-sm">{caption && <caption className="sr-only">{caption}</caption>}{children}</table>
+    </div>
+  )
+}
 export const THead = ({ children }) => <thead className="border-b border-slate-200 bg-slate-100 text-xs font-semibold uppercase tracking-wide text-slate-600">{children}</thead>
 export const TH = ({ children, className, sort, onSort, ...p }) => (
   <th scope="col" aria-sort={sort === 'asc' ? 'ascending' : sort === 'desc' ? 'descending' : onSort ? 'none' : undefined} className={cn('whitespace-nowrap px-4 py-3 font-semibold', className)} {...p}>

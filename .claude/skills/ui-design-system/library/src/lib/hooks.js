@@ -41,6 +41,22 @@ export function useLoading(ms = 1600) {
 }
 export { useId }
 
+/** Put the returned ref on a sideways-scrolling box: while content is hidden past its end, the box gets data-more, and index.css fades that edge as a "scroll me" hint. */
+export function useScrollHint() {
+  const ref = useRef()
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const update = () => el.toggleAttribute('data-more', el.scrollWidth - el.clientWidth - Math.abs(el.scrollLeft) > 2)
+    const size = new ResizeObserver(update)
+    size.observe(el)
+    if (el.firstElementChild) size.observe(el.firstElementChild)
+    el.addEventListener('scroll', update, { passive: true })
+    return () => { size.disconnect(); el.removeEventListener('scroll', update) }
+  }, [])
+  return ref
+}
+
 /** Roving tabindex for a custom role="radio" group: the checked radio, or (none checked) the first enabled one, is the group's only Tab stop. */
 export const radioTabIndex = (i, checked, firstEnabled = 0) => ((checked >= 0 ? checked : firstEnabled) === i ? 0 : -1)
 /** onKeyDown for a custom role="radiogroup" (WAI-ARIA radio group): arrow keys move to the next or previous enabled radio, wrap around, and select it. */

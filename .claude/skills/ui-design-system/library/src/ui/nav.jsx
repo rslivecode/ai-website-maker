@@ -34,8 +34,17 @@ export function Tabs({ tabs, value, defaultValue, onChange, variant = 'underline
   const [v, setV] = useControlled(value, defaultValue ?? tabs[0].value, onChange)
   const uid = useId()
   const refs = useRef([])
+  // When the tabs scroll sideways (phones), bring the selected one fully into sight without moving the page.
+  const current = tabs.findIndex((t) => t.value === v)
+  useEffect(() => {
+    const tab = refs.current[current], box = tab?.parentElement
+    if (!box) return
+    const t = tab.getBoundingClientRect(), b = box.getBoundingClientRect()
+    if (t.right > b.right) box.scrollLeft += t.right - b.right
+    else if (t.left < b.left) box.scrollLeft -= b.left - t.left
+  }, [current])
   const onKey = (e) => {
-    const i = tabs.findIndex((t) => t.value === v)
+    const i = current
     const enabled = tabs.map((t, k) => (t.disabled ? -1 : k)).filter((k) => k >= 0)
     const pos = enabled.indexOf(i)
     let n
