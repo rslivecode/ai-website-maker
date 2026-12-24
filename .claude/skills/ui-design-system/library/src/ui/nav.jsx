@@ -61,7 +61,7 @@ export function Tabs({ tabs, value, defaultValue, onChange, variant = 'underline
   }[variant]
   return (
     <div className={className}>
-      <div role="tablist" aria-label={label} onKeyDown={onKey} className={cn('flex max-w-full overflow-x-auto overflow-y-hidden scroll-thin', list)}>
+      <div role="tablist" aria-label={label} onKeyDown={onKey} className={cn('scroll-none flex max-w-full overflow-x-auto overflow-y-hidden', list)}>
         {tabs.map((t, i) => {
           const on = v === t.value
           return (

@@ -17,11 +17,11 @@ function BreadcrumbDemo() {
 function TabsDemo() {
   return (
     <Grid cols="lg:grid-cols-1">
-      <Stage label="Underline"><Tabs tabs={[{ value: 'overview', label: 'Overview', icon: LayoutDashboard }, { value: 'analytics', label: 'Analytics', icon: BarChart3 }, { value: 'reports', label: 'Reports', count: 4 }, { value: 'disabled', label: 'Disabled', disabled: true }]}>
+      <Stage label="Underline"><Tabs label="Underline tabs" tabs={[{ value: 'overview', label: 'Overview', icon: LayoutDashboard }, { value: 'analytics', label: 'Analytics', icon: BarChart3 }, { value: 'reports', label: 'Reports', count: 4 }, { value: 'disabled', label: 'Disabled', disabled: true }]}>
         {(v) => <p className="text-sm text-slate-600">Content for the <strong>{v}</strong> tab. Use ← → Home End to move between tabs.</p>}</Tabs></Stage>
       <Grid cols="md:grid-cols-2">
-        <Stage label="Pills"><Tabs variant="pills" tabs={[{ value: 'a', label: 'Account' }, { value: 'b', label: 'Password' }, { value: 'c', label: 'Team' }]}>{(v) => <p className="text-sm text-slate-600">{v === 'a' ? 'Update your account details.' : v === 'b' ? 'Change your password.' : 'Manage team members.'}</p>}</Tabs></Stage>
-        <Stage label="Boxed"><Tabs variant="boxed" tabs={[{ value: 'm', label: 'Monthly' }, { value: 'y', label: 'Yearly' }]}>{(v) => <p className="text-sm text-slate-600">{v === 'm' ? 'Billed every month.' : 'Billed once a year — save 17%.'}</p>}</Tabs></Stage>
+        <Stage label="Pills"><Tabs label="Pill tabs" variant="pills" tabs={[{ value: 'a', label: 'Account' }, { value: 'b', label: 'Password' }, { value: 'c', label: 'Team' }]}>{(v) => <p className="text-sm text-slate-600">{v === 'a' ? 'Update your account details.' : v === 'b' ? 'Change your password.' : 'Manage team members.'}</p>}</Tabs></Stage>
+        <Stage label="Boxed"><Tabs label="Boxed tabs" variant="boxed" tabs={[{ value: 'm', label: 'Monthly' }, { value: 'y', label: 'Yearly' }]}>{(v) => <p className="text-sm text-slate-600">{v === 'm' ? 'Billed every month.' : 'Billed once a year — save 17%.'}</p>}</Tabs></Stage>
       </Grid>
     </Grid>
   )

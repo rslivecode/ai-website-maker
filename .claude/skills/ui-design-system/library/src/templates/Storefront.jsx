@@ -21,7 +21,7 @@ export default function Storefront() {
     <div className="bg-white">
       <TemplateBar current="storefront" />
       <S.StoreHeader sticky className="top-10" cartCount={count} onCart={() => go('cart')} />
-      <nav aria-label="Template views" className="border-b border-slate-100 bg-slate-50"><div ref={views} className="container-page relative flex gap-1 overflow-x-auto py-2 text-sm">{[['home', 'Home'], ['shop', 'Shop'], ['product', 'Product page'], ['cart', 'Cart'], ['checkout', 'Checkout']].map(([k, l]) => <button key={k} type="button" aria-current={view === k ? 'page' : undefined} onClick={() => go(k)} className={`whitespace-nowrap rounded-md px-3 py-1.5 font-medium ${view === k ? 'bg-white text-brand-700 shadow-xs ring-1 ring-slate-200' : 'text-slate-600 hover:bg-white'}`}>{l}</button>)}</div></nav>
+      <nav aria-label="Template views" className="border-b border-slate-100 bg-slate-50"><div ref={views} className="container-page scroll-none relative flex gap-1 overflow-x-auto py-2 text-sm">{[['home', 'Home'], ['shop', 'Shop'], ['product', 'Product page'], ['cart', 'Cart'], ['checkout', 'Checkout']].map(([k, l]) => <button key={k} type="button" aria-current={view === k ? 'page' : undefined} onClick={() => go(k)} className={`whitespace-nowrap rounded-md px-3 py-1.5 font-medium ${view === k ? 'bg-white text-brand-700 shadow-xs ring-1 ring-slate-200' : 'text-slate-600 hover:bg-white'}`}>{l}</button>)}</div></nav>
       <main>
         {view === 'home' && <>
           <S.StoreHero onShop={() => go('shop')} /><S.ServiceStrip /><S.ProductCategories /><S.FeaturedProducts onShop={() => go('shop')} onAdd={() => setCount((c) => c + 1)} />

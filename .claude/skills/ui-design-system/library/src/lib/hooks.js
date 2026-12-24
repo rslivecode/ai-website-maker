@@ -1,5 +1,18 @@
 import { useEffect, useLayoutEffect, useRef, useState, useId, useSyncExternalStore } from 'react'
 
+// Safari does not focus a button when it is clicked, so arrow keys and Escape would miss a menu or select that was just opened,
+// and a closed dialog could not hand focus back. Focus it before the click handlers run; other browsers have already done so.
+// Buttons that cancel mousedown (editor toolbars) ask to leave the focus where it is.
+if (typeof window !== 'undefined' && !window.__uiClickFocus) {
+  window.__uiClickFocus = true
+  let keep = false
+  window.addEventListener('mousedown', (e) => { keep = e.defaultPrevented })
+  window.addEventListener('click', (e) => {
+    const b = e.detail > 0 && !keep && e.target.closest?.('button')
+    if (b && !b.disabled && !b.contains(document.activeElement)) b.focus({ preventScroll: true })
+  }, true)
+}
+
 const noop = () => () => {}
 /** false on the server and while hydrating pre-rendered HTML, true afterwards: gate portals and other browser-only output with it. */
 export const useIsClient = () => useSyncExternalStore(noop, () => true, () => false)

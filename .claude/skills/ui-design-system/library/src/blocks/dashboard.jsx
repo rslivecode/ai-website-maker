@@ -207,7 +207,7 @@ export function SystemSettings() {
     <Card>
       <CardHeader><div><CardTitle>System settings</CardTitle><CardDescription>Platform-wide configuration.</CardDescription></div></CardHeader>
       <CardContent className="!pt-4">
-        <Tabs tabs={[{ value: 'general', label: 'General', icon: Settings }, { value: 'security', label: 'Security', icon: Shield }, { value: 'integrations', label: 'Integrations', icon: Key }]}>
+        <Tabs label="System settings" tabs={[{ value: 'general', label: 'General', icon: Settings }, { value: 'security', label: 'Security', icon: Shield }, { value: 'integrations', label: 'Integrations', icon: Key }]}>
           {(v) => v === 'general' ? (
             <div className="grid max-w-2xl gap-4"><Field label="Platform name"><Input defaultValue="Acme Platform" onChange={mark} /></Field><div className="grid gap-4 sm:grid-cols-2"><Field label="Default language"><DropSelect defaultValue="English" onChange={mark} options={['English', 'Spanish', 'German', 'French']} /></Field><Field label="Time zone"><DropSelect defaultValue="UTC" onChange={mark} options={['UTC', 'America/New_York', 'Europe/Berlin', 'Asia/Tokyo']} /></Field></div><Switch label="Maintenance mode" description="Show a maintenance page to visitors." onChange={mark} /></div>
           ) : v === 'security' ? (

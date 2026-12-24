@@ -108,7 +108,7 @@ function EditorDemo() {
   return (
     <Stage>
       <RichTextEditor value={html} onChange={setHtml} placeholder="Write a notice, blog post or product description…" maxLength={2000} />
-      <div className="mt-5"><Tabs tabs={[{ value: 'preview', label: 'Rendered preview' }, { value: 'html', label: 'HTML output' }]}>
+      <div className="mt-5"><Tabs label="Editor output" tabs={[{ value: 'preview', label: 'Rendered preview' }, { value: 'html', label: 'HTML output' }]}>
         {(v) => v === 'preview' ? <div className="rte-content rounded-lg border border-slate-200 p-4" dangerouslySetInnerHTML={{ __html: html }} /> : <pre className="max-h-56 overflow-auto rounded-lg bg-slate-900 p-4 font-mono text-xs text-slate-200 whitespace-pre-wrap">{html || '(empty)'}</pre>}
       </Tabs></div>
     </Stage>

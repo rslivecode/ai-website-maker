@@ -47,7 +47,7 @@ function ChoiceDemo() {
         <RadioGroup label="Plan" value={plan} onChange={setPlan} options={[{ value: 'free', label: 'Free', description: 'For personal projects' }, { value: 'pro', label: 'Pro', description: 'For growing teams' }, { value: 'ent', label: 'Enterprise', disabled: true, description: 'Contact sales' }]} />
         <RadioGroup label="Layout" orientation="horizontal" options={[{ value: 'a', label: 'Grid' }, { value: 'b', label: 'List' }, { value: 'c', label: 'Table' }]} />
       </div></Stage>
-      <Stage label="Radio cards"><RadioGroup cards defaultValue="monthly" options={[{ value: 'monthly', label: 'Monthly', description: '$29 / month' }, { value: 'yearly', label: 'Yearly', description: '$290 / year — save 17%' }]} /></Stage>
+      <Stage label="Radio cards"><RadioGroup label="Billing period" cards defaultValue="monthly" options={[{ value: 'monthly', label: 'Monthly', description: '$29 / month' }, { value: 'yearly', label: 'Yearly', description: '$290 / year — save 17%' }]} /></Stage>
     </Grid>
   )
 }
