@@ -104,11 +104,11 @@ export function RecentActivity({ items = activity, className }) {
 }
 
 /* ───────── Quick actions ───────── */
-export function QuickActions() {
+export function QuickActions({ className }) {
   const toast = useToast()
   const a = [[UserPlus, 'Invite user', 'Add a teammate'], [FileText, 'New invoice', 'Bill a customer'], [Upload, 'Import data', 'CSV or Excel'], [Package, 'Add product', 'List an item'], [Download, 'Export report', 'PDF or CSV'], [Settings, 'Preferences', 'Customize']]
   return (
-    <Card><CardHeader><div><CardTitle>Quick actions</CardTitle><CardDescription>Common tasks, one click away</CardDescription></div></CardHeader>
+    <Card className={className}><CardHeader><div><CardTitle>Quick actions</CardTitle><CardDescription>Common tasks, one click away</CardDescription></div></CardHeader>
       <CardContent><div className="grid grid-cols-2 gap-3 sm:grid-cols-3">{a.map(([I, t, d]) => <button key={t} type="button" onClick={() => toast({ variant: 'info', title: t })} className="group flex flex-col items-start rounded-lg border border-slate-200 p-4 text-left transition-colors hover:border-brand-300 hover:bg-brand-50/40"><span className="mb-3 flex h-9 w-9 items-center justify-center rounded-lg bg-brand-50 text-brand-600 transition-colors group-hover:bg-brand-600 group-hover:text-white"><I size={18} /></span><span className="text-sm font-semibold">{t}</span><span className="text-xs text-slate-500">{d}</span></button>)}</div></CardContent></Card>
   )
 }

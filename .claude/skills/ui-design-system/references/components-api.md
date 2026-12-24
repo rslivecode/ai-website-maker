@@ -276,7 +276,7 @@ function StatCard({ label, value, change, note = 'vs last week', icon: I, data, 
 function StatCards({ loading })
 function AnalyticsOverview()
 function RecentActivity({ items = activity, className })
-function QuickActions()
+function QuickActions({ className })
 function FilterToolbar({ onExport, onAdd })
 function OrdersTable()
 function UserManagement()

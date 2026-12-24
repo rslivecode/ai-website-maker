@@ -13,7 +13,7 @@ const Dashboard = () => (
     <D.Welcome />
     <D.StatCards />
     <D.AnalyticsOverview />
-    <div className="grid gap-6 xl:grid-cols-3"><D.RecentActivity className="xl:col-span-1" /><div className="xl:col-span-2"><D.QuickActions /></div></div>
+    <div className="grid gap-6 xl:grid-cols-3"><D.RecentActivity className="xl:col-span-1" /><D.QuickActions className="xl:col-span-2" /></div>
     <D.OrdersTable />
   </>
 )
