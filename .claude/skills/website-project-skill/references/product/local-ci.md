@@ -2,16 +2,14 @@
 
 No GitHub Actions and no pull requests. One script runs the whole pipeline locally. A git pre-push hook makes sure it passed before every push, so `main` on GitHub is always green. Production updates from `main` through the host's auto-deploy, or through one deploy script.
 
-The pipeline is built to be **fast and to find every failure in one run**. Browser tests (E2E) are by far the slowest step, so a phase runs only its own E2E specs plus one main flow per panel (`@smoke`); every E2E test of every panel runs once, in the Launch phase. After a failure only the failed tests run again.
+The pipeline is built to be **fast while building and complete before launch**. Browser tests (E2E) are by far the slowest step, so they never run during the build phases: each panel phase only writes them. The whole CI, with every browser test, Lighthouse and the load test, runs in the Launch phase, and after a failure only the failed tests run again.
 
 ```
-each task:  code + tests → npm run ci:quick (lint, unit, build, bundle budget; ~1-3 min)
-            → npm run e2e -- e2e/<spec this task touched>   (parallel, DB reset automatically)
-            → commit
-phase end:  npm run ci (once: quick steps + this phase's E2E specs + @smoke + audit)
-            → if it fails: fix ALL reported failures together → npm run ci:failed until green → done (no second npm run ci)
-launch:     npm run ci:launch (every E2E test + Lighthouse + load test) → same ci:failed loop
-push:       pre-push hook runs ci.mjs --verify: skips when CI already passed on this exact code, otherwise runs it
+every phase:  code + tests → npm run ci:quick after each task (lint, unit + API tests with coverage, build, bundle budget,
+              E2E specs load; ~1-3 min, no browser) → commit
+Launch only:  npm run ci:launch (once: quick steps + every E2E test + audit + Lighthouse + load test)
+              → if it fails: fix ALL reported failures together → npm run ci:failed until green → done (no second ci:launch)
+push:         pre-push hook runs ci.mjs --verify: before v1.0.0 it needs ci:quick on this code, after v1.0.0 it needs ci:launch
 GitHub main ──(host auto-deploy, or npm run deploy)──▶ production ──▶ npm run smoke -- <url>
 ```
 
@@ -21,7 +19,6 @@ GitHub main ──(host auto-deploy, or npm run deploy)──▶ production ─�
   "scripts": {
     "prepare": "git config core.hooksPath .githooks",
     "dev": "concurrently -n api,web \"npm run dev --prefix api\" \"npm run dev --prefix web\"",
-    "ci": "node scripts/ci.mjs",
     "ci:quick": "node scripts/ci.mjs --quick",
     "ci:launch": "node scripts/ci.mjs --launch",
     "ci:failed": "node scripts/ci.mjs --failed",
@@ -37,7 +34,7 @@ A host that doesn't auto-deploy (VPS, cPanel) also gets `"deploy": "node scripts
 Adapt the steps to the stack (D- decision), and keep the script names the same:
 | Stack | Change |
 |---|---|
-| Laravel API (TECH-01 = B) | `api` steps become `cd api && php vendor/bin/pint --test` (call PHP tools through `php`: `vendor/bin/…` alone fails in the Windows shell), `php artisan test --parallel` (Laravel creates one database per process, `app_test_test_1`, `app_test_test_2`…, so the test DB user needs CREATE DATABASE permission), `composer audit`; in `npm run ci` the API test step is `cd api && php artisan test --parallel --coverage --min=80` (see "Coverage gate"). E2E reset: `php artisan migrate:fresh --seed --force`; run `php artisan schema:dump` once the migrations settle, so the reset stays fast. The API config reads `DB_URL` (and `SANCTUM_STATEFUL_DOMAINS` / CORS for `127.0.0.1:4173` when `APP_ENV=e2e`). |
+| Laravel API (TECH-01 = B) | `api` steps become `cd api && php vendor/bin/pint --test` (call PHP tools through `php`: `vendor/bin/…` alone fails in the Windows shell), `php artisan test --parallel` (Laravel creates one database per process, `app_test_test_1`, `app_test_test_2`…, so the test DB user needs CREATE DATABASE permission), `composer audit`; with the coverage gate the API test step is `cd api && php artisan test --parallel --coverage --min=80` (see "Coverage gate"). E2E reset: `php artisan migrate:fresh --seed --force`; run `php artisan schema:dump` once the migrations settle, so the reset stays fast. The API config reads `DB_URL` (and `SANCTUM_STATEFUL_DOMAINS` / CORS for `127.0.0.1:4173` when `APP_ENV=e2e`). |
 | Supabase (TECH-01 = C) | no `api/`: `supabase/` holds migrations, RLS policies and edge functions; run `supabase start` locally, `supabase db reset` before tests and in the E2E global setup, and test RLS and RPCs with integration tests through `supabase-js`. There is one local database: drop `scripts/serve-api.mjs` and its webServer entry (the API is the running `supabase start` stack), point `TEST_DATABASE_URL` and `E2E_DATABASE_URL` at it, and run the API tests and E2E one after the other (never at the same time), since both reset it; the API test step runs without coverage (there is no service layer: the RLS and RPC tests are the check) |
 | No backend (content site) | drop every `api` step, the DB scripts, `scripts/serve-api.mjs`, the coverage gate and both database URL checks |
 
@@ -53,25 +50,23 @@ E2E data can never leak into API tests (and the other way round), and every E2E 
 ## `scripts/ci.mjs`
 Runs the steps in order, stops at the first failing step, and prints a summary table. Playwright reports **every** failing test of the run, not only the first.
 
-| Command | E2E tests it runs |
-|---|---|
-| `npm run ci` (phase end) | the spec files added or changed since the last `chore(PNN): phase done` commit, plus every `@smoke` test. No such commit yet (P01): all |
-| `npm run ci:launch` (Launch phase) | all |
-| `npm run ci:failed` (after either one failed) | only the tests that failed or did not get to run. If E2E had not started yet: the same set as the failed run. If E2E had passed and a later step failed: `@smoke` |
-| pre-push (`--verify`), only when the code changed after CI passed | the spec files changed since `origin/main`, plus `@smoke` |
+| Command | When | What it runs |
+|---|---|---|
+| `npm run ci:quick` | after every task, in every phase | the quick steps. No browser starts: `playwright test --list` only checks that the specs load |
+| `npm run ci:launch` | once, in the Launch phase | the quick steps, every E2E test, audit, Lighthouse, load test |
+| `npm run ci:failed` | after `ci:launch` failed | the quick steps (the fix changed code), only the E2E tests that failed or did not get to run (if E2E had passed and a later step failed: the `@smoke` tests), then the steps the failed run did not reach |
+| `ci.mjs --verify` | pre-push hook | nothing if this code already passed; before launch it runs the quick steps if needed; after launch it blocks the push until `ci:launch` passed |
 
-`e2e/global-settings.spec.js` runs in every one of them, because the other projects depend on it: keep it short.
-
-`ci:failed` still runs the quick steps (a few minutes), because the fix changed code, and it finishes what the failed run did not reach (audit; Lighthouse and the load test after `ci:launch`). When it passes, CI has passed. The state is in `.ci-state.json` (git-ignored), so running `npm run e2e -- <spec>` in between doesn't lose the list.
+There is no plain `npm run ci`. When `ci:failed` passes, the launch CI has passed. Its state is in `.ci-state.json` (git-ignored), so running `npm run e2e -- <spec>` in between doesn't lose the list. `e2e/global-settings.spec.js` runs in every E2E run, because the other projects depend on it: keep it short.
 ```js
 import { execSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync, readdirSync, mkdirSync, rmSync } from 'node:fs';
 if (existsSync('.env')) process.loadEnvFile('.env');   // Node 22+: the shell doesn't load .env, so load it here
 const has = (flag) => process.argv.includes(flag);
-const quick = has('--quick'), verify = has('--verify'), failedOnly = has('--failed');
+const verify = has('--verify'), failedOnly = has('--failed'), full = has('--launch') || failedOnly;   // default and --quick: quick steps
 const sh = (cmd, env = process.env) => execSync(cmd, { env, stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim();
-const STAMP = '.ci-pass';         // git-ignored: the tree hash CI last passed on
-const STATE = '.ci-state.json';   // git-ignored: { launch, base, rerun } of the last run that did not pass
+const STAMP = '.ci-pass';         // git-ignored: "<tree hash> quick|launch" of the last run that passed
+const STATE = '.ci-state.json';   // git-ignored: { rerun } of a launch CI that did not pass; rerun = failed test ids, null = E2E not run yet
 
 // Hash of the working tree exactly as git would commit it (tracked + untracked, .gitignore respected).
 function treeHash() {
@@ -79,90 +74,89 @@ function treeHash() {
   sh('git add -A', env);
   return sh('git write-tree', env);
 }
-// Pre-push: skip the run when it already passed on this code and only docs changed since.
-if (verify && existsSync(STAMP)) {
+// Did CI already pass on this code (only docs changed since)? A launch pass also counts as a quick pass.
+function passed(target, needLaunch) {
   try {
-    const stamp = readFileSync(STAMP, 'utf8').trim();
-    if (!/^[0-9a-f]{40,64}$/.test(stamp)) throw new Error('not a tree hash');   // an empty stamp would compare HEAD with itself
-    const changed = sh(`git diff --name-only ${stamp} HEAD`).split('\n').filter(Boolean);
-    if (changed.every((f) => f.startsWith('project-docs/') || /^[^/]+\.md$/.test(f))) {
-      console.log('CI already passed on this code (only docs changed since). Push allowed.');
-      process.exit(0);
-    }
-  } catch { /* unknown stamp: run CI */ }
+    const [hash, kind] = readFileSync(STAMP, 'utf8').trim().split(' ');
+    if (!/^[0-9a-f]{40,64}$/.test(hash) || (needLaunch && kind !== 'launch')) return false;
+    return sh(`git diff --name-only ${hash} ${target}`).split('\n').filter(Boolean)
+      .every((f) => f.startsWith('project-docs/') || /^[^/]+\.md$/.test(f));
+  } catch { return false; }   // no stamp or an unknown one
+}
+if (verify) {
+  const live = sh('git tag -l "v[0-9]*"') !== '';   // tagged at launch: from then on a push to main can change the live site
+  if (passed('HEAD', live)) { console.log('CI already passed on this code (only docs changed since). Push allowed.'); process.exit(0); }
+  if (live) { console.error('The site is live: run "npm run ci:launch" before this push.'); process.exit(1); }
 }
 
 for (const v of ['TEST_DATABASE_URL', 'E2E_DATABASE_URL']) {
   if (!process.env[v]) { console.error(`${v} is missing in .env. Tests never use the dev or production database.`); process.exit(1); }
 }
-const tree = quick ? null : treeHash();   // the code this run tests
+const tree = treeHash();   // the code this run tests
 
-// Which E2E tests run (table above). base = the commit the phase started from; rerun = failed test ids, null = E2E not run yet.
-const ref = (cmd) => { try { return sh(cmd) || null; } catch { return null; } };
 let state;
 if (failedOnly) {
-  if (!existsSync(STATE)) { console.error('No failed CI run to repeat. Run "npm run ci".'); process.exit(1); }
+  if (!existsSync(STATE)) { console.error('No failed launch CI to repeat. Run "npm run ci:launch".'); process.exit(1); }
   state = JSON.parse(readFileSync(STATE, 'utf8'));
-} else if (!quick) {
-  const base = verify ? ref('git rev-parse --verify --quiet origin/main') : ref('git log -1 --format=%H --grep="^chore(P[0-9]*): phase done"');
-  state = { launch: has('--launch'), base, rerun: null };
+} else if (full) {
+  state = { rerun: null };
   writeFileSync(STATE, JSON.stringify(state));
 }
-const launch = !!state?.launch;
 function e2eCommand() {
-  if (state.rerun?.length) {   // e2e/support/ci-reporter.js saved these ids; Playwright reads them from its last-run file
-    mkdirSync('test-results', { recursive: true });
-    writeFileSync('test-results/.last-run.json', JSON.stringify({ status: 'failed', failedTests: state.rerun }));
-    return 'npx playwright test --last-failed';
-  }
-  if (state.rerun) return 'npx playwright test --grep "@smoke"';   // E2E had passed, a later step failed
-  if (launch || !state.base) return 'npx playwright test';
-  const specs = sh(`git diff --name-only --diff-filter=d ${state.base} ${tree} -- e2e`).split('\n')
-    .filter((f) => /\.spec\.[jt]sx?$/.test(f)).map((f) => f.split('/').pop().replaceAll('.', '[.]'));
-  return `npx playwright test --grep "${['@smoke', ...specs].join('|')}"`;   // --grep also matches the file name
+  if (!state.rerun) return 'npx playwright test';
+  if (!state.rerun.length) return 'npx playwright test --grep "@smoke"';   // E2E had passed, a later step failed
+  // e2e/support/ci-reporter.js saved these ids; Playwright reads them from its last-run file.
+  mkdirSync('test-results', { recursive: true });
+  writeFileSync('test-results/.last-run.json', JSON.stringify({ status: 'failed', failedTests: state.rerun }));
+  return 'npx playwright test --last-failed';
 }
 // DATABASE_URL for a Node API, DB_URL for Laravel: without it, php artisan test would fall back to api/.env (app_dev).
 const test = { ...process.env, NODE_ENV: 'test', DATABASE_URL: process.env.TEST_DATABASE_URL, DB_URL: process.env.TEST_DATABASE_URL };
 // Never build with NODE_ENV=test: React would ship its development build. The build talks to the E2E API.
 const build = { ...process.env, NODE_ENV: 'production', VITE_API_URL: 'http://127.0.0.1:4100' };
 const e2e = { ...process.env, E2E_PREVIEW: '1' };   // E2E runs against the production build just made
-// Every run except --quick runs the API tests once, with the coverage gate (service layer >= 80%, quality-bar.md). Setup: "Coverage gate".
+// The API tests run with the coverage gate (service layer >= 80%, quality-bar.md). Setup: "Coverage gate".
 // The gate starts with the first service file: with nothing to measure (P01), PHPUnit's --min fails every run.
 const services = existsSync('api/artisan') ? 'api/app/Services' : 'api/src/services';
 const hasServices = existsSync(services) && readdirSync(services, { recursive: true }).some((f) => /\.(php|[jt]s)$/.test(f));
-const gate = !quick && hasServices;
-const apiTests = gate ? 'npm run coverage --prefix api' : 'npm test --prefix api';
+const apiTests = hasServices ? 'npm run coverage --prefix api' : 'npm test --prefix api';
 const steps = [
   ['lint', 'npm run lint --prefix web && npm run lint --prefix api', test],
-  [gate ? 'unit + integration + coverage (api)' : 'unit + integration (api)', apiTests, test],
+  [hasServices ? 'unit + integration + coverage (api)' : 'unit + integration (api)', apiTests, test],
   ['unit (web)', 'npm test --prefix web', test],
   ['build (web)', 'npm run build --prefix web', build],
   ['bundle budget', 'node scripts/bundle-budget.mjs', process.env],
-  ...(quick ? [] : [
+  ['e2e specs load (no browser)', 'npx playwright test --list', process.env],
+  ...(full ? [
     ['e2e + axe (desktop + mobile)', e2eCommand(), e2e],
     ['audit', 'npm audit --audit-level=high --prefix web && npm audit --audit-level=high --prefix api', test],
-  ]),
-  ...(launch ? [['lighthouse', 'npx @lhci/cli autorun', test], ['load test', 'node e2e/load.mjs', test]] : []),
+    ['lighthouse', 'npx @lhci/cli autorun', test],
+    ['load test', 'node e2e/load.mjs', test],
+  ] : []),
 ];
 const results = [];
 for (const [name, cmd, env] of steps) {
   const t = Date.now();
-  try { execSync(cmd, { stdio: 'inherit', env }); results.push([name, 'PASS', Date.now() - t]); }
-  catch { results.push([name, 'FAIL', Date.now() - t]); break; }
+  const stdio = cmd.endsWith('--list') ? ['ignore', 'pipe', 'inherit'] : 'inherit';   // the list itself is only noise
+  try { execSync(cmd, { stdio, env }); results.push([name, 'PASS', Date.now() - t]); }
+  catch (e) { if (e.stdout) console.log(String(e.stdout)); results.push([name, 'FAIL', Date.now() - t]); break; }
 }
 console.table(results.map(([step, result, ms]) => ({ step, result, seconds: (ms / 1000).toFixed(1) })));
 const failed = results.find((r) => r[1] === 'FAIL');
-if (failed?.[0].startsWith('e2e')) {
+if (failed?.[0].startsWith('e2e + axe')) {
   console.log('\nE2E failed. Read the WHOLE list above (or npx playwright show-report), group the failures by cause, fix them all,');
   console.log('check a fix with "npm run e2e -- <spec>".');
 }
-if (failed && !quick) console.log('\nAfter the fixes run "npm run ci:failed" until it passes. Do not run the whole CI again.');
-if (!failed && tree) { writeFileSync(STAMP, tree); rmSync(STATE, { force: true }); }
+if (failed && full) console.log('\nAfter the fixes run "npm run ci:failed" until it passes. Do not run ci:launch again.');
+if (!failed) {
+  if (full || !passed(tree, true)) writeFileSync(STAMP, `${tree} ${full ? 'launch' : 'quick'}`);   // a quick pass never replaces a launch pass on the same code
+  if (full) rmSync(STATE, { force: true });
+}
 process.exit(failed ? 1 : 0);
 ```
 
 ## `scripts/bundle-budget.mjs`
-Runs in `ci:quick` too, so an oversized bundle shows up in the task that caused it, not at the end of the phase.
+Runs in `ci:quick`, so an oversized bundle shows up in the task that caused it, not at the end of the phase.
 ```js
 // Initial JS (entry + modulepreload chunks of web/dist/index.html) ≤ 200 KB gzip; every lazy chunk ≤ 250 KB gzip.
 import { readFileSync, readdirSync } from 'node:fs';
@@ -182,10 +176,10 @@ if (total > INITIAL || big.length) {
 ```
 The budget holds because P01 sets it up that way: every logged-in panel layout is loaded with `React.lazy`, and heavy libraries (recharts, editors, maps) are imported only inside lazy routes. The public panel stays in the main chunk so pre-rendering works.
 
-## Coverage gate (every CI run except `ci:quick`)
-Service-layer line coverage ≥ 80% (`quality-bar.md`) is a CI check, not a hope. `npm run ci` runs the API tests once with coverage (no second run), before E2E, so a missing test fails in minutes; `ci:quick` runs them without coverage, and so does `npm run ci` until the first service file exists (P01 has none: PHPUnit's `--min` fails when there is nothing to measure). It measures the service layer only (the business rules), not controllers or config.
+## Coverage gate (in `ci:quick`)
+Service-layer line coverage ≥ 80% (`quality-bar.md`) is a CI check, not a hope. `ci:quick` runs the API tests once with coverage (no second run), so a missing test shows up in the task that caused it. Until the first service file exists they run without it (P01 has none: PHPUnit's `--min` fails when there is nothing to measure). It measures the service layer only (the business rules), not controllers or config.
 - Node API: `@vitest/coverage-v8`, a `"coverage": "vitest run --coverage"` script in `api/package.json`, and in `api/vitest.config.js`: `coverage: { provider: 'v8', include: ['src/services/**'], thresholds: { lines: 80 } }`.
-- Laravel: the PCOV extension (`php -m` lists `pcov`; Xdebug with `XDEBUG_MODE=coverage` also works, but slower), `phpunit.xml` with `<source><include><directory>app/Services</directory></include></source>`, and `php artisan test --parallel --coverage --min=80` as the API test step of `npm run ci`. Tested: 33% coverage fails the step, 100% passes, in the same time as a run without coverage. Keep at least one test in `tests/Unit` (or remove that suite from `phpunit.xml`): an empty suite makes a parallel coverage run crash.
+- Laravel: the PCOV extension (`php -m` lists `pcov`; Xdebug with `XDEBUG_MODE=coverage` also works, but slower), `phpunit.xml` with `<source><include><directory>app/Services</directory></include></source>`, and `php artisan test --parallel --coverage --min=80` as the API test step. Tested: 33% coverage fails the step, 100% passes, in the same time as a run without coverage. Keep at least one test in `tests/Unit` (or remove that suite from `phpunit.xml`): an empty suite makes a parallel coverage run crash.
 Never lower the threshold or widen the exclude list to make it pass: write the missing tests.
 
 ## `.githooks/pre-push`
@@ -195,7 +189,7 @@ branch=$(git rev-parse --abbrev-ref HEAD)
 if [ "$branch" != "main" ]; then echo "Only main is pushed in this project."; exit 1; fi
 node scripts/ci.mjs --verify || { echo "Local CI failed: push blocked."; exit 1; }
 ```
-Make it executable (`git update-index --chmod=+x .githooks/pre-push`). `npm install` runs `prepare`, which activates the hook. `--verify` skips the run only when the last `npm run ci`, `ci:launch` or `ci:failed` passed on exactly the code being pushed (a later commit that changes only `project-docs/` or root `*.md` files is allowed); any code change runs CI again.
+Make it executable (`git update-index --chmod=+x .githooks/pre-push`). `npm install` runs `prepare`, which activates the hook. `--verify` lets the push through when CI passed on exactly the code being pushed (a later commit that changes only `project-docs/` or root `*.md` files is allowed). Before launch `ci:quick` is enough, and the hook runs it itself if the code changed since. Once a `v*` tag exists the site is live and a push can change it, so the hook asks for `npm run ci:launch`.
 
 `.gitattributes` in the project root contains `* text=auto eol=lf`. Without it, Git on Windows can check the hook out with CRLF line endings, and `sh` then fails on it with a syntax error.
 
@@ -279,7 +273,7 @@ export default defineConfig({
   timeout: 30_000,
   expect: { timeout: 10_000 },     // under parallel load a toast or a reload can take more than 5 s
   // actionTimeout: a wrong locator fails in 10 s instead of hanging for the whole 30 s test timeout.
-  // ci-reporter saves the failed tests for "npm run ci:failed"; only CI runs use it.
+  // ci-reporter saves the failed tests for "npm run ci:failed"; only the launch CI uses it.
   reporter: [['list'], ['html', { open: 'never' }], ...(preview ? [['./e2e/support/ci-reporter.js']] : [])],
   use: { baseURL: 'http://127.0.0.1:4173', actionTimeout: 10_000, navigationTimeout: 15_000, trace: 'retain-on-failure', screenshot: 'only-on-failure' },
   projects: [
@@ -440,18 +434,18 @@ export { expect };
 - **Focus:** use `fill()` for inputs. A keyboard-only test checks `await expect(el).toBeFocused()` before it presses keys.
 - **Clean console.** The `page` fixture fails a test on any console error or uncaught exception. Fix the cause. Only a deliberate error is allowed, with `test.use({ allowedConsoleErrors: [/message/] })` in that spec.
 - **Tags:** every FLOW happy path and each panel's `e2e/responsive-<panel>.spec.js` (every route at 375 px: no horizontal scroll, mobile navigation opens, axe) get `{ tag: '@mobile' }` and run on the phone viewport only. Everything else (validation, permission, CRUD) runs on desktop only. No test runs in both.
-- **`@smoke`:** exactly one test per panel, its main flow (a FLOW happy path: `{ tag: ['@mobile', '@smoke'] }`), gets `@smoke`. These run at the end of every phase to catch a phase that breaks an earlier panel, so keep them few and fast. P01 tags the panel shell tests; the panel phase moves the tag to the panel's main flow.
-- **Shared code:** a task that changes something an earlier panel uses (an API response, a shared component, the seed) also runs that panel's specs once with `npm run e2e -- <specs>`; the phase-end CI covers other panels only with `@smoke`.
+- **`@smoke`:** exactly one test per panel, its main flow (a FLOW happy path: `{ tag: ['@mobile', '@smoke'] }`), gets `@smoke`. `ci:failed` runs only these when E2E had already passed and a later step (audit, Lighthouse, load test) needed a code fix. P01 tags the panel shell tests; the panel phase moves the tag to the panel's main flow.
+- **Written in the panel phase, run in the Launch phase.** The agent that builds a screen knows it best, so it writes the specs with it, but doesn't run them. That makes these rules more important, not less: a careless spec costs time in the Launch phase. When a later phase changes a screen or an API response, it also updates the specs that cover it.
 - **While a failed run is open,** don't rename or delete its failed tests: `ci:failed` finds them by their title and file.
-- **Proof of stability:** a new or changed spec passes `npm run e2e -- <spec> --repeat-each=3` before its task is committed.
-- **Speed target:** the E2E step of `npm run ci` stays under about 5 minutes, and of `npm run ci:launch` under about 15. If it grows past that, open the HTML report, sort by duration, and move slow UI setup to the `api` fixture.
+- **Timing failures** (Launch phase): fix the wait, never raise a timeout blindly, and prove that one spec with `npm run e2e -- <spec> --repeat-each=3`. Don't repeat specs that didn't fail.
+- **Speed target:** the E2E step of `npm run ci:launch` stays under about 15 minutes. If it grows past that, open the HTML report, sort by duration, and move slow UI setup to the `api` fixture.
 
 ## `playwright` essentials (kept from the plan)
 - Every spec file is named after its FLOW (`e2e/flow-003-book-tutor.spec.js`). Test names start with the TC ID.
 - `@axe-core/playwright` on every route a phase builds: fail on `serious` and `critical` violations.
 
 ## `lighthouserc.cjs` (created in P01; each panel phase adds its routes)
-Needs `@lhci/cli` and `puppeteer` (install with `PUPPETEER_SKIP_DOWNLOAD=1`: Lighthouse uses the Chromium Playwright already installed, so no separate Chrome is needed). It runs on the build from the CI build step and on the `app_e2e` data of the last E2E run: on its own, run `npm run ci:quick` (its build talks to the E2E API) and `npm run e2e -- <one spec>` (it resets and seeds the database) first. Runs in `npm run ci:launch` and in a panel phase's Lighthouse box (`npx @lhci/cli autorun`), never in the pre-push hook.
+Needs `@lhci/cli` and `puppeteer` (install with `PUPPETEER_SKIP_DOWNLOAD=1`: Lighthouse uses the Chromium Playwright already installed, so no separate Chrome is needed). It runs on the build from the CI build step and on the `app_e2e` data of the last E2E run: on its own, run `npm run ci:quick` (its build talks to the E2E API) and `npm run e2e -- <one spec>` (it resets and seeds the database) first. Runs only in `npm run ci:launch`; to re-check one page after a fix in the Launch phase, run `npx @lhci/cli autorun`.
 ```js
 // Lighthouse CI as described in local-ci.md: API on :4100 (app_e2e) + vite preview on :4173 (the CI build).
 // Each panel phase adds its key routes here.
@@ -495,7 +489,7 @@ module.exports = async (browser, { url }) => {
   await page.close();
 };
 ```
-`numberOfRuns: 1` keeps a panel phase fast; the Launch phase may set 3 for the launch report. Assertions follow `quality-bar.md`; a missing meta description or `robots.txt` fails SEO, so the public panel must add both.
+`numberOfRuns: 1` keeps it fast; set 3 (the median counts) only if a score sits right at its limit. Assertions follow `quality-bar.md`; a missing meta description or `robots.txt` fails SEO, so the public panel must add both.
 
 ## `e2e/load.mjs` (Launch phase, in `ci:launch`)
 Starts the E2E API itself (no Playwright server runs at this point), waits for `/health`, measures every endpoint of the performance NFRs, and always stops the server. autocannon reports p90 and p97.5 but no p95, so the script records each response time and computes p95 itself. It signs in with the session the E2E run saved (`e2e/.auth/member.json`), so `ci:launch` runs E2E first. Replace the three example endpoints with the project's NFR endpoints and targets (`quality-bar.md`: reads < 500 ms, writes < 800 ms).
@@ -607,7 +601,7 @@ local(`node scripts/smoke.mjs ${url}`);   // 3. smoke test; if it fails, roll ba
 
 ## Rules
 - Tests never touch the production or dev DB. API tests use `app_test`, E2E uses `app_e2e`; both are reset by the test runs.
-- `npm run ci` runs once at the end of a phase. After a failure: fix everything, check with `npm run e2e -- <spec>`, then `npm run ci:failed`. Never run the whole CI again for a fix.
+- Build phases run `npm run ci:quick` only: no browser test, no Lighthouse, no load test. `npm run ci:launch` runs once, in the Launch phase. After a failure: fix everything, check with `npm run e2e -- <spec>`, then `npm run ci:failed`.
 - Every E2E test of every panel must pass in `npm run ci:launch` before a production deploy.
 - Never `git push --no-verify`, never force-push, never push another branch, never edit or create `.ci-pass` or `.ci-state.json` by hand.
 - Secrets live in `.env` (local) and in the host's settings (production), never in the repo.

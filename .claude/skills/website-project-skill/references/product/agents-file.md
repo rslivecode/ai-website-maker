@@ -20,9 +20,9 @@ The skill writes these two files in the project root at the prompts step, before
 
 ## How to work
 - Keep working until every "Done when" box of the phase is true. Don't stop between tasks to ask "shall I continue?".
-- Loop for every task: write the code and its tests → `npm run ci:quick` → `npm run e2e -- <the specs this task added or changed>` → fix → commit → next task. Don't run `npm run ci` inside the loop. If the task changed something an earlier panel uses (API response, shared component, seed), run that panel's specs too.
-- At the end of the phase run `npm run ci` once (browser tests: this phase's specs + one `@smoke` flow per panel; every test runs in the Launch phase with `npm run ci:launch`). If it fails, fix **all** reported failures before re-running anything (one cause often fails many tests: leftover data, a shared setting, a seed change), check them with `npm run e2e -- <spec>`, then run `npm run ci:failed` until it passes. Then CI has passed: never run the whole `npm run ci` again for a fix.
-- E2E tests follow "Rules for every E2E test" in `.claude/skills/website-project-skill/references/product/local-ci.md`. In short: import `test` from `e2e/support/test.js`; every written value comes from `unique()` and is removed with `cleanup()`; seed rows are read-only; a test that signs out or edits a user uses its own user; site-wide settings change only in `e2e/global-settings.spec.js`; preconditions through the `api` fixture (it acts as the page's own user; a failed cleanup fails the test); `getByRole`/`getByLabel` with `exact: true`; web-first assertions only, never `waitForTimeout`; a console error fails the test; a new spec passes `--repeat-each=3`.
+- Loop for every task: write the code and its tests → `npm run ci:quick` → fix → commit → next task.
+- **Browser tests (Playwright), Lighthouse, the load test and `npm run ci:launch` run only in the Launch phase.** Every other phase writes its E2E specs but doesn't run them, not even one. In the Launch phase run `npm run ci:launch` once; if it fails, fix **all** reported failures together (one cause often fails many tests), check them with `npm run e2e -- <spec>`, then run `npm run ci:failed` until it passes. Never run the whole `ci:launch` again for a fix.
+- E2E tests follow "Rules for every E2E test" in `.claude/skills/website-project-skill/references/product/local-ci.md`. In short: import `test` from `e2e/support/test.js`; every written value comes from `unique()` and is removed with `cleanup()`; seed rows are read-only; a test that signs out or edits a user uses its own user; site-wide settings change only in `e2e/global-settings.spec.js`; preconditions through the `api` fixture (it acts as the page's own user; a failed cleanup fails the test); `getByRole`/`getByLabel` with `exact: true`; web-first assertions only, never `waitForTimeout`; a console error fails the test.
 - Never weaken, skip or delete a test to make it pass. Fix the code.
 - When the docs are ambiguous, choose the option that matches the docs best, record it in `project-docs/02-prd.md` Appendix A as a new `D-` row (reason: "agent default"), and continue.
 - If your context is about to run out: commit what works, write "Stopped mid-phase" in STATUS.md, commit, and tell the user to paste the "Continue building" line from README.md in a new session.
@@ -38,7 +38,7 @@ Write anything you're waiting for under "Waiting for the Owner" in STATUS.md, th
 ## Git and testing
 - Only the `main` branch. No other branches, no pull requests, no GitHub Actions. All checks run locally.
 - Commit after each finished task: `feat(P04): parent booking screens — FR-005, US-007` (Conventional Commits + phase + IDs).
-- At the end of a phase: `npm run ci` (or `npm run ci:failed` after it) passes → update STATUS.md → commit → `git push origin main` (only if `origin` exists). The pre-push hook checks that CI passed on this code and runs it only if the code changed since. Never use `--no-verify`, force-push or touch `.ci-pass` / `.ci-state.json`.
+- At the end of a phase: `npm run ci:quick` passes (Launch phase: `npm run ci:launch`) → update STATUS.md → commit → `git push origin main` (only if `origin` exists). The pre-push hook checks that it passed on this code. After launch (a `v*` tag exists) the hook needs `ci:launch`: then commit each phase but push only after the last new phase has passed it. Never use `--no-verify`, force-push or touch `.ci-pass` / `.ci-state.json`.
 
 ## Project facts
 | | |
@@ -54,11 +54,10 @@ Write anything you're waiting for under "Waiting for the Owner" in STATUS.md, th
 |---|---|
 | Install (also sets up git hooks) | `npm install` |
 | Dev (web + api) | `npm run dev` |
-| Quick check (lint, unit + integration, build, bundle budget) | `npm run ci:quick` |
-| E2E for one spec (fresh E2E DB) | `npm run e2e -- e2e/<spec>.spec.js` |
-| Local CI, once per phase (quick steps + this phase's E2E specs + `@smoke` + audit) | `npm run ci` |
-| After a failed CI run: quick steps + only the failed E2E tests + the steps not reached | `npm run ci:failed` |
-| Launch checks (CI with every E2E test + Lighthouse + load test) | `npm run ci:launch` |
+| Quick check, the only one in build phases (lint, unit + API tests + coverage, build, bundle budget, E2E specs load) | `npm run ci:quick` |
+| Launch phase, once: quick check + every E2E test + audit + Lighthouse + load test | `npm run ci:launch` |
+| Launch phase, after a failure: quick check + only the failed E2E tests + the steps not reached | `npm run ci:failed` |
+| Launch phase, one spec while fixing (fresh E2E DB) | `npm run e2e -- e2e/<spec>.spec.js` |
 | DB migrate / seed | `npm run db:migrate` / `npm run db:seed` |
 | Smoke test a URL | `npm run smoke -- <url>` |
 | Deploy (only if the host doesn't auto-deploy) | `npm run deploy` |

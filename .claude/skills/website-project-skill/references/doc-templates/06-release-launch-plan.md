@@ -11,12 +11,10 @@ Lead: DevOps & Security · With: QA · Uses: `product/local-ci.md`, `product/qua
 
 ## 2. Local CI and deploy
 | Stage | Trigger | Steps | Blocks |
-| Quick check | every task | `npm run ci:quick`: lint → unit + integration → build → bundle budget | next task |
-| Spec check | every task with E2E | `npm run e2e -- <spec>` (parallel, fresh `app_e2e`) | the commit |
-| Phase CI | once at the end of every phase | `npm run ci`: quick steps → e2e + axe (this phase's specs + one `@smoke` flow per panel) → audit | the phase |
-| Launch CI | Launch phase | `npm run ci:launch`: quick steps → every E2E test → audit → Lighthouse → load test | the production deploy |
-| After a failure | a failed phase or launch CI | `npm run ci:failed`: quick steps → only the failed E2E tests → the steps not reached | the phase or the deploy |
-| Pre-push | git pre-push hook | `ci.mjs --verify`: passes at once if CI passed on this exact code (docs-only commits allowed), else runs it | the push |
+| Quick check | every task, in every phase | `npm run ci:quick`: lint → unit + integration + coverage → build → bundle budget → E2E specs load (no browser) | next task, the phase |
+| Launch CI | once, in the Launch phase | `npm run ci:launch`: quick steps → every E2E test + axe → audit → Lighthouse → load test | the production deploy |
+| After a launch CI failure | Launch phase | `npm run ci:failed`: quick steps → only the failed E2E tests → the steps not reached | the production deploy |
+| Pre-push | git pre-push hook | `ci.mjs --verify`: before v1.0.0 needs `ci:quick` on this code, after v1.0.0 needs `ci:launch` | the push |
 | Deploy production | push to `main` after launch approval | <host auto-deploy, or `npm run deploy`>: backup DB → migrate → deploy → `npm run smoke -- <url>` | — |
 <Name the actual host and how it deploys (D-0xx). Before the Owner approves the first deploy, production is not connected.>
 

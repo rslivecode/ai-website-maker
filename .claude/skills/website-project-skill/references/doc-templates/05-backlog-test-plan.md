@@ -23,7 +23,7 @@ Lead: QA · With: Frontend, Backend · Every story and test traces to PRD IDs.
 ## Part B — Test plan
 
 ### B1. Strategy
-| Level | Tool | Scope | Runs in (`npm run ci` step) |
+| Level | Tool | Scope | Runs in (`ci:quick`: every phase; `ci:launch`: Launch phase) |
 <From roles/qa.md, adjusted to the chosen stack (D- IDs).>
 
 ### B2. Test cases
@@ -32,8 +32,8 @@ Lead: QA · With: Frontend, Backend · Every story and test traces to PRD IDs.
 | TC-0xx | NFR-001 | Perf | local production build, seeded | `e2e/load.mjs`: 10 connections (TECH-08 = A), 20 s on GET /tutors → p95 < 500 ms, 0 failed requests | Y |
 
 ### B3. Entry / exit criteria
-- Entry: the phase's code is committed, seed data loaded, `npm run ci` runs.
-- Exit (per phase): every TC of the phase passes in `npm run ci`. Exit (launch): 100% Must TCs of every panel pass in `npm run ci:launch`; 0 open Critical/High; launch report complete.
+- Entry: the phase's code is committed, seed data loaded, `npm run ci:quick` runs.
+- Exit (per phase): every unit, component and API TC of the phase passes in `npm run ci:quick`, and its E2E specs are written. Exit (launch): 100% Must TCs of every panel pass in `npm run ci:launch`; 0 open Critical/High; launch report complete.
 
 ### B4. Defect severity
 | Severity | Definition | Fix before launch? |

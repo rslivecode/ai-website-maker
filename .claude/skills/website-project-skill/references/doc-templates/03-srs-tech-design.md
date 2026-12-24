@@ -14,8 +14,8 @@ Lead: Architect · With: Backend, DevOps & Security · Uses: `product/folder-str
 ## 2. Environments
 | Env | Web URL | API URL | DB | How it runs |
 | local dev | localhost:5173 | localhost:4000 | docker/local `app_dev` | `npm run dev` |
-| API tests | — | — | `app_test`, reset by the test runner | `npm run ci:quick` / `npm run ci` |
-| E2E (local CI) | 127.0.0.1:4173 (preview build in `npm run ci`, Vite dev in `npm run e2e`) | 127.0.0.1:4100 (`scripts/serve-api.mjs`) | `app_e2e`, migrate:fresh + seed on every E2E run | `npm run e2e`, `npm run ci` (the pre-push hook checks it passed) |
+| API tests | — | — | `app_test`, reset by the test runner | `npm run ci:quick` |
+| E2E (local CI) | 127.0.0.1:4173 (preview build in `npm run ci:launch`, Vite dev in `npm run e2e`) | 127.0.0.1:4100 (`scripts/serve-api.mjs`) | `app_e2e`, migrate:fresh + seed on every E2E run | `npm run ci:launch`, `npm run e2e` (Launch phase only) |
 | production | … | … | separate managed DB | auto-deploy on push to `main`, or `npm run deploy` (see doc 06) |
 <No staging by default. Add one only if the Owner asked (D-0xx).>
 

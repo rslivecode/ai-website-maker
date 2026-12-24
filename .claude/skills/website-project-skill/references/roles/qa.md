@@ -13,7 +13,7 @@
 |---|---|---|
 | Unit | Vitest (web), Vitest/Jest or PHPUnit (api) | services, utils, validation |
 | API integration | Supertest or HTTP tests against a test DB | every API-: happy path, validation, auth |
-| E2E | Playwright, parallel (projects from `product/local-ci.md`): `global` (site-wide settings spec) runs first; `desktop` (Desktop Chrome) runs every other spec; `mobile` (Pixel 7) runs the `@mobile` tests (each panel's responsive spec + every FLOW happy path), which don't run on desktop again. A phase runs its own specs + one `@smoke` flow per panel; the Launch phase runs all | every primary FLOW- |
+| E2E | Playwright, parallel (projects from `product/local-ci.md`): `global` (site-wide settings spec) runs first; `desktop` (Desktop Chrome) runs every other spec; `mobile` (Pixel 7) runs the `@mobile` tests (each panel's responsive spec + every FLOW happy path), which don't run on desktop again. Specs are written in the panel phases and run only in the Launch phase | every primary FLOW- |
 | Accessibility | @axe-core/playwright on key SCR- | NFR a11y |
 | Performance | Lighthouse CI on key pages, plus a simple load script | NFR perf |
 

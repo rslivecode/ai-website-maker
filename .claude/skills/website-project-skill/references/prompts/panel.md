@@ -37,7 +37,7 @@ TASKS
    const root = document.getElementById('root'); const app = <App />;
    if (root.dataset.prerendered === location.pathname) hydrateRoot(root, app); else { root.textContent = ''; createRoot(root).render(app) }
    Library components render on the server (portals and the theme wait for the browser), so pre-rendering needs no stubs.}}
-6. Tests named with their TC ID: component tests for {{key components/hooks}}; Playwright E2E for {{FLOW IDs}} that follow "Rules for every E2E test" in local-ci.md (own unique data with cleanup, saved seed sessions, setup through the api fixture, site-wide settings only in e2e/global-settings.spec.js); e2e/responsive-{{panel slug}}.spec.js with every route of this panel at 375 px and its axe check, tagged @mobile together with each FLOW happy path (@mobile tests run on the phone viewport only, all others on desktop only). Tag this panel's main flow @smoke as well and remove @smoke from its P01 shell test: exactly one @smoke test per panel{{; part 2 keeps the one from part 1}}. If you change something an earlier panel uses, run that panel's specs too. While working, run only the specs you touch (npm run e2e -- <spec>). Add this panel's key routes to lighthouserc.cjs.{{ The panel that builds /login: fill ROLES in e2e/global-setup.js with one entry per seed role, so later specs can use the saved sessions.}}
+6. Tests named with their TC ID: component tests for {{key components/hooks}}; Playwright E2E specs for {{FLOW IDs}}, written now but run only in the Launch phase, that follow "Rules for every E2E test" in local-ci.md (own unique data with cleanup, saved seed sessions, setup through the api fixture, site-wide settings only in e2e/global-settings.spec.js); e2e/responsive-{{panel slug}}.spec.js with every route of this panel at 375 px and its axe check, tagged @mobile together with each FLOW happy path (@mobile tests run on the phone viewport only, all others on desktop only). Tag this panel's main flow @smoke as well and remove @smoke from its P01 shell test: exactly one @smoke test per panel{{; part 2 keeps the one from part 1}}. If you change something an earlier panel uses, update that panel's specs too. Don't run Playwright or Lighthouse in this phase; npm run ci:quick checks that the specs load. Add this panel's key routes to lighthouserc.cjs.{{ The panel that builds /login: fill ROLES in e2e/global-setup.js with one entry per seed role, so later specs can use the saved sessions.}}
 
 RULES
 - Library first, tokens only, lucide icons only. Light and dark mode both work.
@@ -46,13 +46,11 @@ RULES
 
 DONE WHEN (every box needs evidence)
 [ ] Every SCR above is reachable at its route with real API data; web/src has no data/sample.js and nothing imports it (git grep "data/sample" -- web/src finds nothing).
-[ ] Every FLOW above can be completed with the keyboard only, within its step target.
-[ ] No horizontal scroll at 375, 768 and 1280 px; dark mode has no white boxes or unreadable text; 0 console errors.
-[ ] axe: 0 serious or critical violations on every route of this panel.
-[ ] {{Public panel: Lighthouse mobile (npm run ci:quick and npm run e2e -- <one spec of this phase>, then npx @lhci/cli autorun) on {{key routes}} — Performance ≥ 90, Accessibility ≥ 95, Best Practices ≥ 90, SEO ≥ 90. Logged-in panels: Performance ≥ 85, Accessibility ≥ 95.}}
+[ ] Every screen was opened once in npm run dev and its main action works, at 375 px and at desktop width, in light and dark mode. This is one look at the running panel, not a test run.
+[ ] The code is built for the Launch checks: every control reachable by keyboard and labelled, no fixed widths that overflow at 375, 768 or 1280 px, theme tokens only.
 [ ] {{Public panel: the built HTML of every indexable route (web/dist/<route>/index.html) already contains its title, meta description and og:title.}}
-[ ] Tests exist and pass for {{TC IDs}}; every E2E spec of this phase passes npm run e2e -- <spec> --repeat-each=3 (no flaky test) and contains no waitForTimeout.
-[ ] npm run ci passes.
+[ ] Component tests exist and pass; E2E specs exist for {{E2E TC IDs}} and every route is in e2e/responsive-{{panel slug}}.spec.js with its axe check (listed by npx playwright test --list, no waitForTimeout). The Launch phase runs them.
+[ ] npm run ci:quick passes.
 
 {{closing from common.md}}
 ```

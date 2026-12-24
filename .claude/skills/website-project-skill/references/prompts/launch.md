@@ -22,13 +22,14 @@ READ FIRST
 - .claude/skills/website-project-skill/references/product/launch-report.md
 
 TASKS
-1. This is the first run of every panel's E2E tests together, so expect failures from later phases that changed shared code: fix the code, not the test. Cross-panel E2E not yet covered: {{FLOW IDs}}, following "Rules for every E2E test" in local-ci.md (each passes --repeat-each=3). Every Must TC is automated and passes.
-2. Performance: install autocannon, then e2e/load.mjs exactly as in local-ci.md (it starts and stops its own API server, signs in with the saved E2E session and computes p95 itself) for {{endpoints}} per {{NFR IDs}} against the local production build with seed data; make sure lighthouserc.cjs covers {{routes}}. Both run in npm run ci:launch (local-ci.md), not in the pre-push hook.
+1. Run npx playwright install chromium. Write the cross-panel E2E specs that are still missing: {{FLOW IDs}}, following "Rules for every E2E test" in local-ci.md. Every Must TC is automated. Don't run the suite yet.
+2. Performance: install autocannon, then e2e/load.mjs exactly as in local-ci.md (it starts and stops its own API server, signs in with the saved E2E session and computes p95 itself) for {{endpoints}} per {{NFR IDs}} against the local production build with seed data; make sure lighthouserc.cjs covers {{routes}}. Both run in npm run ci:launch (local-ci.md).
 3. Security: headers (HSTS, CSP baseline, X-Content-Type-Options, Referrer-Policy), CORS allow-list, cookie flags, rate limits; check with curl -I. Re-run npm audit.
 4. Production setup for {{host, D-0xx}} as in doc 06 §2–§4. Everything that needs an account, a payment, a domain or a secret goes under "Waiting for the Owner" with exact click-by-click steps, and you STOP and ask before the first production deploy. If the host doesn't auto-deploy (VPS, cPanel), create scripts/deploy.mjs and the "deploy" script in package.json exactly as in local-ci.md, add DEPLOY_SSH, DEPLOY_PATH, DEPLOY_URL, DEPLOY_API_URL and DEPLOY_BACKUP_CMD to .env.example, and list the server setup under "Waiting for the Owner".
-5. After my "yes": deploy (push to main, or npm run deploy), run npm run smoke -- {{production URL}}, tag v1.0.0 and push the tag.
-6. Operations: free uptime check on / and /api/v1/health, free-tier error tracking on web and api, daily DB backup plus one restore test, one rollback rehearsal as in doc 06 §5. Steps only the Owner can do go under "Waiting for the Owner".
-7. Write project-docs/launch-report.md from launch-report.md: every AC and NFR with target, actual, pass/fail and evidence.
+5. Launch CI: when tasks 1-4 are finished and committed, run npm run ci:launch once. The browser tests of all panels run here for the first time, so expect a long failure list. Read all of it, group it by cause (sign-in or seed setup, a shared component, a changed text, timing), fix each cause everywhere, check with npm run e2e -- <spec>, commit, then run npm run ci:failed. Repeat with ci:failed only, never the whole ci:launch, until it passes. If a test is right, fix the code; if a spec has a wrong locator or wait, fix the spec without weakening what it checks. No deploy before this passes.
+6. After my "yes": deploy (push to main, or npm run deploy), run npm run smoke -- {{production URL}}, tag v1.0.0 and push the tag.
+7. Operations: free uptime check on / and /api/v1/health, free-tier error tracking on web and api, daily DB backup plus one restore test, one rollback rehearsal as in doc 06 §5. Steps only the Owner can do go under "Waiting for the Owner".
+8. Write project-docs/launch-report.md from launch-report.md: every AC and NFR with target, actual, pass/fail and evidence.
 
 RULES
 - Never weaken a test. A failure means fix the code, or log a defect with its severity in the launch report.
