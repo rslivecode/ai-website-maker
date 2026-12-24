@@ -1,9 +1,10 @@
-import { useState, useRef, useId } from 'react'
+import { useState, useRef, useId, useEffect } from 'react'
+import { createPortal } from 'react-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { ChevronLeft, ChevronRight, Calendar as CalIcon, Clock, ArrowRight } from 'lucide-react'
 import { cn } from '../lib/cn.js'
-import { useOutside, useEscape, useControlled, useAutoPlace } from '../lib/hooks.js'
-import { addDays, addMonths, monthGrid, monthLabel, sameDay, sameMonth, startOfDay, startOfMonth, WEEKDAYS, fmtShort, weeksOf, dayLabel } from '../lib/date.js'
+import { useOutside, useControlled, usePopup, trapTab, useIsClient } from '../lib/hooks.js'
+import { addDays, addMonths, monthGrid, monthLabel, sameDay, sameMonth, startOfDay, startOfMonth, WEEKDAYS, fmtShort, weeksOf, dayLabel, isoDate } from '../lib/date.js'
 import { Button } from './base.jsx'
 import { Select } from './forms.jsx'
 
@@ -32,7 +33,7 @@ function Month({ month, range, hover, onPick, onHover, min, max, focus, setFocus
             return (
               <div key={d.toISOString()} role="gridcell" className={cn('relative flex h-9 items-center justify-center', mid && 'bg-brand-50', isFrom && end && !sameDay(from, end) && 'rounded-l-full bg-brand-50', isTo && from && !sameDay(from, end) && 'rounded-r-full bg-brand-50')}>
                 {out ? null : (
-                  <button type="button" disabled={dis} tabIndex={sameDay(d, focus) ? 0 : -1} aria-label={dayLabel(d)} aria-pressed={isFrom || isTo}
+                  <button type="button" data-day={isoDate(d)} disabled={dis} tabIndex={sameDay(d, focus) ? 0 : -1} aria-label={dayLabel(d)} aria-pressed={isFrom || isTo}
                     onClick={() => { onPick(d); setFocus(d) }} onMouseEnter={() => onHover(d)} onFocus={() => onHover(d)}
                     className={cn('flex h-9 w-9 items-center justify-center rounded-full text-sm tabular-nums transition-colors disabled:opacity-30',
                       isFrom || isTo ? 'bg-brand-600 font-semibold text-white' : mid ? 'text-brand-700 hover:bg-brand-100' : 'text-slate-700 hover:bg-slate-100',
@@ -67,27 +68,44 @@ export function DateRangePicker({ value, defaultValue, onChange, placeholder = '
   const [hover, setHover] = useState(null)
   const [month, setMonth] = useState(() => startOfMonth(v.from || new Date()))
   const [focus, setFocus] = useState(v.from || new Date())
-  const ref = useRef(); const id = useId()
-  const place = useAutoPlace(open)
-  useOutside(ref, () => setOpen(false), open); useEscape(() => setOpen(false), open)
-  const toggle = () => { if (!open) { setDraft(v); setMonth(startOfMonth(v.from || new Date())) } setOpen(!open) }
+  const ref = useRef(); const btn = useRef(); const id = useId(); const client = useIsClient()
+  const place = usePopup(ref, open, { align })
+  useOutside([ref, place.ref], () => setOpen(false), open)
+  const close = () => { setOpen(false); btn.current?.focus() }
+  const focusDay = (d) => place.ref.current?.querySelector(`[data-day="${isoDate(d)}"]`)?.focus({ preventScroll: true })
+  useEffect(() => { if (open) focusDay(focus) }, [open]) // eslint-disable-line react-hooks/exhaustive-deps
+  const toggle = () => { if (!open) { setDraft(v); setMonth(startOfMonth(v.from || new Date())); setFocus(v.from || new Date()) } setOpen(!open) }
+  const goMonth = (n) => { const m = addMonths(month, n); setMonth(m); setFocus(m) }
+  // Arrow keys move between days (and months); Escape closes only the picker, Tab stays inside it.
+  const onKey = (e) => {
+    if (!open) return
+    if (e.key === 'Escape') { e.stopPropagation(); close(); return }
+    const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key]
+    if (step && e.target.dataset?.day) {
+      e.preventDefault()
+      const d = addDays(focus, step), next = addMonths(month, 1)
+      setFocus(d)
+      if (!sameMonth(d, month) && !(sameMonth(d, next) && window.matchMedia('(min-width: 768px)').matches)) setMonth(startOfMonth(d))
+      setTimeout(() => focusDay(d), 0)
+    } else trapTab(e, place.ref.current)
+  }
   const pick = (d) => {
     if (!draft.from || draft.to) setDraft({ from: d, to: null })
     else if (d < draft.from) setDraft({ from: d, to: draft.from })
     else setDraft({ from: draft.from, to: d })
   }
-  const apply = () => { if (draft.from) { setV({ from: draft.from, to: draft.to || draft.from }); setOpen(false) } }
+  const apply = () => { if (draft.from) { setV({ from: draft.from, to: draft.to || draft.from }); close() } }
   const label = v.from ? (sameDay(v.from, v.to) ? fmtShort(v.from) + `, ${v.from.getFullYear()}` : `${fmtShort(v.from)} – ${fmtShort(v.to)}, ${v.to.getFullYear()}`) : null
   const days = draft.from && (draft.to || draft.from) ? Math.round(((draft.to || draft.from) - draft.from) / 86400000) + 1 : 0
   return (
-    <div ref={ref} className={cn('relative inline-block', className)}>
-      <button type="button" aria-haspopup="dialog" aria-expanded={open} aria-controls={id} onClick={toggle} className={cn(ctl, 'flex h-10 w-full min-w-64 items-center gap-2 px-3 text-left')}>
+    <div ref={ref} className={cn('relative inline-block', className)} onKeyDown={onKey}>
+      <button ref={btn} type="button" aria-haspopup="dialog" aria-expanded={open} aria-controls={id} onClick={toggle} className={cn(ctl, 'flex h-10 w-full min-w-64 items-center gap-2 px-3 text-left')}>
         <CalIcon size={16} className="shrink-0 text-slate-400" aria-hidden /><span className={cn('flex-1 truncate', !label && 'text-slate-400')}>{label || placeholder}</span>
       </button>
-      <AnimatePresence>
+      {client && createPortal(<AnimatePresence>
         {open && (
-          <motion.div ref={place.ref} style={place.style} id={id} role="dialog" aria-label="Choose date range" initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.12 }}
-            className={cn('absolute z-40 max-w-[calc(100vw-1rem)] rounded-xl border border-slate-200 bg-white shadow-lg', place.flip ? 'bottom-full mb-1.5' : 'top-full mt-1.5', align === 'end' ? 'right-0' : 'left-0')}>
+          <motion.div data-popup ref={place.ref} style={place.style} id={id} role="dialog" aria-label="Choose date range" initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.12 }}
+            className="z-[300] max-w-[calc(100vw-1rem)] rounded-xl border border-slate-200 bg-white shadow-lg">
             <div className="flex flex-col sm:flex-row">
               {presets && (
                 <div className="flex gap-1 overflow-x-auto border-b border-slate-200 p-2 sm:w-36 sm:flex-col sm:border-b-0 sm:border-r">
@@ -96,8 +114,8 @@ export function DateRangePicker({ value, defaultValue, onChange, placeholder = '
               )}
               <div className="max-w-full overflow-x-auto p-3" onMouseLeave={() => setHover(null)}>
                 <div className="flex gap-6">
-                  <Month month={month} range={draft} hover={hover} onPick={pick} onHover={setHover} focus={focus} setFocus={setFocus} showPrev showNext onMove={(n) => setMonth(addMonths(month, n))} />
-                  <div className="hidden md:block"><Month month={addMonths(month, 1)} range={draft} hover={hover} onPick={pick} onHover={setHover} focus={focus} setFocus={setFocus} showPrev showNext onMove={(n) => setMonth(addMonths(month, n))} /></div>
+                  <Month month={month} range={draft} hover={hover} onPick={pick} onHover={setHover} focus={focus} setFocus={setFocus} showPrev showNext onMove={goMonth} />
+                  <div className="hidden md:block"><Month month={addMonths(month, 1)} range={draft} hover={hover} onPick={pick} onHover={setHover} focus={focus} setFocus={setFocus} showPrev showNext onMove={goMonth} /></div>
                 </div>
               </div>
             </div>
@@ -107,7 +125,7 @@ export function DateRangePicker({ value, defaultValue, onChange, placeholder = '
             </div>
           </motion.div>
         )}
-      </AnimatePresence>
+      </AnimatePresence>, document.body)}
     </div>
   )
 }
@@ -142,7 +160,7 @@ export function TimeRange({ value, defaultValue = { from: '09:00', to: '17:00' }
   const bad = v.from >= v.to
   return (
     <div>
-      <div className="flex flex-wrap items-center gap-2"><TimePicker label="Start time" value={v.from} onChange={(from) => setV({ ...v, from })} /><ArrowRight size={16} className="text-slate-400" aria-hidden /><TimePicker label="End time" value={v.to} onChange={(to) => setV({ ...v, to })} /></div>
+      <div className="@container"><div className="flex flex-wrap items-center gap-2"><TimePicker label="Start time" value={v.from} onChange={(from) => setV({ ...v, from })} /><ArrowRight size={16} className="hidden text-slate-400 @md:block" aria-hidden /><TimePicker label="End time" value={v.to} onChange={(to) => setV({ ...v, to })} /></div></div>
       {bad && <p role="alert" className="mt-1.5 text-sm text-danger-600">End time must be after the start time.</p>}
     </div>
   )

@@ -11,17 +11,17 @@ import { MenuItems } from './overlays.jsx'
 export const A = ({ children, className, onClick, ...p }) => <a href="#!" onClick={(e) => { e.preventDefault(); onClick?.(e) }} className={className} {...p}>{children}</a>
 
 /* ───────── Breadcrumb ───────── */
-export function Breadcrumb({ items, separator = 'chevron', collapse }) {
+export function Breadcrumb({ items, separator = 'chevron', collapse, label = 'Breadcrumb' }) {
   const shown = collapse && items.length > 3 ? [items[0], { label: '…', collapsed: items.slice(1, -2) }, ...items.slice(-2)] : items
   return (
-    <nav aria-label="Breadcrumb">
+    <nav aria-label={label}>
       <ol className="flex flex-wrap items-center gap-1.5 text-sm text-slate-500">
         {shown.map((it, i) => (
           <li key={i} className="flex items-center gap-1.5">
             {i > 0 && (separator === 'slash' ? <span aria-hidden className="text-slate-300">/</span> : <ChevronRight size={14} className="text-slate-400" aria-hidden />)}
             {it.collapsed ? <Tooltip content={it.collapsed.map((c) => c.label).join(' / ')}><span tabIndex={0} role="img" aria-label={`Hidden items: ${it.collapsed.map((c) => c.label).join(' / ')}`} className="rounded"><MoreHorizontal size={16} aria-hidden /></span></Tooltip>
               : i === shown.length - 1 ? <span aria-current="page" className="font-medium text-slate-900">{it.icon && <it.icon size={14} className="mr-1 inline" />}{it.label}</span>
-              : <A className="inline-flex items-center gap-1 rounded-md hover:text-slate-900 hover:underline">{it.icon && <it.icon size={14} />}{it.label}</A>}
+              : <A className="inline-flex min-h-6 items-center gap-1 rounded-md hover:text-slate-900 hover:underline">{it.icon && <it.icon size={14} />}{it.label}</A>}
           </li>
         ))}
       </ol>
@@ -78,14 +78,14 @@ export function Tabs({ tabs, value, defaultValue, onChange, variant = 'underline
 }
 
 /* ───────── Pagination ───────── */
-export function Pagination({ page, pages, onChange, className }) {
+export function Pagination({ page, pages, onChange, className, label = 'Pagination' }) {
   const range = useMemo(() => {
     const r = [], add = (x) => r.push(x)
     for (let i = 1; i <= pages; i++) if (i === 1 || i === pages || Math.abs(i - page) <= 1) add(i); else if (r[r.length - 1] !== '…') add('…')
     return r
   }, [page, pages])
   return (
-    <nav aria-label="Pagination" className={cn('flex items-center gap-1', className)}>
+    <nav aria-label={label} className={cn('flex items-center gap-1', className)}>
       <Button variant="outline" size="sm" disabled={page === 1} onClick={() => onChange(page - 1)} leftIcon={ChevronLeft}><span className="hidden sm:inline">Previous</span><span className="sr-only sm:hidden">Previous</span></Button>
       {range.map((p, i) => p === '…' ? <span key={`gap-${i}`} className="px-1 text-slate-400" aria-hidden>…</span> : (
         <button key={p} type="button" aria-current={p === page ? 'page' : undefined} aria-label={`Page ${p}`} onClick={() => onChange(p)}
@@ -131,17 +131,20 @@ export function Menubar({ menus }) {
 }
 
 /* ───────── Navigation menu (desktop, with rich panels) ───────── */
-export function NavigationMenu({ items, wrap = false }) {
+export function NavigationMenu({ label = 'Main', items, wrap = false }) {
   const [open, setOpen] = useState(null)
   const ref = useRef()
+  // Hover (or the mouse events a tap sends) already opened the panel, so the click that follows must not close it again.
+  const byHover = useRef(false)
+  const toggle = (i) => { if (open === i && byHover.current) { byHover.current = false; return } setOpen(open === i ? null : i) }
   useOutside(ref, () => setOpen(null), open !== null); useEscape(() => setOpen(null), open !== null)
   return (
-    <nav ref={ref} aria-label="Main" className="relative">
+    <nav ref={ref} aria-label={label} className="relative">
       <ul className={cn('flex items-center gap-1', wrap && 'flex-wrap')}>
         {items.map((it, i) => (
-          <li key={it.label} className="relative" onMouseEnter={() => it.panel && setOpen(i)} onMouseLeave={() => setOpen(null)}>
+          <li key={it.label} className="relative" onMouseEnter={() => { if (it.panel) { byHover.current = true; setOpen(i) } }} onMouseLeave={() => setOpen(null)}>
             {it.panel ? (
-              <button type="button" aria-expanded={open === i} onClick={() => setOpen(open === i ? null : i)} className={cn('inline-flex h-10 items-center gap-1 whitespace-nowrap rounded-md px-3 text-sm font-medium text-slate-700 hover:bg-slate-100', open === i && 'bg-slate-100')}>
+              <button type="button" aria-expanded={open === i} onClick={() => toggle(i)} className={cn('inline-flex h-10 items-center gap-1 whitespace-nowrap rounded-md px-3 text-sm font-medium text-slate-700 hover:bg-slate-100', open === i && 'bg-slate-100')}>
                 {it.label}<ChevronDown size={14} className={cn('transition-transform', open === i && 'rotate-180')} aria-hidden />
               </button>
             ) : <A className="inline-flex h-10 items-center rounded-md px-3 text-sm font-medium text-slate-700 hover:bg-slate-100">{it.label}</A>}
@@ -205,7 +208,7 @@ export function Sidebar({ brand, sections, footer, active, onSelect, collapsible
       <nav className="scroll-thin flex-1 space-y-5 overflow-y-auto p-3" aria-label="Sidebar navigation">
         {sections.map((s, si) => (
           <div key={si}>
-            {s.title && !collapsed && <p className="mb-1.5 px-3 text-xs font-semibold uppercase tracking-wide text-slate-400">{s.title}</p>}
+            {s.title && !collapsed && <p className="mb-1.5 px-3 text-xs font-semibold uppercase tracking-wide text-slate-500">{s.title}</p>}
             <ul className="space-y-0.5">
               {s.items.map((it) => {
                 const on = cur === it.label

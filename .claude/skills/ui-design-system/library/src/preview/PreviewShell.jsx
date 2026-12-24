@@ -26,7 +26,7 @@ function SideNav({ onNavigate, activeSection }) {
       <nav aria-label="Library" className="scroll-thin flex-1 overflow-y-auto px-3 pb-6">
         {q ? (
           <div role="region" aria-live="polite" aria-label="Search results">
-            <p className="px-2 pb-2 text-xs font-semibold uppercase tracking-wide text-slate-400">{results.length} result{results.length !== 1 && 's'}</p>
+            <p className="px-2 pb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">{results.length} result{results.length !== 1 && 's'}</p>
             {results.length === 0 ? <EmptyState compact icon={Search} title="No matches" description="Try “button”, “chart” or “checkout”." /> : (
               <ul className="space-y-0.5">{results.map((r) => <li key={`${r.cat}-${r.id}`}><button type="button" onClick={() => go(r.cat, r.id)} className="w-full rounded-md px-2.5 py-2 text-left hover:bg-slate-100"><span className="block text-sm font-medium text-slate-900">{r.title}</span><span className="block text-xs text-slate-500">{r.catTitle}</span></button></li>)}</ul>
             )}
@@ -39,7 +39,7 @@ function SideNav({ onNavigate, activeSection }) {
               return (
                 <li key={c.id}>
                   <NavLink to={`/${c.id}`} onClick={onNavigate} className={cn('flex h-9 items-center gap-2.5 rounded-md px-2.5 text-sm font-medium', on ? 'bg-brand-50 text-brand-700' : 'text-slate-600 hover:bg-slate-100')} aria-current={on ? 'page' : undefined}>
-                    <c.icon size={16} aria-hidden /><span className="flex-1">{c.title}</span><span className="text-xs text-slate-400">{c.n}</span>
+                    <c.icon size={16} aria-hidden /><span className="flex-1">{c.title}</span><span className="text-xs text-slate-500">{c.n}</span>
                   </NavLink>
                   {on && c.sections.length > 0 && (
                     <ul className="my-1 ml-[1.15rem] space-y-0.5 border-l border-slate-200 pl-2.5">

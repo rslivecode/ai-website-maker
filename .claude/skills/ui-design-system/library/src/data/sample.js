@@ -17,7 +17,7 @@ export const daily = Array.from({ length: 90 }, (_, i) => {
     revenue: Math.round((2400 + rnd() * 1800) * trend),
     orders: Math.round((38 + rnd() * 26) * trend),
   }
-})
+}).map((d, i) => ({ ...d, previous: Math.round((2500 + 480 * Math.sin(i / 6) + 260 * Math.cos(i / 2.3)) * (1 + i / 180)) }))   // revenue of the period before
 
 export const monthly = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'].map((m, i) => ({
   month: m, revenue: 42000 + i * 3800 + Math.round(rnd() * 9000), expenses: 28000 + i * 1900 + Math.round(rnd() * 5000), profit: 0,
@@ -35,7 +35,7 @@ export const skills = [
 export const goals = [
   { name: 'Revenue', value: 82, fill: '#4f46e5' }, { name: 'Signups', value: 67, fill: '#0d9488' }, { name: 'Retention', value: 54, fill: '#d97706' }, { name: 'NPS', value: 91, fill: '#0284c7' },
 ]
-export const scatter = Array.from({ length: 40 }, () => { const spend = Math.round(200 + rnd() * 4800); return { spend, conversions: Math.round(spend / 55 + (rnd() - 0.5) * 30 + 8), size: Math.round(40 + rnd() * 160) } })
+export const scatter = Array.from({ length: 40 }, () => { const spend = Math.round(200 + rnd() * 4800); return { spend, conversions: Math.max(2, Math.round(spend / 55 + (rnd() - 0.5) * 30 + 8)), size: Math.round(40 + rnd() * 160) } })
 export const funnel = [
   { name: 'Visitors', value: 12400, fill: '#4f46e5' }, { name: 'Sign-ups', value: 6200, fill: '#6366f1' }, { name: 'Activated', value: 3900, fill: '#818cf8' }, { name: 'Trial', value: 2100, fill: '#a5b4fc' }, { name: 'Paid', value: 940, fill: '#c7d2fe' },
 ]

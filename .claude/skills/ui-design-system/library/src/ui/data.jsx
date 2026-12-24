@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { ArrowUp, ArrowDown, ArrowUpDown, Copy, Check, AlertCircle, RefreshCw, Send, ArrowDownToLine, CheckCircle2, XCircle, Clock } from 'lucide-react'
 import { cn } from '../lib/cn.js'
 import { Button, Skeleton, EmptyState, Avatar, Badge } from './base.jsx'
-import { Checkbox, SearchInput, DropSelect } from './forms.jsx'
+import { Checkbox, SearchInput, DropSelect, Input } from './forms.jsx'
 import { Pagination } from './nav.jsx'
 import { useControlled } from '../lib/hooks.js'
 
@@ -56,7 +56,7 @@ export function DataTable({ columns, rows, pageSize = 5, searchKeys, selectable,
           {state === 'loading' && Array.from({ length: pageSize }, (_, i) => <TR key={i}>{selectable && <TD />}{columns.map((c) => <TD key={c.key}><Skeleton className="h-4 w-full max-w-32" /></TD>)}</TR>)}
           {state === 'ready' && view.map((r) => (
             <TR key={r[rowKey]} selected={sel.includes(r[rowKey])}>
-              {selectable && <TD><Checkbox aria-label="Select row" checked={sel.includes(r[rowKey])} onChange={(v) => setSel(v ? [...sel, r[rowKey]] : sel.filter((s) => s !== r[rowKey]))} /></TD>}
+              {selectable && <TD><Checkbox aria-label={`Select row ${r.name ?? r[rowKey]}`} checked={sel.includes(r[rowKey])} onChange={(v) => setSel(v ? [...sel, r[rowKey]] : sel.filter((s) => s !== r[rowKey]))} /></TD>}
               {columns.map((c) => <TD key={c.key} className={c.className}>{c.render ? c.render(r) : r[c.key]}</TD>)}
             </TR>
           ))}
@@ -67,7 +67,7 @@ export function DataTable({ columns, rows, pageSize = 5, searchKeys, selectable,
       {state === 'ready' && data.length > 0 && (
         <div className="flex flex-col items-center justify-between gap-3 sm:flex-row">
           <p className="text-sm text-slate-500" aria-live="polite">Showing {(page - 1) * pageSize + 1}–{Math.min(page * pageSize, data.length)} of {data.length}</p>
-          <Pagination page={page} pages={pages} onChange={setPage} />
+          <Pagination label={`${caption || 'Table'} pagination`} page={page} pages={pages} onChange={setPage} />
         </div>
       )}
     </div>
@@ -137,7 +137,7 @@ export function MessageScroller({ messages, onSend, className, placeholder = 'Wr
         {!atBottom && <motion.button type="button" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} onClick={() => { ref.current.scrollTo({ top: ref.current.scrollHeight, behavior: 'smooth' }) }} className="absolute bottom-20 left-1/2 inline-flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-slate-900 px-3 py-1.5 text-xs font-medium text-white shadow-lg"><ArrowDownToLine size={14} />Jump to latest</motion.button>}
       </AnimatePresence>
       <form onSubmit={send} className="flex gap-2 border-t border-slate-200 p-3">
-        <input value={text} onChange={(e) => setText(e.target.value)} placeholder={placeholder} aria-label="Message" className="h-10 flex-1 rounded-md border border-slate-300 px-3 text-sm focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-200" />
+        <Input value={text} onChange={(e) => setText(e.target.value)} placeholder={placeholder} aria-label="Message" className="min-w-0 flex-1" />
         <Button type="submit" disabled={!text.trim()} leftIcon={Send}>Send</Button>
       </form>
     </div>
@@ -154,7 +154,7 @@ export function Trace({ steps }) {
       <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50 px-4 py-2.5 text-xs font-medium text-slate-500"><span>Span</span><span>{total} ms total</span></div>
       <ul>
         {steps.map((s, i) => (
-          <li key={i} className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] items-center gap-4 border-b border-slate-100 px-4 py-2.5 last:border-0 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+          <li key={i} className="grid grid-cols-1 items-center gap-x-4 gap-y-1.5 border-b border-slate-100 px-4 py-2.5 last:border-0 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
             <div className="flex min-w-0 items-center gap-2" style={{ paddingLeft: (s.depth || 0) * 16 }}>{icon[s.status]}<span className="truncate font-mono text-xs text-slate-800">{s.name}</span></div>
             <div className="flex items-center gap-3"><div className="relative h-2 flex-1 rounded-full bg-slate-100"><motion.div initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ delay: i * 0.05 }} style={{ left: `${(s.start / total) * 100}%`, width: `${Math.max(2, (s.duration / total) * 100)}%`, originX: 0 }} className={cn('absolute h-2 rounded-full', bar[s.status])} /></div><span className="w-14 text-right font-mono text-xs text-slate-500">{s.duration}ms</span></div>
           </li>

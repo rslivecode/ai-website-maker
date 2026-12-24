@@ -8,7 +8,7 @@ function ProgressDemo() {
   return (
     <Grid cols="md:grid-cols-2">
       <Stage label="Linear"><div className="space-y-5"><Progress value={v} label="Uploading assets" showValue /><Progress value={72} tone="success" label="Storage" showValue /><Progress value={88} tone="warning" label="Bandwidth" showValue /><Progress value={96} tone="danger" label="API quota" showValue /><Progress value={40} size="sm" /></div></Stage>
-      <Stage label="Circular"><Row className="gap-6"><CircularProgress value={v} /><CircularProgress value={64} size={88} stroke={9} /><CircularProgress value={92} size={56} stroke={6}>92</CircularProgress></Row></Stage>
+      <Stage label="Circular"><Row className="gap-6"><CircularProgress label="Upload" value={v} /><CircularProgress label="Storage used" value={64} size={88} stroke={9} /><CircularProgress label="Score" value={92} size={56} stroke={6}>92</CircularProgress></Row></Stage>
     </Grid>
   )
 }
@@ -75,7 +75,7 @@ export const sections = [
   {
     id: 'separator', title: 'Separator', description: 'Visually divides content horizontally or vertically.', keywords: 'divider hr line',
     render: () => (
-      <Stage><div className="space-y-4"><div><h4 className="h4">Account</h4><p className="muted">Manage your profile.</p></div><Separator /><div className="flex h-5 items-center gap-4 text-sm"><span>Docs</span><Separator orientation="vertical" /><span>Pricing</span><Separator orientation="vertical" /><span>Blog</span></div><Separator label="or continue with" /></div></Stage>
+      <Stage><div className="space-y-4"><div><h3 className="h4">Account</h3><p className="muted">Manage your profile.</p></div><Separator /><div className="flex h-5 items-center gap-4 text-sm"><span>Docs</span><Separator orientation="vertical" /><span>Pricing</span><Separator orientation="vertical" /><span>Blog</span></div><Separator label="or continue with" /></div></Stage>
     ),
   },
   {

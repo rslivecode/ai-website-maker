@@ -20,7 +20,7 @@ export const userCols = [
 function DataTableDemo() {
   return (
     <StateTabs states={['ready', 'loading', 'empty', 'error']}>
-      {(s) => <DataTable caption="Users" selectable columns={userCols} rows={s === 'empty' ? [] : people} state={s === 'empty' ? 'ready' : s} onRetry={() => {}} pageSize={5} searchKeys={['name', 'email', 'role']} filterKey="status" filterOptions={['Active', 'Pending', 'Suspended'].map((x) => ({ value: x, label: x }))} toolbar={<Button size="sm" leftIcon={Plus}>Add user</Button>} emptyTitle="No users yet" />}
+      {(s) => <DataTable caption="Users" selectable columns={userCols} rows={s === 'empty' ? [] : people} state={s === 'empty' ? 'ready' : s} onRetry={() => {}} pageSize={5} searchKeys={['name', 'email', 'role']} filterKey="status" filterOptions={['Active', 'Pending', 'Suspended'].map((x) => ({ value: x, label: x }))} toolbar={<Button leftIcon={Plus}>Add user</Button>} emptyTitle="No users yet" />}
     </StateTabs>
   )
 }
@@ -62,7 +62,7 @@ export default function Hero() {
 
 export const sections = [
   {
-    id: 'table', title: 'Table', description: 'Semantic, horizontally scrollable table with caption and sticky-style header.', keywords: 'rows columns grid',
+    id: 'table', title: 'Table', description: 'Semantic, horizontally scrollable table with caption and a tinted header.', keywords: 'rows columns grid',
     render: () => (
       <Table caption="Recent invoices"><THead><tr><TH>Invoice</TH><TH>Customer</TH><TH>Status</TH><TH className="text-right">Amount</TH></tr></THead>
         <tbody>{[['INV-3041', 'Northwind', 'Pending', 1240], ['INV-3040', 'Brightlabs', 'Active', 860], ['INV-3039', 'Lumen HQ', 'Suspended', 420], ['INV-3038', 'Fjordworks', 'Active', 2310]].map((r) => <TR key={r[0]}><TD className="font-mono text-xs">{r[0]}</TD><TD className="font-medium text-slate-900">{r[1]}</TD><TD>{statusBadge(r[2])}</TD><TD className="text-right tabular-nums">{money(r[3])}</TD></TR>)}</tbody></Table>
@@ -76,11 +76,11 @@ export const sections = [
   { id: 'code', title: 'Code Block', description: 'Syntax-tinted code with line numbers and a copy button.', keywords: 'snippet pre', render: () => <CodeBlock code={code} title="Hero.jsx" /> },
   {
     id: 'bubble', title: 'Bubble', description: 'Chat bubbles with timestamps, delivery status and a typing indicator.', keywords: 'chat message',
-    render: () => <Stage><div className="mx-auto flex max-w-lg flex-col gap-2"><Bubble time="10:21">Hey! Did you get the designs?</Bubble><Bubble own time="10:22" status="sent">Yes — reviewing now 👍</Bubble><Bubble own time="10:23" status="sending">One question about the header…</Bubble><Bubble own time="10:23" status="failed">Message not delivered</Bubble><TypingIndicator /></div></Stage>,
+    render: () => <Stage><div className="mx-auto flex max-w-lg flex-col gap-2"><Bubble time="10:21">Hey! Did you get the designs?</Bubble><Bubble own time="10:22" status="sent">Yes — reviewing now</Bubble><Bubble own time="10:23" status="sending">One question about the header…</Bubble><Bubble own time="10:23" status="failed">Message not delivered</Bubble><TypingIndicator /></div></Stage>,
   },
   {
     id: 'message', title: 'Message & Message Scroller', description: 'Conversation log with auto-scroll, “jump to latest” and a composer. Try sending a message.', keywords: 'chat conversation scroll',
-    render: () => <Grid cols="lg:grid-cols-2"><MessageDemo /><Stage label="Message anatomy"><div className="space-y-4"><Message name="Daniel Okafor" time="09:14" role="Admin">Deployment finished successfully. 🎉</Message><Message name="You" own time="09:15">Great work — shipping to production now.</Message></div></Stage></Grid>,
+    render: () => <Grid cols="lg:grid-cols-2"><MessageDemo /><Stage label="Message anatomy"><div className="space-y-4"><Message name="Daniel Okafor" time="09:14" role="Admin">Deployment finished successfully.</Message><Message name="You" own time="09:15">Great work — shipping to production now.</Message></div></Stage></Grid>,
   },
   {
     id: 'trace', title: 'Trace', description: 'Waterfall timeline of nested spans for a request or job.', keywords: 'timeline waterfall performance span',

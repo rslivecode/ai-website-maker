@@ -1,10 +1,10 @@
 import { useRef, useState } from 'react'
 import { Printer, Download, Send, CheckCircle2, Mail } from 'lucide-react'
 import { cn } from '../lib/cn.js'
-import { Button, Badge, Separator } from '../ui/base.jsx'
+import { Button, Badge } from '../ui/base.jsx'
 import { Logo } from './common.jsx'
 import { useToast } from '../ui/overlays.jsx'
-import { money } from '../lib/format.js'
+import { moneyFixed as money } from '../lib/format.js'
 import { fromIso, fmtShort } from '../lib/date.js'
 
 /** Print only `el`: clones it into #print-root (so no parent overflow clips it), forces light theme, restores afterwards. */
@@ -46,12 +46,12 @@ export function Invoice({ data }) {
           <div><p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Issued</p><p className="mt-1 font-medium">{fmtD(data.issued)}</p></div>
           <div><p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Due</p><p className="mt-1 font-medium">{fmtD(data.due)}</p></div>
         </div>
-        <div className="mt-8 overflow-x-auto">
-          <table className="w-full min-w-[34rem] text-sm">
+        <div className="mt-8">
+          <table className="w-full text-sm">
             <caption className="sr-only">Invoice line items</caption>
-            <thead><tr className="border-y border-slate-200 bg-slate-100 text-left text-xs font-semibold [&>th]:font-semibold uppercase tracking-wide text-slate-500"><th scope="col" className="px-3 py-2.5">Description</th><th scope="col" className="px-3 py-2.5 text-right">Qty</th><th scope="col" className="px-3 py-2.5 text-right">Rate</th><th scope="col" className="px-3 py-2.5 text-right">Amount</th></tr></thead>
+            <thead><tr className="border-y border-slate-200 bg-slate-100 text-left text-xs font-semibold [&>th]:font-semibold uppercase tracking-wide text-slate-500"><th scope="col" className="px-3 py-2.5">Description</th><th scope="col" className="hidden px-3 py-2.5 text-right sm:table-cell">Qty</th><th scope="col" className="hidden px-3 py-2.5 text-right sm:table-cell">Rate</th><th scope="col" className="px-3 py-2.5 text-right">Amount</th></tr></thead>
             <tbody>{data.items.map((i) => (
-              <tr key={i.id} className="border-b border-slate-100"><td className="px-3 py-3"><p className="font-medium">{i.desc}</p><p className="text-xs text-slate-500">{i.note}</p></td><td className="px-3 py-3 text-right tabular-nums">{i.qty}</td><td className="px-3 py-3 text-right tabular-nums">{money(i.rate)}</td><td className="px-3 py-3 text-right font-medium tabular-nums">{money(i.qty * i.rate)}</td></tr>
+              <tr key={i.id} className="border-b border-slate-100"><td className="px-3 py-3"><p className="font-medium">{i.desc}</p><p className="text-xs text-slate-500">{i.note}</p><p className="mt-0.5 text-xs tabular-nums text-slate-600 sm:hidden">{i.qty} × {money(i.rate)}</p></td><td className="hidden px-3 py-3 text-right align-top tabular-nums sm:table-cell">{i.qty}</td><td className="hidden px-3 py-3 text-right align-top tabular-nums sm:table-cell">{money(i.rate)}</td><td className="px-3 py-3 text-right align-top font-medium tabular-nums">{money(i.qty * i.rate)}</td></tr>
             ))}</tbody>
           </table>
         </div>
@@ -60,8 +60,7 @@ export function Invoice({ data }) {
             <div className="flex justify-between"><dt className="text-slate-600">Subtotal</dt><dd className="tabular-nums">{money(subtotal)}</dd></div>
             {data.discount > 0 && <div className="flex justify-between"><dt className="text-slate-600">Discount</dt><dd className="tabular-nums text-success-700">−{money(data.discount)}</dd></div>}
             <div className="flex justify-between"><dt className="text-slate-600">Tax ({data.taxRate}%)</dt><dd className="tabular-nums">{money(tax)}</dd></div>
-            <Separator />
-            <div className="flex justify-between text-base font-bold"><dt>Total</dt><dd className="tabular-nums">{money(total)}</dd></div>
+            <div className="flex justify-between border-t border-slate-200 pt-3 text-base font-bold"><dt>Total</dt><dd className="tabular-nums">{money(total)}</dd></div>
             {status === 'paid' && <div className="flex justify-between text-success-700"><dt>Paid</dt><dd className="tabular-nums">−{money(total)}</dd></div>}
             <div className={cn('flex justify-between rounded-lg px-3 py-2.5 text-base font-bold', status === 'paid' ? 'bg-success-50 text-success-700' : 'bg-brand-50 text-brand-700')}><dt>Balance due</dt><dd className="tabular-nums">{money(status === 'paid' ? 0 : total)}</dd></div>
           </dl>
@@ -104,7 +103,7 @@ export function Receipt({ data }) {
         <Dash />
         <div className="grid grid-cols-2 gap-x-3 text-xs"><span>Order {data.order}</span><span className="text-right">{data.date}</span><span>Cashier: {data.cashier}</span><span className="text-right">{data.register}</span></div>
         <Dash />
-        <ul>{data.items.map((i) => <li key={i.name} className="mb-1"><div className="flex justify-between gap-3"><span className="min-w-0 truncate">{i.name}</span><span className="tabular-nums">{money(i.qty * i.price)}</span></div><div className="text-xs text-slate-500">{i.qty} × {money(i.price)}</div></li>)}</ul>
+        <ul>{data.items.map((i) => <li key={i.name} className="mb-1"><div className="flex justify-between gap-3"><span className="min-w-0 break-words">{i.name}</span><span className="tabular-nums">{money(i.qty * i.price)}</span></div><div className="text-xs text-slate-500">{i.qty} × {money(i.price)}</div></li>)}</ul>
         <Dash />
         <Row l="Subtotal" r={money(subtotal)} />
         {data.discount > 0 && <Row l="Discount" r={`−${money(data.discount)}`} />}

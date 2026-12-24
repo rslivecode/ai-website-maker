@@ -1,10 +1,10 @@
 import { useState, useRef, useEffect } from 'react'
-import { Link } from 'react-router-dom'
-import { ArrowLeft } from 'lucide-react'
+import { Link, useNavigate } from 'react-router-dom'
+import { ArrowLeft, Check, ChevronDown } from 'lucide-react'
 import { cn } from '../lib/cn.js'
 import { Avatar } from '../ui/base.jsx'
 import { Sidebar } from '../ui/nav.jsx'
-import { Sheet } from '../ui/overlays.jsx'
+import { Sheet, DropdownMenu } from '../ui/overlays.jsx'
 import { DashboardHeader } from '../blocks/dashboard.jsx'
 import { useTheme } from '../lib/theme.js'
 import { Moon, Sun, User, Settings, HelpCircle } from 'lucide-react'
@@ -19,15 +19,18 @@ export const templates = [
 /** Thin bar shown on top of every template: back link and quick switcher. */
 export function TemplateBar({ current }) {
   const [theme, , toggle] = useTheme()
+  const navigate = useNavigate()
   useEffect(() => { window.scrollTo({ top: 0 }) }, [])
   return (
-    <div className="sticky top-0 z-50 flex h-10 items-center justify-between gap-3 bg-slate-900 px-3 text-xs text-slate-200 sm:px-4">
-      <Link to="/templates" className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 font-medium hover:bg-white/10"><ArrowLeft size={14} />Back to library</Link>
-      <nav aria-label="Templates" className="flex items-center gap-1 overflow-x-auto">
-        {templates.map((t) => <Link key={t.id} to={t.path} aria-current={t.id === current ? 'page' : undefined} className={cn('whitespace-nowrap rounded-md px-2.5 py-1 font-medium', t.id === current ? 'bg-[#ffffff] text-[#0f172a]' : 'hover:bg-white/10')}>{t.short}</Link>)}
-      </nav>
+    <nav aria-label="Templates" className="sticky top-0 z-50 flex h-10 shrink-0 items-center justify-between gap-3 bg-slate-900 px-3 text-xs text-slate-200 sm:px-4">
+      <Link to="/templates" className="inline-flex h-7 items-center gap-1.5 whitespace-nowrap rounded-md px-2 font-medium hover:bg-white/10"><ArrowLeft size={14} aria-hidden />Back to library</Link>
+      <div className="md:hidden"><DropdownMenu align="center" items={templates.map((t) => ({ label: t.name, icon: t.id === current ? Check : undefined, onSelect: () => navigate(t.path) }))}
+        trigger={<button type="button" className="inline-flex h-7 items-center gap-1.5 whitespace-nowrap rounded-md bg-[#ffffff] px-2.5 font-medium text-[#0f172a]">{templates.find((t) => t.id === current)?.short}<ChevronDown size={14} aria-hidden /></button>} /></div>
+      <div className="hidden items-center gap-1 md:flex">
+        {templates.map((t) => <Link key={t.id} to={t.path} aria-current={t.id === current ? 'page' : undefined} className={cn('inline-flex h-7 items-center whitespace-nowrap rounded-md px-2.5 font-medium', t.id === current ? 'bg-[#ffffff] text-[#0f172a]' : 'hover:bg-white/10')}>{t.short}</Link>)}
+      </div>
       <button type="button" onClick={toggle} aria-label="Dark mode" aria-pressed={theme === 'dark'} className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md hover:bg-white/10">{theme === 'dark' ? <Sun size={14} /> : <Moon size={14} />}</button>
-    </div>
+    </nav>
   )
 }
 
@@ -51,6 +54,7 @@ export function AdminShell({ current, brand, sections, pages, user, defaultPage 
         <div className="flex min-w-0 flex-1 flex-col">
           <DashboardHeader title={page} user={user} menuItems={accountMenu} onMenu={() => setDrawer(true)} />
           <main ref={scroller} className="relative flex-1 overflow-y-auto p-4 sm:p-6" tabIndex={-1}>
+            <h2 className="sr-only">{page} details</h2>
             <div className="mx-auto max-w-7xl space-y-6">{pages[page]}</div>
           </main>
         </div>

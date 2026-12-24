@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { Mail, Lock, Eye, EyeOff, ArrowLeft, CheckCircle2, ShieldCheck, KeyRound, Smartphone, User, MailCheck } from 'lucide-react'
+import { Mail, Lock, Eye, EyeOff, ArrowLeft, CheckCircle2, ShieldCheck, KeyRound, User, MailCheck } from 'lucide-react'
 import { cn } from '../lib/cn.js'
 import { Button, Card, Alert, Separator } from '../ui/base.jsx'
 import { Field, InputGroup, Checkbox, InputOTP } from '../ui/forms.jsx'
@@ -133,7 +133,7 @@ export function TwoFactor() {
         <InputOTP value={code} onChange={(c) => { setCode(c); setSt('idle') }} onComplete={(c) => { setSt('loading'); setTimeout(() => setSt(c === '123456' ? 'ok' : 'bad'), 700) }} invalid={st === 'bad'} disabled={st === 'loading'} />
         <div className="h-5 text-sm" aria-live="polite">{st === 'bad' && <span className="text-danger-600">Invalid code. Try 123456.</span>}{st === 'ok' && <span className="font-medium text-success-600">Verified — signing you in…</span>}{st === 'loading' && <span className="text-slate-500">Verifying…</span>}{st === 'idle' && <span className="text-slate-500">Hint: 123456</span>}</div>
         <Button className="w-full" disabled={code.length < 6} loading={st === 'loading'} onClick={() => { setSt('loading'); setTimeout(() => setSt(code === '123456' ? 'ok' : 'bad'), 700) }}>Verify</Button>
-        <label className="flex items-center gap-2 text-sm text-slate-600"><Smartphone size={14} />Remember this device for 30 days</label>
+        <Checkbox label="Remember this device for 30 days" />
       </div>
     </AuthCard>
   )

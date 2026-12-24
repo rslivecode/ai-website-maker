@@ -1,4 +1,4 @@
-import { BlockFrame, Stage, Row } from '../kit.jsx'
+import { BlockFrame, Stage, Row, PageSkeleton } from '../kit.jsx'
 import { Button, Avatar } from '../../ui/base.jsx'
 import { Breadcrumb } from '../../ui/nav.jsx'
 import { DropdownMenu } from '../../ui/overlays.jsx'
@@ -24,16 +24,16 @@ const mk = (id, title, description, node, keywords) => ({ id, title, description
 export const sections = [
   mk('announcement', 'Announcement Bar', 'Dismissible promo or release banner above the header.', <F><AnnouncementBar /></F>, 'banner promo'),
   mk('header', 'Header & Navbar', 'Simple top bar with logo, flat links and actions. Collapses to a mobile menu below 768px.', <F><SiteHeader nav={[{ label: 'Features' }, { label: 'Pricing' }, { label: 'Customers' }, { label: 'Docs' }, { label: 'About' }]} cta="Start free" /></F>, 'navbar top plain links'),
-  { id: 'mega-menu', title: 'Mega Menu', description: 'Hover or click “Product” to reveal a rich multi-column panel.', keywords: 'navigation panel', render: () => <F><div className="min-h-[24rem]"><SiteHeader nav={mainNav} /></div></F> },
+  { id: 'mega-menu', title: 'Mega Menu', description: 'Hover or click “Product” to reveal a rich multi-column panel.', keywords: 'navigation panel', render: () => <F><SiteHeader nav={mainNav} navLabel="Mega menu example" /><PageSkeleton /></F> },
   {
     id: 'dropdown-nav', title: 'Dropdown Navigation', description: 'Compact account and resources dropdowns with keyboard support.', keywords: 'menu account',
-    render: () => <Stage className="min-h-[18rem]"><Row className="items-start gap-4"><DropdownMenu trigger={<Button variant="outline" rightIcon={ChevronDown}>Resources</Button>} items={[{ label: 'Documentation', icon: FileText }, { label: 'Design kit', icon: Palette }, { label: 'API reference', icon: Code2 }, { separator: true }, { label: 'Help center', icon: LifeBuoy }]} /><DropdownMenu align="end" trigger={<Button variant="ghost" className="gap-2 px-2"><Avatar name="Amelia Hart" size="sm" />Amelia<ChevronDown size={14} /></Button>} items={[{ label: 'Profile', icon: User }, { label: 'Billing', icon: CreditCard }, { label: 'Settings', icon: Settings }, { separator: true }, { label: 'Sign out', icon: LogOut, destructive: true }]} /></Row></Stage>,
+    render: () => <Stage><Row className="gap-4"><DropdownMenu trigger={<Button variant="outline" rightIcon={ChevronDown}>Resources</Button>} items={[{ label: 'Documentation', icon: FileText }, { label: 'Design kit', icon: Palette }, { label: 'API reference', icon: Code2 }, { separator: true }, { label: 'Help center', icon: LifeBuoy }]} /><DropdownMenu align="end" trigger={<Button variant="ghost" className="gap-2 px-2"><Avatar name="Amelia Hart" size="sm" />Amelia<ChevronDown size={14} /></Button>} items={[{ label: 'Profile', icon: User }, { label: 'Billing', icon: CreditCard }, { label: 'Settings', icon: Settings }, { separator: true }, { label: 'Sign out', icon: LogOut, destructive: true }]} /></Row></Stage>,
   },
   { id: 'mobile-nav', title: 'Mobile Navigation Drawer', description: 'Full-height off-canvas menu for small screens.', keywords: 'hamburger off-canvas', render: MobileDrawerDemo },
-  { id: 'breadcrumb-nav', title: 'Breadcrumb Navigation', description: 'Page header with breadcrumb and title.', keywords: 'path', render: () => <F><div className="bg-slate-50 px-6 py-8"><Breadcrumb items={[{ label: 'Home', icon: Home }, { label: 'Products' }, { label: 'Analytics' }]} /><h1 className="h1 mt-3">Analytics</h1><p className="lead mt-1">Understand how customers use your product.</p></div></F> },
+  { id: 'breadcrumb-nav', title: 'Breadcrumb Navigation', description: 'Page header with breadcrumb and title.', keywords: 'path', render: () => <F><div className="bg-slate-50 px-6 py-8"><Breadcrumb label="Breadcrumb example" items={[{ label: 'Home', icon: Home }, { label: 'Products' }, { label: 'Analytics' }]} /><h1 className="h1 mt-3">Analytics</h1><p className="lead mt-1">Understand how customers use your product.</p></div></F> },
   mk('footer', 'Footer', 'Multi-column footer (dark) and a minimal variant (light).', <div className="space-y-6"><F label="Full"><SiteFooter /></F><F label="Minimal"><SiteFooter minimal dark={false} /></F></div>, 'bottom links'),
   { id: 'back-to-top', title: 'Back to Top Button', description: 'Appears after scrolling and smoothly returns to the top.', keywords: 'scroll', render: BackToTopDemo },
-  { id: 'cookie', title: 'Cookie Consent Banner', description: 'Accept, reject or customize with granular preferences.', keywords: 'gdpr privacy', render: () => <Stage tone="muted"><CookieBanner inline /></Stage> },
+  { id: 'cookie', title: 'Cookie Consent Banner', description: 'Accept, reject or customize with granular preferences.', keywords: 'gdpr privacy', render: () => <Stage tone="muted"><div className="flex justify-center"><CookieBanner inline /></div></Stage> },
 
   mk('hero', 'Hero Section', 'Split hero with social proof and a centered variant with an email capture.', <div className="space-y-6"><F label="Split"><M.Hero /></F><F label="Centered"><M.Hero variant="centered" /></F></div>, 'landing banner'),
   mk('featured', 'Featured Section', 'Highlight a single capability with media.', <F><M.FeaturedSection /></F>),

@@ -69,7 +69,7 @@ export const sections = [
   {
     id: 'popover', title: 'Popover & Hover Card', description: 'Non-modal floating content, triggered by click or hover/focus.', keywords: 'floating tooltip card',
     render: () => (
-      <Stage className="min-h-[20rem]"><Row className="items-start gap-8">
+      <Stage><Row className="gap-8">
         <Popover label="Dimensions" trigger={<Button variant="outline" leftIcon={Sliders}>Dimensions</Button>} className="w-72">
           <div className="space-y-3"><p className="h4">Dimensions</p><Field label="Width"><Input defaultValue="100%" /></Field><Field label="Height"><Input defaultValue="25px" /></Field></div>
         </Popover>
@@ -98,8 +98,8 @@ export const sections = [
     id: 'scroll-area', title: 'Scroll Area', description: 'Keyboard-focusable scroll regions with slim scrollbars.', keywords: 'overflow list',
     render: () => (
       <Grid cols="md:grid-cols-2">
-        <Stage label="Vertical" pad={false}><ScrollArea className="h-56 p-4"><p className="mb-2 text-sm font-semibold">Release notes</p>{Array.from({ length: 20 }, (_, i) => <p key={i} className="border-b border-slate-100 py-2 text-sm text-slate-600">v2.{20 - i}.0 — Performance improvements and bug fixes.</p>)}</ScrollArea></Stage>
-        <Stage label="Horizontal"><ScrollArea orientation="horizontal"><div className="flex gap-3 pb-3">{Array.from({ length: 10 }, (_, i) => <div key={i} className="h-32 w-40 shrink-0 overflow-hidden rounded-lg"><Placeholder i={i} /></div>)}</div></ScrollArea></Stage>
+        <Stage label="Vertical" pad={false}><ScrollArea label="Release notes" className="h-56 p-4"><p className="mb-2 text-sm font-semibold">Release notes</p>{Array.from({ length: 20 }, (_, i) => <p key={i} className="border-b border-slate-100 py-2 text-sm text-slate-600">v2.{20 - i}.0 — Performance improvements and bug fixes.</p>)}</ScrollArea></Stage>
+        <Stage label="Horizontal"><ScrollArea label="Photo strip" orientation="horizontal"><div className="flex gap-3 pb-3">{Array.from({ length: 10 }, (_, i) => <div key={i} className="h-32 w-40 shrink-0 overflow-hidden rounded-lg"><Placeholder i={i} /></div>)}</div></ScrollArea></Stage>
       </Grid>
     ),
   },

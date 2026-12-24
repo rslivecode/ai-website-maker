@@ -87,13 +87,15 @@ textarea::-webkit-resizer { background: linear-gradient(135deg, transparent 50%,
 /* ───────── Dark mode ─────────
    The whole library is written against the slate / brand / semantic scales, so dark mode
    remaps those tokens instead of touching every component. Toggle with the `dark` class on <html>. */
-:root { --color-slate-400: #67768d; --color-slate-500: #586882; --color-success-600: #047857; --color-warning-600: #b45309; --map-land: #eef2f6; --map-water: #bfdbfe; --map-park: #c7ebd2; --map-road: #ffffff; --surface: #ffffff; --chart-grid: #e2e8f0; --chart-text: #64748b; --chart-axis: #94a3b8; --chart-track: #f1f5f9; color-scheme: light; }
+.scroll-none { scrollbar-width: none; }
+.scroll-none::-webkit-scrollbar { display: none; }
+:root { --color-slate-400: #67768d; --color-slate-500: #586882; --color-success-600: #047857; --color-warning-600: #b45309; --map-land: #eef2f6; --map-water: #bfdbfe; --map-park: #c7ebd2; --map-road: #ffffff; --surface: #ffffff; --chart-grid: #e2e8f0; --chart-text: #64748b; --chart-axis: #64748b; --chart-muted: #a3b1c6; --chart-track: #f1f5f9; color-scheme: light; }
 
 .dark {
   --map-land: #1e293b; --map-water: #1e3a5f; --map-park: #1f4a37; --map-road: #334155;
   color-scheme: dark;
   --surface: #0f172a;
-  --chart-grid: #263449; --chart-text: #94a3b8; --chart-axis: #7c8ba1; --chart-track: #1e293b;
+  --chart-grid: #263449; --chart-text: #94a3b8; --chart-axis: #8c9bb1; --chart-muted: #55657d; --chart-track: #1e293b;
 
   /* neutral ramp, inverted */
   --color-slate-50: #0a1020;  --color-slate-100: #1a2538; --color-slate-200: #263449; --color-slate-300: #33425a;
@@ -134,7 +136,7 @@ textarea::-webkit-resizer { background: linear-gradient(135deg, transparent 50%,
 .dark .active\:bg-slate-950:active { background-color: #050a18; }
 
 /* brand/semantic text on tinted backgrounds needs to flip to the light end of the scale */
-.dark .text-brand-700, .dark .text-brand-800, .dark .text-brand-900, .dark .hover\:text-brand-700:hover, .dark .group-hover\:text-brand-700 { color: var(--color-brand-300); }
+.dark .text-brand-700, .dark .text-brand-800, .dark .text-brand-900, .dark .hover\:text-brand-700:hover, .dark .group:hover .group-hover\:text-brand-700 { color: var(--color-brand-300); }
 .dark .text-brand-600 { color: var(--color-brand-400); }
 .dark .text-success-700, .dark .text-emerald-700, .dark .text-emerald-900 { color: #6ee7b7; }
 .dark .text-success-600 { color: #34d399; }
@@ -192,7 +194,7 @@ textarea::-webkit-resizer { background: linear-gradient(135deg, transparent 50%,
 /* Org chart connectors */
 .org-ul { display: flex; justify-content: center; padding-top: 1.5rem; position: relative; }
 .org-ul.org-root { padding-top: 0; }
-.org-li { position: relative; display: flex; flex-direction: column; align-items: center; padding: 1.5rem 0.5rem 0; }
+.org-li { position: relative; display: flex; flex-direction: column; align-items: center; padding: 1.5rem 0.25rem 0; }
 .org-root > .org-li { padding-top: 0; }
 .org-li::before, .org-li::after { content: ''; position: absolute; top: 0; width: 50%; height: 1.5rem; border-top: 2px solid var(--color-slate-300); }
 .org-li::before { right: 50%; }

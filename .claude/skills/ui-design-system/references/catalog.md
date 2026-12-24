@@ -13,7 +13,7 @@ Color, typography, spacing, elevation, sizing and interaction-state foundations 
 | `spacing` | Spacing, radius & elevation | A 4-px base spacing scale, four radii, and five shadow levels. | shadow border radius elevation space | index.css → design tokens (@theme) | src/preview/pages/design-system.jsx |
 | `controls` | Control sizing | Buttons, inputs and selects share the same height scale so rows always align. | button size input height | ui/base.jsx → Button, Badge; ui/forms.jsx → Input | src/preview/pages/design-system.jsx |
 | `icons` | Iconography | Lucide icons at 16 / 20 / 24 px with 1.5–2px stroke. Always paired with a text label or aria-label. | lucide icon size | index.css → design tokens (@theme) | src/preview/pages/design-system.jsx |
-| `breakpoints` | Responsive breakpoints | Mobile-first. Layouts collapse from multi-column to single-column below `lg`. | responsive mobile tablet desktop | index.css → design tokens (@theme) | src/preview/pages/design-system.jsx |
+| `breakpoints` | Responsive breakpoints | Mobile-first. Layouts collapse from multi-column to single-column below the lg breakpoint. | responsive mobile tablet desktop | index.css → design tokens (@theme) | src/preview/pages/design-system.jsx |
 | `states` | Interaction states | Every interactive control supports default, hover, focus, active, disabled, loading, success and error. | hover focus active disabled loading error success | ui/base.jsx → Button; ui/forms.jsx → Input | src/preview/pages/design-system.jsx |
 | `dark-mode` | Dark mode | Every component and block follows the active theme. Your choice is saved and defaults to your OS setting. | theme light dark appearance toggle | ui/theme.jsx → ThemeSwitch; ui/base.jsx → Button, Badge | src/preview/pages/design-system.jsx |
 
@@ -49,7 +49,7 @@ Accessible inputs, selection controls, date pickers, OTP, file upload and multi-
 | `textarea` | Textarea | Multi-line text with live character counter. | multiline | ui/forms.jsx → Field, Textarea | src/preview/pages/forms.jsx |
 | `label-field` | Label & Field | Field wires label, helper text and error to the control via aria-describedby; the required marker is decorative. | required aria validation | ui/overlays.jsx → useToast; ui/forms.jsx → Field, Input, DropSelect, Checkbox; ui/base.jsx → Button | src/preview/pages/forms.jsx |
 | `choice` | Checkbox & Radio Group | Checkbox supports indeterminate state; radios use roving tabindex with arrow-key navigation. | check radio option | ui/forms.jsx → Checkbox, RadioGroup | src/preview/pages/forms.jsx |
-| `switch-toggle` | Switch, Toggle & Toggle Group | Binary settings and pressed-state buttons. | on off bold italic | ui/forms.jsx → Switch, Toggle, ToggleGroup | src/preview/pages/forms.jsx |
+| `switch-toggle` | Switch, Toggle & Toggle Group | Binary settings and pressed-state buttons. | on off bold italic | ui/forms.jsx → Switch, Toggle, ToggleGroup, ChipGroup, QuantityStepper | src/preview/pages/forms.jsx |
 | `slider` | Slider | Styled range slider, fully keyboard accessible. | range volume | ui/forms.jsx → Slider | src/preview/pages/forms.jsx |
 | `select` | Select & Combobox | DropSelect for plain option lists, Select for rich options, Combobox for search and multi-select. | dropdown searchable autocomplete | ui/forms.jsx → Field, DropSelect, Select, Combobox | src/preview/pages/forms.jsx |
 | `calendar` | Calendar & Date Picker | Accessible month grid with roving focus. | date time | ui/forms.jsx → Calendar, Field, DatePicker | src/preview/pages/forms.jsx |
@@ -96,7 +96,7 @@ Tables, data tables, chat messages, code blocks, traces and direction support �
 
 | Section id | Title | What it is | Keywords | Uses (file → exports) | Demo source |
 |---|---|---|---|---|---|
-| `table` | Table | Semantic, horizontally scrollable table with caption and sticky-style header. | rows columns grid | ui/data.jsx → Table, THead, TH, TR, TD; ui/base.jsx → Badge | src/preview/pages/data-display.jsx |
+| `table` | Table | Semantic, horizontally scrollable table with caption and a tinted header. | rows columns grid | ui/data.jsx → Table, THead, TH, TR, TD; ui/base.jsx → Badge | src/preview/pages/data-display.jsx |
 | `data-table` | Data Table | Search, filter, sort (click headers), select rows and paginate — with loading, empty and error states. | sort filter search paginate | ui/data.jsx → DataTable; ui/base.jsx → Button | src/preview/pages/data-display.jsx |
 | `chart` | Chart | Chart card with legend toggles, accessible summary and a table alternative. See the Charts & Analytics page for every chart type. | graph analytics | ui/charts.jsx → ChartCard, BarChartView | src/preview/pages/data-display.jsx |
 | `code` | Code Block | Syntax-tinted code with line numbers and a copy button. | snippet pre | ui/data.jsx → CodeBlock | src/preview/pages/data-display.jsx |
@@ -108,8 +108,8 @@ Tables, data tables, chat messages, code blocks, traces and direction support �
 | `adv-search` | Advanced: Searchable dropdowns | Combobox patterns for single and multi selection. | autocomplete select | ui/forms.jsx → Field, Combobox | src/preview/pages/advanced.jsx |
 | `adv-upload` | Advanced: File upload interface | Drag & drop with progress and validation (try a file larger than 1MB). | attachment | ui/forms.jsx → FileUpload | src/preview/pages/advanced.jsx |
 | `adv-notifications` | Advanced: Notification system | Badge, inbox popover and toast working together. | alerts bell | ui/overlays.jsx → useToast, Popover; ui/base.jsx → Button, EmptyState | src/preview/pages/advanced.jsx |
-| `adv-messaging` | Advanced: Messaging interface | Conversation list, chat thread, typing indicator and responsive single-pane behavior on mobile. | chat inbox | ui/forms.jsx → SearchInput; ui/base.jsx → Avatar, Button; ui/data.jsx → Bubble, TypingIndicator | src/preview/pages/advanced.jsx |
-| `adv-multistep` | Advanced: Multi-step form | Stepper with per-step validation and animated transitions. | wizard onboarding | ui/forms.jsx → Field, Input, DropSelect, RadioGroup; ui/base.jsx → Button | src/preview/pages/advanced.jsx |
+| `adv-messaging` | Advanced: Messaging interface | Conversation list, chat thread, typing indicator and responsive single-pane behavior on mobile. | chat inbox | ui/forms.jsx → SearchInput, Input; ui/base.jsx → Avatar, Button; ui/data.jsx → Bubble, TypingIndicator | src/preview/pages/advanced.jsx |
+| `adv-multistep` | Advanced: Multi-step form | Stepper with per-step validation and animated transitions. | wizard onboarding | ui/flow.jsx → Stepper; ui/forms.jsx → Field, Input, DropSelect, RadioGroup; ui/base.jsx → Button | src/preview/pages/advanced.jsx |
 | `adv-sortable` | Advanced: Drag & drop list | Reorder items with mouse, touch or keyboard — useful for menus, categories and checklists. | dnd sort reorder drag | ui/dnd.jsx → SortableList; ui/base.jsx → Badge, Button | src/preview/pages/phase1.jsx |
 | `adv-kanban` | Advanced: Kanban board | Drag cards across columns; add and delete tasks; fully keyboard accessible. | dnd tasks trello board status | ui/dnd.jsx → KanbanBoard | src/preview/pages/phase1.jsx |
 | `adv-calendar` | Advanced: Full calendar | Month, week and day views with event creation, editing and drag-to-reschedule. | schedule events appointment timetable routine | ui/calendar.jsx → FullCalendar | src/preview/pages/phase1.jsx |
@@ -211,12 +211,12 @@ Store header, product grid, filters, details, cart, checkout and reviews.
 | `categories` | Product Categories | Round category tiles. | product categories round category tiles | blocks/store.jsx → ProductCategories; blocks/marketing.jsx → Categories | src/preview/pages/storefront-blocks.jsx, src/preview/pages/website-blocks.jsx |
 | `featured` | Featured Products | Product cards with wishlist and add-to-cart. | featured products product cards wishlist add-to-cart | blocks/store.jsx → FeaturedProducts; blocks/marketing.jsx → FeaturedSection | src/preview/pages/storefront-blocks.jsx, src/preview/pages/website-blocks.jsx |
 | `grid` | Product Grid & Filters | Live filtering, sorting and pagination. Filters move into a drawer on mobile. | catalog list | blocks/store.jsx → ProductGrid | src/preview/pages/storefront-blocks.jsx |
-| `filters` | Product Filters | Standalone filter panel. | product filters standalone filter panel | blocks/store.jsx → ProductFilters | src/preview/pages/storefront-blocks.jsx |
+| `filters` | Product Filters | Standalone filter panel. | product filters standalone filter panel | ui/base.jsx → Card; blocks/store.jsx → ProductFilters | src/preview/pages/storefront-blocks.jsx |
 | `details` | Product Details | Gallery, variants, quantity, add to cart and accordion. | pdp | blocks/store.jsx → ProductDetails | src/preview/pages/storefront-blocks.jsx |
 | `gallery` | Product Gallery | Thumbnail switcher with fade transition. | product gallery thumbnail switcher fade transition | blocks/store.jsx → ProductGallery; blocks/marketing.jsx → Gallery | src/preview/pages/storefront-blocks.jsx, src/preview/pages/website-blocks.jsx |
 | `cart` | Shopping Cart | Quantity steppers, removal, promo code (try SAVE10) and live totals. | shopping cart quantity steppers removal promo | blocks/store.jsx → ShoppingCart | src/preview/pages/storefront-blocks.jsx |
 | `checkout` | Checkout | Three-step checkout with validation and confirmation. | payment | blocks/store.jsx → Checkout | src/preview/pages/storefront-blocks.jsx |
-| `order-summary` | Order Summary | Totals, discount, shipping and tax. | order summary totals discount shipping | blocks/store.jsx → OrderSummary | src/preview/pages/storefront-blocks.jsx |
+| `order-summary` | Order Summary | Totals, discount, shipping and tax. | order summary totals discount shipping | blocks/store.jsx → OrderSummary; ui/base.jsx → Button | src/preview/pages/storefront-blocks.jsx |
 | `reviews` | Customer Reviews | Rating breakdown and verified reviews. | customer reviews rating breakdown verified | blocks/store.jsx → StoreReviews; blocks/marketing.jsx → CustomerReviews | src/preview/pages/storefront-blocks.jsx, src/preview/pages/website-blocks.jsx |
 | `related` | Related Products | Cross-sell grid. | related products cross-sell grid | blocks/store.jsx → RelatedProducts | src/preview/pages/storefront-blocks.jsx |
 | `store-footer` | Store Footer | Links, contact, newsletter and payment methods. | store footer links contact newsletter payment | blocks/store.jsx → StoreFooter, ProductFilters | src/preview/pages/storefront-blocks.jsx |

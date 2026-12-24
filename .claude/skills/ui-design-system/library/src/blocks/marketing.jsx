@@ -4,7 +4,7 @@ import { ArrowRight, Check, X, Play, Zap, Shield, BarChart3, Globe, Layers, Cloc
 import { cn } from '../lib/cn.js'
 import { Button, Badge, Card, Avatar, AvatarGroup, Placeholder, Progress, AspectRatio } from '../ui/base.jsx'
 import { Input, ToggleGroup } from '../ui/forms.jsx'
-import { Accordion, Dialog, useToast } from '../ui/overlays.jsx'
+import { Accordion, Dialog, SlideDots, useToast } from '../ui/overlays.jsx'
 import { A } from '../ui/nav.jsx'
 import { Band, SectionHeader, Stars, ProductCard, useEmailForm } from './common.jsx'
 import { products } from '../data/sample.js'
@@ -15,7 +15,7 @@ export function Hero({ variant = 'split' }) {
   if (variant === 'centered') return (
     <section className="relative overflow-hidden bg-gradient-to-b from-brand-50 via-white to-white py-20 sm:py-28">
       <div className="container-page text-center">
-        <Badge variant="brand" className="mb-6">✨ Version 3.0 is here</Badge>
+        <Badge variant="brand" className="mb-6"><Sparkles size={12} aria-hidden />Version 3.0 is here</Badge>
         <h1 className="h-display mx-auto max-w-3xl">Everything you need to launch, in one place</h1>
         <p className="lead mx-auto mt-6 max-w-2xl">Dozens of free tools and templates that help you create, convert and ship — no sign-up required.</p>
         <form {...signup.form} className="mx-auto mt-8 flex max-w-md flex-col gap-3 sm:flex-row"><Input placeholder="Enter your work email" aria-label="Work email" {...signup.input} /><Button type="submit" className="shrink-0">Start free</Button></form>
@@ -106,7 +106,7 @@ export function PopularTools() {
   return (
     <Band tone="muted">
       <SectionHeader eyebrow="Popular" title="Most-used tools this month" action={<Button variant="outline" rightIcon={ArrowRight}>View all tools</Button>} align="left" />
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{t.map(([I, n, d, u], i) => <Card key={n} interactive className="flex items-center gap-4 p-4"><span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600"><I size={22} /></span><div className="min-w-0 flex-1"><div className="flex items-center gap-2"><h3 className="truncate text-sm font-semibold">{n}</h3>{i < 2 && <Badge variant="warning">Hot</Badge>}</div><p className="truncate text-sm text-slate-500">{d}</p></div><div className="text-right text-xs text-slate-500"><Users size={14} className="ml-auto" />{u}</div></Card>)}</div>
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{t.map(([I, n, d, u], i) => <Card key={n} interactive className="flex items-center gap-4 p-4"><span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600"><I size={22} /></span><div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-x-2 gap-y-1"><h3 className="text-sm font-semibold">{n}</h3>{i < 2 && <Badge variant="warning">Hot</Badge>}</div><p className="mt-0.5 text-sm text-slate-500">{d}</p></div><p className="shrink-0 text-right text-xs text-slate-500"><Users size={14} className="ml-auto" aria-hidden />{u}<span className="sr-only"> users</span></p></Card>)}</div>
     </Band>
   )
 }
@@ -170,7 +170,7 @@ export function Testimonials() {
       <div className="mx-auto max-w-3xl text-center">
         <Quote className="mx-auto text-brand-300" size={40} aria-hidden />
         <motion.figure key={i} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}><blockquote className="mt-4 text-xl font-medium leading-relaxed text-slate-900 sm:text-2xl">“{q}”</blockquote><figcaption className="mt-6 flex items-center justify-center gap-3"><Avatar name={n} size="lg" /><span className="text-left"><span className="block font-semibold">{n}</span><span className="text-sm text-slate-500">{r}</span></span></figcaption></motion.figure>
-        <div className="mt-8 flex justify-center gap-2" role="group" aria-label="Choose testimonial">{quotes.map((_, k) => <button key={k} type="button" aria-label={`Testimonial ${k + 1}`} aria-current={k === i} onClick={() => setI(k)} className={cn('relative after:absolute after:-inset-2 h-2 rounded-full transition-all', k === i ? 'w-8 bg-brand-600' : 'w-2 bg-slate-300 hover:bg-slate-400')} />)}</div>
+        <SlideDots className="mt-6" count={quotes.length} index={i} onPick={setI} label={(k) => `Testimonial ${k}`} />
       </div>
     </Band>
   )
@@ -180,10 +180,10 @@ export function CustomerReviews({ compact }) {
   const dist = [[5, 78], [4, 14], [3, 5], [2, 2], [1, 1]]
   return (
     <Band className={compact ? '!p-0' : ''}>
-      <div className="grid gap-10 lg:grid-cols-[18rem_1fr]">
+      <div className="grid gap-10 grid-cols-1 lg:grid-cols-[18rem_minmax(0,1fr)]">
         <div><h2 className="h2">Customer reviews</h2><div className="mt-3 flex items-end gap-3"><span className="text-5xl font-bold">4.8</span><div className="pb-1"><Stars value={4.8} size={18} /><p className="text-sm text-slate-500">Based on 1,284 reviews</p></div></div>
           <div className="mt-5 space-y-2">{dist.map(([s, p]) => <div key={s} className="flex items-center gap-3 text-sm"><span className="w-8 text-slate-600">{s} ★</span><Progress value={p} size="sm" className="flex-1" /><span className="w-9 text-right text-slate-500">{p}%</span></div>)}</div><Button variant="outline" className="mt-6 w-full">Write a review</Button></div>
-        <ul className="divide-y divide-slate-200">{rv.map(([n, s, t, b, v]) => <li key={n} className="py-6 first:pt-0"><div className="flex items-center gap-3"><Avatar name={n} /><div><p className="text-sm font-semibold">{n}</p><p className="flex items-center gap-1 text-xs text-success-600"><BadgeCheck size={12} />{v}</p></div><div className="ml-auto"><Stars value={s} /></div></div><h3 className="mt-3 text-sm font-semibold">{t}</h3><p className="mt-1 text-sm leading-relaxed text-slate-600">{b}</p><div className="mt-3 flex gap-4 text-xs text-slate-500"><button type="button" className="hover:text-slate-900">Helpful (12)</button><button type="button" className="hover:text-slate-900">Report</button></div></li>)}</ul>
+        <ul className="divide-y divide-slate-200">{rv.map(([n, s, t, b, v]) => <li key={n} className="py-6 first:pt-0"><div className="flex items-center gap-3"><Avatar name={n} /><div><p className="text-sm font-semibold">{n}</p><p className="flex items-center gap-1 text-xs text-success-600"><BadgeCheck size={12} />{v}</p></div><div className="ml-auto"><Stars value={s} /></div></div><h3 className="mt-3 text-sm font-semibold">{t}</h3><p className="mt-1 text-sm leading-relaxed text-slate-600">{b}</p><div className="-ml-3 mt-2 flex gap-1"><Button variant="ghost" size="sm" className="text-slate-600">Helpful (12)</Button><Button variant="ghost" size="sm" className="text-slate-600">Report</Button></div></li>)}</ul>
       </div>
     </Band>
   )
@@ -192,7 +192,7 @@ export function TrustedBy() {
   return (
     <Band className="!py-12 border-y border-slate-200">
       <p className="mb-8 text-center text-sm font-medium text-slate-500">Trusted by teams at leading companies</p>
-      <ul className="grid grid-cols-2 items-center gap-x-8 gap-y-6 sm:grid-cols-3 lg:grid-cols-6">{[['Northwind', Globe], ['Brightlabs', Zap], ['Lumen HQ', Sparkles], ['Fjordworks', Layers], ['Kitebox', Shield], ['Orbit', Rocket]].map(([n, I]) => <li key={n} className="flex items-center justify-center gap-2 text-lg font-bold text-slate-400 transition-colors hover:text-slate-700"><I size={20} aria-hidden />{n}</li>)}</ul>
+      <ul className="grid grid-cols-2 items-center gap-x-8 gap-y-6 sm:grid-cols-3 lg:grid-cols-6">{[['Northwind', Globe], ['Brightlabs', Zap], ['Lumen HQ', Sparkles], ['Fjordworks', Layers], ['Kitebox', Shield], ['Orbit', Rocket]].map(([n, I]) => <li key={n} className="flex items-center justify-center gap-2 whitespace-nowrap text-lg font-semibold text-slate-500"><I size={20} className="shrink-0" aria-hidden />{n}</li>)}</ul>
     </Band>
   )
 }
@@ -228,10 +228,10 @@ export function PricingComparison() {
   return (
     <Band>
       <SectionHeader title="Compare plans" description="A detailed look at what's included." />
-      <div className="scroll-thin overflow-x-auto rounded-xl border border-slate-200">
-        <table className="w-full min-w-[40rem] text-sm"><caption className="sr-only">Plan comparison</caption>
-          <thead><tr className="bg-slate-100"><th scope="col" className="p-4 text-left font-semibold text-slate-500">Features</th>{plans.map((p) => <th scope="col" key={p.id} className={cn('p-4 text-center font-semibold', p.popular && 'bg-brand-50')}><span className="block text-base font-semibold">{p.name}</span><span className="text-xs font-normal text-slate-500">${p.m}/mo</span></th>)}</tr></thead>
-          <tbody>{rows.map((r) => <tr key={r[0]} className="border-t border-slate-100"><th scope="row" className="p-4 text-left font-medium text-slate-700">{r[0]}</th>{r.slice(1).map((v, i) => <td key={i} className={cn('p-4 text-center text-slate-600', i === 1 && 'bg-brand-50/40')}>{cell(v)}</td>)}</tr>)}</tbody></table>
+      <div tabIndex={0} role="region" aria-label="Plan comparison" className="scroll-thin overflow-x-auto rounded-xl border border-slate-200 bg-white">
+        <table className="w-full min-w-[36rem] text-sm"><caption className="sr-only">Plan comparison</caption>
+          <thead><tr className="bg-slate-100"><th scope="col" className="sticky left-0 bg-slate-100 p-4 text-left font-semibold text-slate-600">Features</th>{plans.map((p) => <th scope="col" key={p.id} className={cn('p-4 text-center font-semibold', p.popular && 'bg-brand-50')}><span className="block text-base font-semibold">{p.name}</span><span className="text-xs font-normal text-slate-500">${p.m}/mo</span></th>)}</tr></thead>
+          <tbody>{rows.map((r) => <tr key={r[0]} className="border-t border-slate-100"><th scope="row" className="sticky left-0 bg-white p-4 text-left font-medium text-slate-700">{r[0]}</th>{r.slice(1).map((v, i) => <td key={i} className={cn('p-4 text-center text-slate-600', i === 1 && 'bg-brand-50/40')}>{cell(v)}</td>)}</tr>)}</tbody></table>
       </div>
     </Band>
   )
@@ -263,7 +263,7 @@ export function BlogLatest() {
   return (
     <Band tone="muted">
       <SectionHeader eyebrow="Blog" title="Latest articles" align="left" action={<Button variant="outline" rightIcon={ArrowRight}>All articles</Button>} />
-      <div className="grid gap-6 md:grid-cols-3">{posts.map((p, i) => <Card key={p.t} interactive className="overflow-hidden"><div className="aspect-video"><Placeholder i={i + 2} icon={ImageIcon} /></div><div className="p-5"><Badge variant="brand">{p.c}</Badge><h3 className="mt-3 text-lg font-semibold leading-snug"><A className="hover:text-brand-700">{p.t}</A></h3><div className="mt-4 flex items-center gap-2 text-xs text-slate-500"><Avatar name={p.a} size="xs" />{p.a}<span>·</span>{p.d}<span>·</span>{p.r}</div></div></Card>)}</div>
+      <div className="grid gap-6 md:grid-cols-3">{posts.map((p, i) => <Card key={p.t} interactive className="overflow-hidden"><div className="aspect-video"><Placeholder i={i + 2} icon={ImageIcon} /></div><div className="p-5"><Badge variant="brand">{p.c}</Badge><h3 className="mt-3 text-lg font-semibold leading-snug"><A className="hover:text-brand-700">{p.t}</A></h3><div className="mt-4 flex items-center gap-3 text-xs text-slate-500"><Avatar name={p.a} size="sm" /><p><span className="block text-sm font-medium text-slate-900">{p.a}</span>{p.d} · {p.r}</p></div></div></Card>)}</div>
     </Band>
   )
 }
@@ -304,7 +304,7 @@ export function TrustBadges() {
 /* ───────── Gallery with lightbox ───────── */
 export function Gallery() {
   const [sel, setSel] = useState(null)
-  const spans = ['row-span-2', '', '', 'col-span-2', '', 'row-span-2', '', '']
+  const spans = ['col-span-2 row-span-2', '', '', '', '', 'col-span-2', '', '']   // fills every row at 2 and at 4 columns
   return (
     <Band>
       <SectionHeader eyebrow="Gallery" title="Our work in pictures" description="Click any image to enlarge." />

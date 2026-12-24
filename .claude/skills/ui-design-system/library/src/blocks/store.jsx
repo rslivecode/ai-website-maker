@@ -1,15 +1,16 @@
 import { useState, useMemo } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Search, ShoppingCart as CartIcon, Heart, User, Menu, Truck, RotateCcw, ShieldCheck, Headphones, Minus, Plus, Trash2, Tag, Check, CreditCard, Lock, ChevronRight, Image as ImageIcon, ZoomIn, ZoomOut, SlidersHorizontal, Shirt, Footprints, Briefcase, Home as HomeIcon, Laptop, Watch, MapPin, Phone, Mail } from 'lucide-react'
+import { Search, ShoppingCart as CartIcon, Heart, User, Menu, Truck, RotateCcw, ShieldCheck, Headphones, Trash2, Tag, Check, CreditCard, Lock, ChevronRight, Image as ImageIcon, ZoomIn, ZoomOut, SlidersHorizontal, Shirt, Footprints, Briefcase, Home as HomeIcon, Laptop, Watch, MapPin, Phone, Mail } from 'lucide-react'
 import { cn } from '../lib/cn.js'
 import { Button, Badge, Card, Placeholder, Separator, Alert, EmptyState, Skeleton } from '../ui/base.jsx'
-import { Field, Input, DropSelect, Checkbox, RadioGroup, Slider, SearchInput, InputGroup } from '../ui/forms.jsx'
+import { Field, Input, DropSelect, Checkbox, RadioGroup, Slider, SearchInput, InputGroup, QuantityStepper } from '../ui/forms.jsx'
+import { Stepper } from '../ui/flow.jsx'
 import { Tabs, A, Breadcrumb, Pagination } from '../ui/nav.jsx'
 import { Sheet, useToast } from '../ui/overlays.jsx'
 import { Logo, SectionHeader, Band, Stars, ProductCard, useEmailForm } from './common.jsx'
 import { CustomerReviews } from './marketing.jsx'
 import { products } from '../data/sample.js'
-import { money } from '../lib/format.js'
+import { money, moneyFixed } from '../lib/format.js'
 
 /* ───────── Store header ───────── */
 export function StoreHeader({ cartCount = 2, onCart, sticky, categories = ['New', 'Women', 'Men', 'Footwear', 'Home', 'Tech', 'Sale'], className }) {
@@ -25,7 +26,7 @@ export function StoreHeader({ cartCount = 2, onCart, sticky, categories = ['New'
         <div className="ml-auto flex items-center gap-1">
           <Button variant="ghost" size="icon" aria-label="Account" className="hidden sm:inline-flex"><User size={20} /></Button>
           <Button variant="ghost" size="icon" aria-label="Wishlist" className="hidden sm:inline-flex"><Heart size={20} /></Button>
-          <Button variant="ghost" size="icon" aria-label={`Cart, ${cartCount} items`} className="relative" onClick={onCart}><CartIcon size={20} />{cartCount > 0 && <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-brand-600 px-1 text-[10px] font-bold text-white">{cartCount}</span>}</Button>
+          <Button variant="ghost" size="icon" aria-label={`Cart, ${cartCount} items`} className="relative" onClick={onCart}><CartIcon size={20} />{cartCount > 0 && <span className="absolute right-0 top-0 flex h-5 min-w-5 items-center justify-center rounded-full bg-brand-600 px-1 text-xs font-semibold text-white">{cartCount}</span>}</Button>
         </div>
       </div>
       <nav aria-label="Categories" className="hidden border-t border-slate-100 @3xl:block"><ul className="container-page flex gap-1">{categories.map((c) => <li key={c}><A className={cn('inline-flex h-11 items-center px-3 text-sm font-medium hover:text-brand-700', c === 'Sale' ? 'text-danger-600' : 'text-slate-700')}>{c}</A></li>)}</ul></nav>
@@ -38,10 +39,10 @@ export function StoreHeader({ cartCount = 2, onCart, sticky, categories = ['New'
 export function StoreHero() {
   return (
     <section className="bg-slate-50"><div className="container-page grid gap-6 py-6 lg:grid-cols-3 lg:py-10">
-      <div className="relative min-h-[22rem] overflow-hidden rounded-2xl lg:col-span-2"><Placeholder i={2} className="absolute inset-0" />
-        <div className="absolute inset-0 bg-gradient-to-r from-black/55 to-transparent" />
+      <div className="relative min-h-[22rem] overflow-hidden rounded-2xl lg:col-span-2"><Placeholder i={5} className="absolute inset-0" />
+        <div className="absolute inset-0 bg-gradient-to-r from-black/40 to-transparent" />
         <div className="relative flex h-full flex-col items-start justify-center p-8 text-white sm:p-12"><Badge variant="solid" className="bg-[#ffffff] text-[#0f172a] ring-[#ffffff]">Winter sale</Badge><h1 className="mt-4 max-w-md text-4xl font-bold leading-tight sm:text-5xl">Up to 40% off seasonal essentials</h1><p className="mt-3 max-w-sm text-white/90">Premium basics, built to last. Limited time only.</p><Button size="lg" className="mt-6 bg-[#ffffff] text-[#0f172a] hover:bg-[#f1f5f9] active:bg-[#e2e8f0]">Shop the sale</Button></div></div>
-      <div className="grid gap-6">{[['New arrivals', 'Fresh styles for the new season', 4], ['Home & living', 'Calm, considered pieces', 3]].map(([t, d, i]) => <div key={t} className="relative min-h-40 overflow-hidden rounded-2xl"><Placeholder i={i} className="absolute inset-0" /><div className="absolute inset-0 bg-black/30" /><div className="relative flex h-full flex-col justify-end p-5 text-white"><h2 className="text-xl font-semibold">{t}</h2><p className="text-sm text-white/90">{d}</p><A className="mt-2 inline-flex items-center gap-1 text-sm font-semibold underline underline-offset-2">Shop now <ChevronRight size={14} /></A></div></div>)}</div>
+      <div className="grid gap-6">{[['New arrivals', 'Fresh styles for the new season', 0], ['Home & living', 'Calm, considered pieces', 3]].map(([t, d, i]) => <div key={t} className="relative min-h-40 overflow-hidden rounded-2xl"><Placeholder i={i} className="absolute inset-0" /><div className="absolute inset-0 bg-black/30" /><div className="relative flex h-full flex-col justify-end p-5 text-white"><h2 className="text-xl font-semibold">{t}</h2><p className="text-sm text-white/90">{d}</p><A className="mt-2 inline-flex items-center gap-1 text-sm font-semibold underline underline-offset-2">Shop now <ChevronRight size={14} /></A></div></div>)}</div>
     </div></section>
   )
 }
@@ -67,11 +68,11 @@ export function ProductFilters({ value, onChange, onClear }) {
   const set = (k, v) => onChange({ ...f, [k]: v })
   const cats = ['Apparel', 'Footwear', 'Bags', 'Home', 'Tech', 'Accessories']
   return (
-    <div className="space-y-6" role="search" aria-label="Product filters">
-      <div className="flex items-center justify-between"><h2 className="text-sm font-semibold">Filters</h2><button type="button" className="text-xs font-medium text-brand-600 hover:underline" onClick={onClear}>Clear all</button></div>
+    <div className="space-y-6" role="group" aria-label="Product filters">
+      <div className="flex items-center justify-between"><h2 className="text-sm font-semibold">Filters</h2><button type="button" className="h-6 rounded text-xs font-medium text-brand-600 hover:underline" onClick={onClear}>Clear all</button></div>
       <fieldset><legend className="mb-3 text-sm font-medium">Category</legend><div className="space-y-2.5">{cats.map((c) => <Checkbox key={c} label={c} checked={f.cats.includes(c)} onChange={(v) => set('cats', v ? [...f.cats, c] : f.cats.filter((x) => x !== c))} />)}</div></fieldset>
       <Separator />
-      <Slider label="Max price" min={20} max={300} step={10} value={f.price} onChange={(v) => set('price', v)} format={(v) => `$${v}`} />
+      <Slider label="Max price" min={20} max={300} step={10} value={f.price} onChange={(v) => set('price', v)} format={money} />
       <Separator />
       <fieldset><legend className="mb-3 text-sm font-medium">Rating</legend><RadioGroup label="Minimum rating" value={String(f.rating)} onChange={(v) => set('rating', +v)} options={[{ value: '0', label: 'Any rating' }, { value: '4', label: '4 stars & up' }, { value: '4.5', label: '4.5 stars & up' }]} /></fieldset>
       <Separator />
@@ -94,8 +95,8 @@ export function ProductGrid({ withFilters = true, state = 'ready' }) {
   const per = 6, pages = Math.max(1, Math.ceil(list.length / per))
   const view = list.slice((page - 1) * per, page * per)
   return (
-    <Band className="!py-10"><div className="grid gap-8 lg:grid-cols-[15rem_1fr]">
-      {withFilters && <aside className="hidden lg:block"><ProductFilters value={f} onChange={(v) => { setF(v); setPage(1) }} onClear={() => setF(defFilters)} /></aside>}
+    <Band className="!py-10"><div className="grid gap-8 lg:grid-cols-[15rem_minmax(0,1fr)]">
+      {withFilters && <aside className="hidden lg:block" aria-label="Filters"><ProductFilters value={f} onChange={(v) => { setF(v); setPage(1) }} onClear={() => setF(defFilters)} /></aside>}
       <div>
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3"><div><h2 className="h2">All products</h2><p className="muted" aria-live="polite">{list.length} results</p></div>
           <div className="flex items-center gap-2">{withFilters && <Button variant="outline" className="lg:hidden" leftIcon={SlidersHorizontal} onClick={() => setDrawer(true)}>Filters</Button>}<div className="w-44"><DropSelect aria-label="Sort by" value={sort} onChange={(e) => setSort(e.target.value)} options={[{ value: 'featured', label: 'Featured' }, { value: 'low', label: 'Price: low to high' }, { value: 'high', label: 'Price: high to low' }, { value: 'rating', label: 'Top rated' }]} /></div></div></div>
@@ -136,7 +137,7 @@ export function ProductGallery() {
   )
 }
 export function ProductDetails({ onAdd }) {
-  const [color, setColor] = useState('Slate'), [size, setSize] = useState('M'), [qty, setQty] = useState(1)
+  const [color, setColor] = useState('Slate'), [size, setSize] = useState('M'), [qty, setQty] = useState(1), [fav, setFav] = useState(false)
   const toast = useToast()
   const p = products[0]
   const colors = { Slate: 'bg-slate-600', Indigo: 'bg-brand-600', Sand: 'bg-amber-200', Rose: 'bg-rose-400' }
@@ -152,7 +153,7 @@ export function ProductDetails({ onAdd }) {
           <p className="mt-4 text-slate-600">Lightweight, breathable and made with recycled materials. Designed for everyday comfort whether you're commuting or training.</p>
           <fieldset className="mt-6"><legend className="mb-2 text-sm font-medium">Color: <span className="text-slate-500">{color}</span></legend><div className="flex gap-3">{Object.entries(colors).map(([c, cl]) => <button key={c} type="button" aria-label={c} aria-pressed={color === c} onClick={() => setColor(c)} className={cn('h-9 w-9 rounded-full ring-offset-2 transition-shadow', cl, color === c ? 'ring-2 ring-brand-600' : 'ring-1 ring-slate-200')} />)}</div></fieldset>
           <fieldset className="mt-5"><legend className="mb-2 flex w-full justify-between text-sm font-medium">Size<A className="text-brand-600 hover:underline">Size guide</A></legend><div className="flex flex-wrap gap-2">{['XS', 'S', 'M', 'L', 'XL'].map((s) => <button key={s} type="button" disabled={s === 'XS'} aria-pressed={size === s} onClick={() => setSize(s)} className={cn('h-11 min-w-12 rounded-md border px-3 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:text-slate-300 disabled:line-through', size === s ? 'border-brand-600 bg-brand-50 text-brand-700' : 'border-slate-300 hover:bg-slate-50')}>{s}</button>)}</div></fieldset>
-          <div className="mt-6 flex flex-wrap gap-3"><Qty value={qty} onChange={setQty} /><Button size="lg" className="flex-1" leftIcon={CartIcon} onClick={() => { onAdd?.({ ...p, qty, color, size }); toast({ variant: 'success', title: 'Added to cart', description: `${qty} × ${p.name} (${color}, ${size})` }) }}>Add to cart</Button><Button size="lg" variant="outline" aria-label="Add to wishlist"><Heart size={18} /></Button></div>
+          <div className="mt-6 flex gap-3"><QuantityStepper size="lg" max={10} value={qty} onChange={setQty} /><Button size="lg" className="min-w-0 flex-1 px-3" leftIcon={CartIcon} onClick={() => { onAdd?.({ ...p, qty, color, size }); toast({ variant: 'success', title: 'Added to cart', description: `${qty} × ${p.name} (${color}, ${size})` }) }}>Add to cart</Button><Button size="lg" variant="outline" className="w-11 px-0" aria-label="Save to wishlist" aria-pressed={fav} onClick={() => setFav(!fav)}><Heart size={18} className={fav ? 'fill-rose-500 text-rose-500' : undefined} /></Button></div>
           <ul className="mt-6 space-y-2 text-sm text-slate-600"><li className="flex items-center gap-2"><Truck size={16} className="text-brand-600" />Free delivery in 2–4 business days</li><li className="flex items-center gap-2"><RotateCcw size={16} className="text-brand-600" />Free 30-day returns</li></ul>
         </div>
       </div>
@@ -162,27 +163,18 @@ export function ProductDetails({ onAdd }) {
     </Band>
   )
 }
-function Qty({ value, onChange, size = 'lg' }) {
-  return (
-    <div role="group" aria-label="Quantity" className={cn('inline-flex items-center overflow-hidden rounded-md border border-slate-300 bg-white', size === 'lg' ? 'h-11' : 'h-9')}>
-      <button type="button" aria-label="Decrease quantity" disabled={value <= 1} onClick={() => onChange(value - 1)} className="flex h-full w-9 items-center justify-center text-slate-600 hover:bg-slate-50 disabled:opacity-40"><Minus size={14} /></button>
-      <output aria-live="polite" className="w-8 text-center text-sm font-semibold tabular-nums">{value}</output>
-      <button type="button" aria-label="Increase quantity" disabled={value >= 10} onClick={() => onChange(value + 1)} className="flex h-full w-9 items-center justify-center text-slate-600 hover:bg-slate-50 disabled:opacity-40"><Plus size={14} /></button>
-    </div>
-  )
-}
 
 /* ───────── Cart & order summary ───────── */
-export const seedCart = [{ ...products[0], qty: 1, size: 'M', color: 'Slate' }, { ...products[2], qty: 1, size: '—', color: 'Sand' }, { ...products[5], qty: 2, size: 'L', color: 'Indigo' }]
+export const seedCart = [{ ...products[0], qty: 1, size: 'M', color: 'Slate' }, { ...products[2], qty: 1, color: 'Sand' }, { ...products[5], qty: 2, size: 'L', color: 'Indigo' }]
 export function OrderSummary({ items, shipping, discount = 0, cta, note }) {
   const sub = items.reduce((a, i) => a + i.price * i.qty, 0)
   const ship = shipping ?? (sub > 75 || sub === 0 ? 0 : 8)
   const tax = (sub - discount) * 0.08
   const total = sub - discount + ship + tax
-  const Row = ({ l, v, strong, good }) => <div className={cn('flex justify-between text-sm', strong ? 'text-base font-semibold text-slate-900' : 'text-slate-600')}><dt>{l}</dt><dd className={cn('tabular-nums', good && 'text-success-600')}>{v}</dd></div>
+  const Row = ({ l, v, strong, good }) => <div className={cn('flex justify-between gap-3 text-sm', strong ? 'border-t border-slate-200 pt-3 text-base font-semibold text-slate-900' : 'text-slate-600')}><dt>{l}</dt><dd className={cn('tabular-nums', good && 'text-success-600')}>{v}</dd></div>
   return (
     <Card className="p-5"><h2 className="h4 mb-4">Order summary</h2>
-      <dl className="space-y-2.5"><Row l={`Subtotal (${items.reduce((a, i) => a + i.qty, 0)} items)`} v={money(sub)} />{discount > 0 && <Row l="Discount" v={`−${money(discount)}`} good />}<Row l="Shipping" v={ship ? money(ship) : 'Free'} good={!ship} /><Row l="Estimated tax" v={money(+tax.toFixed(2))} /><Separator className="my-1" /><Row strong l="Total" v={money(+total.toFixed(2))} /></dl>
+      <dl className="space-y-2.5"><Row l={`Subtotal (${items.reduce((a, i) => a + i.qty, 0)} items)`} v={moneyFixed(sub)} />{discount > 0 && <Row l="Discount" v={`−${moneyFixed(discount)}`} good />}<Row l="Shipping" v={ship ? moneyFixed(ship) : 'Free'} good={!ship} /><Row l="Estimated tax" v={moneyFixed(tax)} /><Row strong l="Total" v={moneyFixed(total)} /></dl>
       {cta}{note && <p className="mt-3 flex items-center justify-center gap-1.5 text-xs text-slate-500"><Lock size={12} />{note}</p>}
     </Card>
   )
@@ -196,15 +188,15 @@ export function ShoppingCart({ onCheckout }) {
   return (
     <Band tone="muted" className="!py-10"><h1 className="h1 mb-6">Shopping cart</h1>
       {items.length === 0 ? <Card><EmptyState icon={CartIcon} title="Your cart is empty" description="Looks like you haven't added anything yet." action={<Button onClick={() => setItems(seedCart)}>Restore sample items</Button>} /></Card> : (
-        <div className="grid gap-6 lg:grid-cols-[1fr_22rem]">
+        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
           <Card className="divide-y divide-slate-100"><AnimatePresence initial={false}>{items.map((it) => (
             <motion.div key={it.id} layout initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, height: 0 }} className="flex gap-4 p-4 sm:p-5">
-              <div className="h-24 w-24 shrink-0 overflow-hidden rounded-lg"><Placeholder i={it.id} icon={ImageIcon} /></div>
-              <div className="flex min-w-0 flex-1 flex-col"><div className="flex justify-between gap-3"><div className="min-w-0"><h3 className="truncate text-sm font-semibold">{it.name}</h3><p className="text-sm text-slate-500">{it.color} · {it.size}</p></div><p className="font-semibold tabular-nums">{money(it.price * it.qty)}</p></div>
-                <div className="mt-auto flex items-center justify-between pt-3"><Qty size="sm" value={it.qty} onChange={(q) => setItems(items.map((x) => (x.id === it.id ? { ...x, qty: q } : x)))} /><button type="button" onClick={() => { setItems(items.filter((x) => x.id !== it.id)); toast({ variant: 'info', title: 'Removed from cart', description: it.name }) }} className="inline-flex items-center gap-1 text-sm text-slate-500 hover:text-danger-600"><Trash2 size={14} />Remove</button></div></div>
+              <div className="h-20 w-20 shrink-0 overflow-hidden rounded-lg sm:h-24 sm:w-24"><Placeholder i={it.id} icon={ImageIcon} /></div>
+              <div className="flex min-w-0 flex-1 flex-col"><div className="flex justify-between gap-3"><div className="min-w-0"><h2 className="text-sm font-semibold">{it.name}</h2><p className="text-sm text-slate-500">{[it.color, it.size].filter(Boolean).join(' · ')}</p></div><p className="font-semibold tabular-nums">{moneyFixed(it.price * it.qty)}</p></div>
+                <div className="mt-auto flex items-center justify-between pt-3"><QuantityStepper max={10} label={`quantity of ${it.name}`} value={it.qty} onChange={(q) => setItems(items.map((x) => (x.id === it.id ? { ...x, qty: q } : x)))} /><Button variant="ghost" size="sm" aria-label={`Remove ${it.name}`} className="-mr-2 px-2 text-slate-600 hover:text-danger-600" onClick={() => { setItems(items.filter((x) => x.id !== it.id)); toast({ variant: 'info', title: 'Removed from cart', description: it.name }) }}><Trash2 size={16} aria-hidden /><span className="hidden sm:inline">Remove</span></Button></div></div>
             </motion.div>))}</AnimatePresence></Card>
           <div className="space-y-4">
-            <Card className="p-5"><Field label="Promo code" error={perr} success={applied ? 'SAVE10 applied — 10% off' : undefined}><InputGroup left={<Tag size={16} />} placeholder="Enter code" value={promo} onChange={(e) => setPromo(e.target.value)} rightAddon={<button type="button" className="font-medium text-brand-600" onClick={apply}>Apply</button>} /></Field></Card>
+            <Card className="p-5"><Field label="Promo code" error={perr} success={applied ? 'SAVE10 applied — 10% off' : undefined}><InputGroup left={<Tag size={16} />} placeholder="Enter code" value={promo} onChange={(e) => setPromo(e.target.value)} rightAddon={<button type="button" className="-mx-3 h-full px-3 font-medium text-brand-600 hover:bg-slate-100" onClick={apply}>Apply</button>} /></Field></Card>
             <OrderSummary items={items} discount={applied} cta={<Button size="lg" className="mt-5 w-full" onClick={onCheckout}>Proceed to checkout</Button>} note="Secure checkout powered by SSL" />
           </div>
         </div>)}
@@ -218,7 +210,7 @@ export function Checkout() {
   const [f, setF] = useState({ email: '', first: '', last: '', addr: '', city: '', zip: '', ship: 'std', card: '', exp: '', cvc: '' })
   const [err, setErr] = useState({})
   const [placed, setPlaced] = useState(false)
-  const steps = ['Shipping', 'Payment', 'Review']
+  const steps = [{ title: 'Shipping' }, { title: 'Payment' }, { title: 'Review' }]
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value })
   const validate = () => {
     const e = {}
@@ -229,13 +221,14 @@ export function Checkout() {
   if (placed) return <Band tone="muted"><Card className="mx-auto max-w-lg p-10 text-center"><span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-success-50 text-success-600"><Check size={28} /></span><h1 className="h2 mt-4">Order confirmed!</h1><p className="mt-2 text-slate-600">Thanks, {f.first || 'friend'}. Your order <strong>#NC-20418</strong> is on its way. A receipt was sent to {f.email}.</p><Button className="mt-6" onClick={() => { setPlaced(false); setStep(0) }}>Continue shopping</Button></Card></Band>
   return (
     <Band tone="muted" className="!py-10"><div className="mx-auto max-w-5xl">
-      <ol className="mb-8 flex items-center justify-center gap-2 sm:gap-4" aria-label="Checkout progress">{steps.map((s, i) => <li key={s} aria-current={i === step ? 'step' : undefined} className="flex items-center gap-2 sm:gap-4"><span className={cn('flex h-8 w-8 items-center justify-center rounded-full text-sm font-semibold', i < step ? 'bg-success-600 text-white' : i === step ? 'bg-brand-600 text-white' : 'bg-slate-200 text-slate-500')}>{i < step ? <Check size={16} /> : i + 1}</span><span className={cn('text-sm font-medium', i === step ? 'text-slate-900' : 'text-slate-500')}>{s}</span>{i < 2 && <span className="h-px w-6 bg-slate-300 sm:w-12" aria-hidden />}</li>)}</ol>
-      <div className="grid gap-6 lg:grid-cols-[1fr_22rem]">
+      <h1 className="sr-only">Checkout</h1>
+      <Stepper className="mx-auto mb-8 max-w-xl" label="Checkout progress" steps={steps} current={step} onStepClick={setStep} />
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <Card className="p-5 sm:p-6"><AnimatePresence mode="wait"><motion.div key={step} initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -12 }} transition={{ duration: 0.15 }}>
           {step === 0 && <div className="space-y-4"><h2 className="h3">Shipping information</h2><Field label="Email" required error={err.email}><Input type="email" autoComplete="email" value={f.email} onChange={set('email')} /></Field><div className="grid gap-4 sm:grid-cols-2"><Field label="First name" required error={err.first}><Input autoComplete="given-name" value={f.first} onChange={set('first')} /></Field><Field label="Last name" required error={err.last}><Input autoComplete="family-name" value={f.last} onChange={set('last')} /></Field></div><Field label="Address" required error={err.addr}><Input autoComplete="street-address" value={f.addr} onChange={set('addr')} /></Field><div className="grid gap-4 sm:grid-cols-2"><Field label="City" required error={err.city}><Input value={f.city} onChange={set('city')} /></Field><Field label="ZIP code" required error={err.zip}><Input inputMode="numeric" maxLength={5} value={f.zip} onChange={set('zip')} /></Field></div>
             <div><p className="mb-2 text-sm font-medium">Delivery method</p><RadioGroup cards value={f.ship} onChange={(v) => setF({ ...f, ship: v })} options={[{ value: 'std', label: 'Standard — Free', description: '3–5 business days' }, { value: 'exp', label: 'Express — $12', description: '1–2 business days' }]} /></div></div>}
           {step === 1 && <div className="space-y-4"><h2 className="h3">Payment details</h2><Alert variant="info">This is a demo — no real payment is processed. Use any 16 digits.</Alert><Field label="Card number" required error={err.card}><InputGroup left={<CreditCard size={16} />} inputMode="numeric" autoComplete="cc-number" placeholder="4242 4242 4242 4242" maxLength={19} value={f.card} onChange={(e) => setF({ ...f, card: e.target.value.replace(/\D/g, '').replace(/(.{4})/g, '$1 ').trim() })} /></Field><div className="grid gap-4 sm:grid-cols-2"><Field label="Expiry" required error={err.exp}><Input placeholder="MM/YY" maxLength={5} autoComplete="cc-exp" value={f.exp} onChange={(e) => setF({ ...f, exp: e.target.value.replace(/[^\d/]/g, '').replace(/^(\d\d)(\d)/, '$1/$2') })} /></Field><Field label="CVC" required error={err.cvc}><Input inputMode="numeric" maxLength={4} autoComplete="cc-csc" value={f.cvc} onChange={(e) => setF({ ...f, cvc: e.target.value.replace(/\D/g, '') })} /></Field></div><Checkbox label="Billing address same as shipping" defaultChecked /></div>}
-          {step === 2 && <div className="space-y-4"><h2 className="h3">Review your order</h2><dl className="divide-y divide-slate-100 rounded-lg border border-slate-200 text-sm">{[['Contact', f.email], ['Ship to', `${f.first} ${f.last}, ${f.addr}, ${f.city} ${f.zip}`], ['Delivery', f.ship === 'std' ? 'Standard (3–5 days)' : 'Express (1–2 days)'], ['Payment', `Card ending ${f.card.slice(-4)}`]].map(([k, v], i) => <div key={k} className="flex items-start justify-between gap-4 p-3"><dt className="text-slate-500">{k}</dt><dd className="text-right font-medium">{v}</dd><button type="button" onClick={() => setStep(i < 3 ? (i < 2 ? 0 : 1) : 1)} className="text-brand-600 hover:underline">Edit</button></div>)}</dl><Checkbox defaultChecked label="Email me order updates" /></div>}
+          {step === 2 && <div className="space-y-4"><h2 className="h3">Review your order</h2><dl className="divide-y divide-slate-100 rounded-lg border border-slate-200 text-sm">{[['Contact', f.email], ['Ship to', `${f.first} ${f.last}, ${f.addr}, ${f.city} ${f.zip}`], ['Delivery', f.ship === 'std' ? 'Standard (3–5 days)' : 'Express (1–2 days)'], ['Payment', `Card ending ${f.card.slice(-4)}`]].map(([k, v], i) => <div key={k} className="flex items-start justify-between gap-4 p-3"><dt className="text-slate-500">{k}</dt><dd className="min-w-0 flex-1 break-words text-right font-medium">{v}<button type="button" aria-label={`Edit ${k.toLowerCase()}`} onClick={() => setStep(i < 3 ? 0 : 1)} className="ml-3 min-h-6 font-normal text-brand-600 hover:underline">Edit</button></dd></div>)}</dl><Checkbox defaultChecked label="Email me order updates" /></div>}
         </motion.div></AnimatePresence>
           <div className="mt-6 flex justify-between"><Button variant="ghost" disabled={step === 0} onClick={() => setStep(step - 1)}>Back</Button><Button size="lg" onClick={() => { if (step < 2) { if (validate()) setStep(step + 1) } else { setPlaced(true) } }}>{step < 2 ? 'Continue' : 'Place order'}</Button></div>
         </Card>
@@ -253,10 +246,10 @@ export function StoreFooter() {
   const join = useEmailForm()
   return (
     <footer className="bg-slate-900 text-slate-300"><div className="container-page py-12"><div className="grid gap-10 lg:grid-cols-[1.3fr_2fr_1.3fr]">
-      <div><Logo name="Northcoast" light /><p className="mt-4 text-sm opacity-80">Considered essentials for everyday life — designed to last.</p><ul className="mt-5 space-y-2 text-sm opacity-80"><li className="flex items-center gap-2"><MapPin size={14} />12 Harbor Rd, Portland, ME</li><li className="flex items-center gap-2"><Phone size={14} />1-800-555-0199</li><li className="flex items-center gap-2"><Mail size={14} />care@northcoast.shop</li></ul></div>
-      <div className="grid grid-cols-3 gap-6">{Object.entries({ Shop: ['New in', 'Women', 'Men', 'Sale'], Help: ['Shipping', 'Returns', 'Size guide', 'Contact'], Company: ['About', 'Careers', 'Sustainability', 'Stores'] }).map(([h, l]) => <nav key={h} aria-label={h}><h3 className="text-sm font-semibold text-white">{h}</h3><ul className="mt-4 space-y-2.5">{l.map((x) => <li key={x}><A className="text-sm opacity-80 hover:underline hover:opacity-100">{x}</A></li>)}</ul></nav>)}</div>
-      <div><h3 className="text-sm font-semibold text-white">Join the list</h3><p className="mt-2 text-sm opacity-80">Get 10% off your first order.</p><form {...join.form} className="mt-4 flex gap-2"><Input aria-label="Email" placeholder="Email address" {...join.input} className={cn('bg-slate-800 text-white placeholder:text-slate-500', !join.error && 'border-slate-700')} /><Button type="submit">Subscribe</Button></form>{join.error && <p id={join.errId} role="alert" className="mt-2 text-sm text-[#fca5a5]">{join.error}</p>}{join.done && <p role="status" className="mt-2 text-sm text-[#6ee7b7]">You’re on the list. Check your inbox.</p>}</div>
+      <div><Logo name="Northcoast" light /><p className="mt-4 text-sm opacity-90">Considered essentials for everyday life — designed to last.</p><ul className="mt-5 space-y-2 text-sm opacity-90"><li className="flex items-center gap-2"><MapPin size={14} />12 Harbor Rd, Portland, ME</li><li className="flex items-center gap-2"><Phone size={14} />1-800-555-0199</li><li className="flex items-center gap-2"><Mail size={14} />care@northcoast.shop</li></ul></div>
+      <div className="grid grid-cols-2 gap-6 sm:grid-cols-3">{Object.entries({ Shop: ['New in', 'Women', 'Men', 'Sale'], Help: ['Shipping', 'Returns', 'Size guide', 'Contact'], Company: ['About', 'Careers', 'Sustainability', 'Stores'] }).map(([h, l]) => <nav key={h} aria-label={h}><h3 className="text-sm font-semibold text-white">{h}</h3><ul className="mt-4 space-y-2.5">{l.map((x) => <li key={x}><A className="inline-flex min-h-6 items-center text-sm opacity-90 hover:underline hover:opacity-100">{x}</A></li>)}</ul></nav>)}</div>
+      <div><h3 className="text-sm font-semibold text-white">Join the list</h3><p className="mt-2 text-sm opacity-90">Get 10% off your first order.</p><form {...join.form} className="mt-4 flex flex-wrap gap-2"><Input aria-label="Email" placeholder="Email address" {...join.input} className={cn('w-auto min-w-44 flex-1 bg-slate-800 text-white placeholder:text-slate-500', !join.error && 'border-slate-700')} /><Button type="submit" className="grow">Subscribe</Button></form>{join.error && <p id={join.errId} role="alert" className="mt-2 text-sm text-[#fca5a5]">{join.error}</p>}{join.done && <p role="status" className="mt-2 text-sm text-[#6ee7b7]">You’re on the list. Check your inbox.</p>}</div>
     </div>
-      <div className="mt-10 flex flex-col items-center justify-between gap-3 border-t border-white/10 pt-6 text-sm sm:flex-row"><p className="opacity-70">© 2026 Northcoast Goods. All rights reserved.</p><div className="flex items-center gap-2 text-xs opacity-80"><CreditCard size={16} />Visa · Mastercard · Amex · PayPal</div></div></div></footer>
+      <div className="mt-10 flex flex-col items-center justify-between gap-3 border-t border-white/10 pt-6 text-sm sm:flex-row"><p className="opacity-90">© 2026 Northcoast Goods. All rights reserved.</p><div className="flex items-center gap-2 text-xs opacity-90"><CreditCard size={16} />Visa · Mastercard · Amex · PayPal</div></div></div></footer>
   )
 }

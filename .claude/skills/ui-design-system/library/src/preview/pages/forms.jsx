@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Stage, Row, Grid, demoUpload } from '../kit.jsx'
 import { Button } from '../../ui/base.jsx'
-import { Label, Field, Input, Textarea, InputGroup, Checkbox, RadioGroup, Switch, Toggle, ToggleGroup, Slider, DropSelect, Select, Combobox, Calendar, DatePicker, InputOTP, FileUpload, Questionnaire, fmtDate } from '../../ui/forms.jsx'
+import { Label, Field, Input, Textarea, InputGroup, Checkbox, RadioGroup, Switch, Toggle, ToggleGroup, Slider, DropSelect, Select, Combobox, Calendar, DatePicker, InputOTP, FileUpload, Questionnaire, QuantityStepper, ChipGroup, fmtDate } from '../../ui/forms.jsx'
 import { useToast } from '../../ui/overlays.jsx'
 import { Search, Eye, EyeOff, DollarSign, Bold, Italic, Underline, AlignLeft, AlignCenter, AlignRight, Bell, Star } from 'lucide-react'
 const countries = ['United States', 'Canada', 'United Kingdom', 'Germany', 'France', 'India', 'Japan', 'Brazil', 'Australia', 'Singapore', 'Sweden', 'Mexico'].map((c) => ({ value: c.toLowerCase().replace(/ /g, '-'), label: c }))
@@ -52,16 +52,18 @@ function ChoiceDemo() {
   )
 }
 function SwitchToggleDemo() {
-  const [bold, setBold] = useState(['bold'])
+  const [bold, setBold] = useState(['bold']); const [qty, setQty] = useState(2); const [chip, setChip] = useState('All')
   return (
     <Grid cols="md:grid-cols-2">
       <Stage label="Switch"><div className="max-w-sm space-y-4"><Switch label="Email notifications" description="Receive weekly digests." defaultChecked /><Switch label="Marketing emails" /><Switch label="Disabled" disabled /><Switch label="Disabled on" disabled defaultChecked /></div></Stage>
-      <Stage label="Toggle & Toggle group"><div className="space-y-5">
+      <Stage label="Toggle & Toggle group"><div className="flex flex-col items-start gap-4">
         <Row><Toggle icon={Bell} label="Notifications">Notify</Toggle><Toggle variant="outline" icon={Star} defaultPressed>Starred</Toggle><Toggle disabled>Disabled</Toggle></Row>
         <ToggleGroup label="Text style" type="multiple" value={bold} onChange={setBold} items={[{ value: 'bold', icon: Bold, label: 'Bold' }, { value: 'italic', icon: Italic, label: 'Italic' }, { value: 'underline', icon: Underline, label: 'Underline' }]} />
         <ToggleGroup label="Alignment" defaultValue="left" items={[{ value: 'left', icon: AlignLeft, label: 'Align left' }, { value: 'center', icon: AlignCenter, label: 'Align center' }, { value: 'right', icon: AlignRight, label: 'Align right' }]} />
         <ToggleGroup label="Billing" defaultValue="m" items={[{ value: 'm', text: 'Monthly', label: 'Monthly' }, { value: 'y', text: 'Yearly', label: 'Yearly' }]} />
       </div></Stage>
+      <Stage label="Choice chips"><ChipGroup items={['All', 'Starters', 'Mains', 'Desserts', 'Drinks']} value={chip} onChange={setChip} /></Stage>
+      <Stage label="Quantity stepper"><Row><QuantityStepper size="sm" value={qty} onChange={setQty} /><QuantityStepper value={qty} onChange={setQty} /><QuantityStepper size="lg" value={qty} onChange={setQty} /></Row></Stage>
     </Grid>
   )
 }
@@ -80,7 +82,7 @@ function CalendarDemo() {
   return (
     <Grid cols="md:grid-cols-2">
       <Stage label="Calendar"><div className="flex flex-wrap items-start gap-6"><Calendar value={d} onChange={setD} /><div className="text-sm"><p className="muted">Selected</p><p className="font-semibold">{fmtDate(d)}</p><p className="mt-3 text-xs text-slate-500">Arrow keys move focus, Enter selects.</p></div></div></Stage>
-      <Stage label="Date picker" className="min-h-[26rem]"><div className="space-y-4"><Field label="Start date" hint="Opens a calendar popover."><DatePicker /></Field><Field label="Disabled"><DatePicker disabled /></Field></div></Stage>
+      <Stage label="Date picker"><div className="space-y-4"><Field label="Start date" hint="Opens a calendar popover."><DatePicker /></Field><Field label="Disabled"><DatePicker disabled /></Field></div></Stage>
     </Grid>
   )
 }

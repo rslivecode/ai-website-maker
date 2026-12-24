@@ -9,7 +9,7 @@ import { DropdownMenu, Dialog, useToast, Popover } from '../ui/overlays.jsx'
 import { DataTable, Table, THead, TH, TR, TD } from '../ui/data.jsx'
 import { ChartCard, AreaChartView, BarChartView, Sparkline, PieChartView } from '../ui/charts.jsx'
 import { daily, monthly, trafficSources, people, orders, activity } from '../data/sample.js'
-import { money, CHART_COLORS as C, LOCALE } from '../lib/format.js'
+import { money, moneyCompact, moneyFixed, CHART_COLORS as C, LOCALE } from '../lib/format.js'
 import { statusBadge } from './common.jsx'
 
 /* ───────── Dashboard header ───────── */
@@ -24,7 +24,7 @@ export function DashboardHeader({ title = 'Dashboard', crumbs, actions, onMenu, 
       <SearchInput className="hidden w-64 md:flex" placeholder="Search…" />
       {actions}
       <Popover align="end" label="Notifications" trigger={<Button variant="ghost" size="icon" aria-label={`Notifications, ${unread} unread`} className="relative"><Bell size={18} />{unread > 0 && <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-danger-600 ring-2 ring-white" />}</Button>} className="w-80 p-0">
-        <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3"><p className="text-sm font-semibold">Notifications</p><button type="button" className="text-xs font-medium text-brand-600" onClick={() => setUnread(0)}>Mark all read</button></div>
+        <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3"><p className="text-sm font-semibold">Notifications</p><button type="button" className="min-h-6 rounded text-xs font-medium text-brand-600 hover:underline" onClick={() => setUnread(0)}>Mark all read</button></div>
         <ul>{activity.slice(0, 3).map((a, i) => <li key={a.id} className="flex gap-3 border-b border-slate-100 px-4 py-3 last:border-0"><Avatar name={a.who} size="sm" /><p className="text-sm text-slate-600"><span className="font-medium text-slate-900">{a.who}</span> {a.what} <span className="font-medium text-slate-900">{a.target}</span><span className="block text-xs text-slate-500">{a.time}</span></p>{i < unread && <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-brand-600" />}</li>)}</ul>
       </Popover>
       <DropdownMenu align="end" trigger={<button type="button" aria-label="Account menu" className="rounded-full"><Avatar name={user.name} size="sm" status="online" /></button>} items={menuItems} />
@@ -43,7 +43,7 @@ export function Welcome({ name = 'Amelia' }) {
     <div className="relative overflow-hidden rounded-xl bg-gradient-to-r from-brand-600 to-violet-600 p-6 text-white sm:p-8">
       <div className="absolute -right-8 -top-8 h-40 w-40 rounded-full bg-white/10" aria-hidden />
       <div className="relative flex flex-wrap items-center justify-between gap-4">
-        <div><p className="text-sm text-white/85">{new Date().toLocaleDateString(LOCALE, { weekday: 'long', day: 'numeric', month: 'long' })}</p><h2 className="mt-1 text-2xl font-bold sm:text-3xl">{new Date().getHours() < 12 ? 'Good morning' : new Date().getHours() < 18 ? 'Good afternoon' : 'Good evening'}, {name} 👋</h2><p className="mt-2 max-w-lg text-white/85">Revenue is up 12.4% this week. You have 5 tasks due today and 3 new customer messages.</p></div>
+        <div><p className="text-sm text-white/85">{new Date().toLocaleDateString(LOCALE, { weekday: 'long', day: 'numeric', month: 'long' })}</p><h2 className="mt-1 text-2xl font-bold sm:text-3xl">{new Date().getHours() < 12 ? 'Good morning' : new Date().getHours() < 18 ? 'Good afternoon' : 'Good evening'}, {name}</h2><p className="mt-2 max-w-lg text-white/85">Revenue is up 12.4% this week. You have 5 tasks due today and 3 new customer messages.</p></div>
         <div className="flex gap-3"><Button className="bg-[#ffffff] text-[var(--color-brand-700)] hover:bg-[#f1f5f9] active:bg-[#e2e8f0]" leftIcon={Plus}>New report</Button><Button variant="ghost" className="text-white hover:bg-white/15 active:bg-white/25">View tasks</Button></div>
       </div>
     </div>
@@ -51,6 +51,20 @@ export function Welcome({ name = 'Amelia' }) {
 }
 
 /* ───────── Stat cards ───────── */
+/** One KPI tile. change: percent (+ is shown green, − red; omit for none); note: text after it; data: sparkline values. */
+export function StatCard({ label, value, change, note = 'vs last week', icon: I, data, color = C[0], loading }) {
+  if (loading) return <Card className="p-5"><div className="space-y-3"><Skeleton className="h-4 w-24" /><Skeleton className="h-8 w-32" />{data && <Skeleton className="h-9 w-full" />}</div></Card>
+  return (
+    <Card className="p-5">
+      <div className="flex items-center justify-between gap-2"><p className="text-sm font-medium text-slate-500">{label}</p><span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-600"><I size={18} aria-hidden /></span></div>
+      <p className="mt-2 text-3xl font-bold tracking-tight tabular-nums">{value}</p>
+      <p className="mt-1 flex flex-wrap items-center gap-x-1.5 text-sm text-slate-500">
+        {change !== undefined && <span className={cn('inline-flex items-center gap-1 font-medium', change >= 0 ? 'text-success-600' : 'text-danger-600')}>{change >= 0 ? <ArrowUpRight size={14} aria-hidden /> : <ArrowDownRight size={14} aria-hidden />}<span className="sr-only">{change >= 0 ? 'Up' : 'Down'}</span>{Math.abs(change)}%</span>}{note}
+      </p>
+      {data && <div className="mt-3"><Sparkline data={data} color={color} /></div>}
+    </Card>
+  )
+}
 export function StatCards({ loading }) {
   const stats = [
     ['Total revenue', '$84,230', 12.4, DollarSign, daily.slice(-14).map((d) => d.revenue), C[0]],
@@ -60,15 +74,7 @@ export function StatCards({ loading }) {
   ]
   return (
     <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-      {stats.map(([l, v, d, I, s, c]) => (
-        <Card key={l} className="p-5">
-          {loading ? <div className="space-y-3"><Skeleton className="h-4 w-24" /><Skeleton className="h-8 w-32" /><Skeleton className="h-9 w-full" /></div> : <>
-            <div className="flex items-center justify-between"><p className="text-sm font-medium text-slate-500">{l}</p><span className="flex h-9 w-9 items-center justify-center rounded-lg bg-slate-100 text-slate-600"><I size={18} aria-hidden /></span></div>
-            <p className="mt-2 text-3xl font-bold tracking-tight">{v}</p>
-            <p className={cn('mt-1 flex items-center gap-1 text-sm font-medium', d >= 0 ? 'text-success-600' : 'text-danger-600')}>{d >= 0 ? <ArrowUpRight size={14} /> : <ArrowDownRight size={14} />}{Math.abs(d)}%<span className="font-normal text-slate-500">vs last week</span></p>
-            <div className="mt-3"><Sparkline data={s} color={c} /></div></>}
-        </Card>
-      ))}
+      {stats.map(([l, v, d, I, s, c]) => <StatCard key={l} label={l} value={v} change={d} icon={I} data={s} color={c} loading={loading} />)}
     </div>
   )
 }
@@ -77,8 +83,8 @@ export function StatCards({ loading }) {
 export function AnalyticsOverview() {
   return (
     <div className="grid gap-4 xl:grid-cols-3">
-      <ChartCard className="xl:col-span-2" title="Revenue overview" description="Daily revenue and orders" ranges data={daily} series={[{ key: 'revenue', label: 'Revenue', color: C[0] }]} summary={(d) => `Revenue totalled ${money(d.reduce((a, r) => a + r.revenue, 0))} over ${d.length} days.`} height={280}>{(d, s) => <AreaChartView data={d} series={s} />}</ChartCard>
-      <ChartCard title="Traffic sources" description="Share of sessions" data={trafficSources} summary={(d) => `${d[0].name} leads with ${Math.round((d[0].value / d.reduce((a, r) => a + r.value, 0)) * 100)}% of sessions.`} height={280}>{(d) => <PieChartView data={d} donut center={{ value: '10.4k', label: 'Sessions' }} />}</ChartCard>
+      <ChartCard className="xl:col-span-2" title="Revenue overview" description="Daily revenue" ranges data={daily} series={[{ key: 'revenue', label: 'Revenue', color: C[0] }]} summary={(d) => `Revenue totalled ${money(d.reduce((a, r) => a + r.revenue, 0))} over ${d.length} days.`} height={280}>{(d, s) => <AreaChartView data={d} series={s} fmt={moneyCompact} tipFmt={money} />}</ChartCard>
+      <ChartCard title="Traffic sources" description="Share of sessions" data={trafficSources} summary={(d) => `${d[0].name} leads with ${Math.round((d[0].value / d.reduce((a, r) => a + r.value, 0)) * 100)}% of sessions.`} height={280}>{(d) => <PieChartView data={d} donut center={{ value: '10.4K', label: 'Sessions' }} />}</ChartCard>
     </div>
   )
 }
@@ -112,16 +118,15 @@ export function FilterToolbar() {
   const [q, setQ] = useState(''), [status, setStatus] = useState('all'), [range, setRange] = useState('30'), [chips, setChips] = useState(['Status: Active', 'Plan: Pro'])
   return (
     <Card className="p-4">
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
-        <SearchInput className="lg:max-w-sm lg:flex-1" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by name or email…" />
-        <div className="grid gap-3 sm:grid-cols-3 lg:flex lg:flex-1">
-          <div className="lg:w-40"><DropSelect aria-label="Status" value={status} onChange={(e) => setStatus(e.target.value)} options={[{ value: 'all', label: 'All statuses' }, 'Active', 'Pending', 'Suspended']} /></div>
-          <div className="lg:w-40"><DropSelect aria-label="Date range" value={range} onChange={(e) => setRange(e.target.value)} options={[{ value: '7', label: 'Last 7 days' }, { value: '30', label: 'Last 30 days' }, { value: '90', label: 'Last 90 days' }]} /></div>
-          <Button variant="outline" leftIcon={Filter}>More filters</Button>
+      <div className="flex flex-wrap items-center gap-3">
+        <SearchInput className="w-full sm:w-auto sm:min-w-56 sm:flex-1" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by name or email…" />
+        <div className="flex w-full gap-3 sm:w-auto">
+          <div className="min-w-0 flex-1 sm:w-36 sm:flex-none"><DropSelect aria-label="Status" value={status} onChange={(e) => setStatus(e.target.value)} options={[{ value: 'all', label: 'All statuses' }, 'Active', 'Pending', 'Suspended']} /></div>
+          <div className="min-w-0 flex-1 sm:w-36 sm:flex-none"><DropSelect aria-label="Date range" value={range} onChange={(e) => setRange(e.target.value)} options={[{ value: '7', label: 'Last 7 days' }, { value: '30', label: 'Last 30 days' }, { value: '90', label: 'Last 90 days' }]} /></div>
         </div>
-        <div className="flex gap-2 lg:ml-auto"><Button variant="outline" leftIcon={Download}>Export</Button><Button leftIcon={Plus}>Add</Button></div>
+        <div className="flex gap-2"><Button variant="outline" size="icon" aria-label="More filters"><Filter size={16} aria-hidden /></Button><Button variant="outline" leftIcon={Download}>Export</Button><Button leftIcon={Plus}>Add</Button></div>
       </div>
-      {chips.length > 0 && <div className="mt-3 flex flex-wrap items-center gap-2">{chips.map((c) => <Badge key={c} variant="brand" className="gap-1 pr-1">{c}<button type="button" aria-label={`Remove filter ${c}`} onClick={() => setChips(chips.filter((x) => x !== c))} className="rounded-full p-0.5 hover:bg-brand-100"><X size={12} /></button></Badge>)}<button type="button" className="text-xs font-medium text-slate-500 hover:text-slate-800" onClick={() => setChips([])}>Clear all</button></div>}
+      {chips.length > 0 && <div className="mt-3 flex flex-wrap items-center gap-2">{chips.map((c) => <Badge key={c} variant="brand" className="gap-1 pr-1">{c}<button type="button" aria-label={`Remove filter ${c}`} onClick={() => setChips(chips.filter((x) => x !== c))} className="-mr-1 flex h-6 w-6 items-center justify-center rounded-full hover:bg-brand-100"><X size={12} /></button></Badge>)}<button type="button" className="h-6 rounded px-1 text-xs font-medium text-slate-600 hover:text-slate-900 hover:underline" onClick={() => setChips([])}>Clear all</button></div>}
     </Card>
   )
 }
@@ -133,7 +138,7 @@ export function OrdersTable() {
     { key: 'customer', header: 'Customer', render: (r) => <div className="flex items-center gap-2"><Avatar name={r.customer} size="xs" />{r.customer}</div> },
     { key: 'date', header: 'Date' }, { key: 'items', header: 'Items', className: 'text-right' },
     { key: 'status', header: 'Status', render: (r) => statusBadge(r.status) },
-    { key: 'total', header: 'Total', className: 'text-right tabular-nums', render: (r) => <span className="font-medium text-slate-900">{money(r.total)}</span> },
+    { key: 'total', header: 'Total', className: 'text-right tabular-nums', render: (r) => <span className="font-medium text-slate-900">{moneyFixed(r.total)}</span> },
   ]
   return <Card className="p-4"><div className="mb-4 flex items-center justify-between"><div><h3 className="h4">Recent orders</h3><p className="muted">Manage and track customer orders</p></div></div><DataTable caption="Orders" columns={cols} rows={orders} rowKey="id" pageSize={5} searchKeys={['id', 'customer']} filterKey="status" filterOptions={['Delivered', 'Shipped', 'Processing', 'Cancelled'].map((x) => ({ value: x, label: x }))} /></Card>
 }
@@ -149,7 +154,7 @@ export function UserManagement() {
     { key: 'role', header: 'Role', render: (r) => <div className="w-28"><DropSelect aria-label={`Role for ${r.name}`} className="h-8" value={r.role} onChange={(e) => { setRows(rows.map((x) => (x.id === r.id ? { ...x, role: e.target.value } : x))); toast({ variant: 'success', title: 'Role updated', description: `${r.name} is now ${e.target.value}` }) }} options={['Admin', 'Editor', 'Viewer']} /></div> },
     { key: 'status', header: 'Status', render: (r) => statusBadge(r.status) },
     { key: 'joined', header: 'Joined' },
-    { key: 'actions', header: '', sortable: false, className: 'text-right', render: (r) => <DropdownMenu align="end" label={`Actions for ${r.name}`} trigger={<Button variant="ghost" size="icon-sm" aria-label={`Actions for ${r.name}`}><MoreHorizontal size={16} /></Button>} items={[{ label: 'View profile', icon: Users }, { label: r.status === 'Suspended' ? 'Reactivate' : 'Suspend', icon: Shield, onSelect: () => setRows(rows.map((x) => (x.id === r.id ? { ...x, status: r.status === 'Suspended' ? 'Active' : 'Suspended' } : x))) }, { separator: true }, { label: 'Remove', icon: Trash2, destructive: true, onSelect: () => setRows(rows.filter((x) => x.id !== r.id)) }]} /> },
+    { key: 'actions', header: <span className="sr-only">Actions</span>, sortable: false, className: 'text-right', render: (r) => <DropdownMenu align="end" label={`Actions for ${r.name}`} trigger={<Button variant="ghost" size="icon-sm" aria-label={`Actions for ${r.name}`}><MoreHorizontal size={16} /></Button>} items={[{ label: 'View profile', icon: Users }, { label: r.status === 'Suspended' ? 'Reactivate' : 'Suspend', icon: Shield, onSelect: () => setRows(rows.map((x) => (x.id === r.id ? { ...x, status: r.status === 'Suspended' ? 'Active' : 'Suspended' } : x))) }, { separator: true }, { label: 'Remove', icon: Trash2, destructive: true, onSelect: () => setRows(rows.filter((x) => x.id !== r.id)) }]} /> },
   ]
   return (
     <Card className="p-4">
@@ -183,8 +188,8 @@ export function Reports() {
   const reports = [['Monthly revenue summary', 'Finance', 'Dec 1, 2026', 'Ready'], ['Customer retention cohort', 'Growth', 'Nov 28, 2026', 'Ready'], ['Marketing attribution', 'Marketing', 'Nov 24, 2026', 'Generating'], ['Inventory forecast', 'Operations', 'Nov 20, 2026', 'Failed']]
   return (
     <div className="grid gap-4 xl:grid-cols-3">
-      <ChartCard className="xl:col-span-2" title="Revenue vs expenses" description="Year to date" data={monthly} series={[{ key: 'revenue', label: 'Revenue', color: C[0] }, { key: 'expenses', label: 'Expenses', color: C[1] }]} summary={(d) => `Revenue peaked at ${money(Math.max(...d.map((x) => x.revenue)))}.`} height={260}>{(d, s) => <BarChartView data={d} series={s} />}</ChartCard>
-      <Card><CardHeader><div><CardTitle>Saved reports</CardTitle><CardDescription>Download or schedule</CardDescription></div></CardHeader><CardContent><ul className="space-y-3">{reports.map(([t, c, d, s]) => <li key={t} className="flex items-center gap-3"><span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-600"><FileText size={16} /></span><div className="min-w-0 flex-1"><p className="truncate text-sm font-medium">{t}</p><p className="text-xs text-slate-500">{c} · {d}</p></div>{s === 'Ready' ? <Button variant="ghost" size="icon-sm" aria-label={`Download ${t}`} onClick={() => toast({ variant: 'success', title: 'Download started', description: t })}><Download size={16} /></Button> : <Badge variant={s === 'Failed' ? 'danger' : 'warning'}>{s}</Badge>}</li>)}</ul></CardContent></Card>
+      <ChartCard className="xl:col-span-2" title="Revenue vs expenses" description="Year to date" data={monthly} series={[{ key: 'revenue', label: 'Revenue', color: C[0] }, { key: 'expenses', label: 'Expenses', color: C[1] }]} summary={(d) => `Revenue peaked at ${money(Math.max(...d.map((x) => x.revenue)))}.`} height={260}>{(d, s) => <BarChartView data={d} series={s} fmt={moneyCompact} tipFmt={money} />}</ChartCard>
+      <Card><CardHeader><div><CardTitle>Saved reports</CardTitle><CardDescription>Download or schedule</CardDescription></div></CardHeader><CardContent><ul className="space-y-3">{reports.map(([t, c, d, s]) => <li key={t} className="flex items-center gap-3"><span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-600"><FileText size={16} /></span><div className="min-w-0 flex-1"><p className="text-sm font-medium">{t}</p><p className="text-xs text-slate-500">{c} · <span className="whitespace-nowrap">{d}</span></p></div>{s === 'Ready' ? <Button variant="ghost" size="icon-sm" aria-label={`Download ${t}`} onClick={() => toast({ variant: 'success', title: 'Download started', description: t })}><Download size={16} /></Button> : <Badge variant={s === 'Failed' ? 'danger' : 'warning'}>{s}</Badge>}</li>)}</ul></CardContent></Card>
     </div>
   )
 }
@@ -200,7 +205,7 @@ export function SystemSettings() {
       <CardContent className="!pt-4">
         <Tabs tabs={[{ value: 'general', label: 'General', icon: Settings }, { value: 'security', label: 'Security', icon: Shield }, { value: 'integrations', label: 'Integrations', icon: Key }]}>
           {(v) => v === 'general' ? (
-            <div className="grid max-w-2xl gap-4"><Field label="Platform name"><Input defaultValue="Acme Platform" onChange={mark} /></Field><div className="grid gap-4 sm:grid-cols-2"><Field label="Default language"><DropSelect onChange={mark} options={['English', 'Spanish', 'German', 'French']} /></Field><Field label="Time zone"><DropSelect onChange={mark} options={['UTC', 'America/New_York', 'Europe/Berlin', 'Asia/Tokyo']} /></Field></div><Switch label="Maintenance mode" description="Show a maintenance page to visitors." onChange={mark} /></div>
+            <div className="grid max-w-2xl gap-4"><Field label="Platform name"><Input defaultValue="Acme Platform" onChange={mark} /></Field><div className="grid gap-4 sm:grid-cols-2"><Field label="Default language"><DropSelect defaultValue="English" onChange={mark} options={['English', 'Spanish', 'German', 'French']} /></Field><Field label="Time zone"><DropSelect defaultValue="UTC" onChange={mark} options={['UTC', 'America/New_York', 'Europe/Berlin', 'Asia/Tokyo']} /></Field></div><Switch label="Maintenance mode" description="Show a maintenance page to visitors." onChange={mark} /></div>
           ) : v === 'security' ? (
             <div className="max-w-2xl space-y-4"><Switch label="Require two-factor authentication" description="All members must set up 2FA." defaultChecked onChange={mark} /><Switch label="Session timeout" description="Sign out inactive users after 30 minutes." defaultChecked onChange={mark} /><Switch label="IP allow-list" description="Restrict admin access to specific IP ranges." onChange={mark} /><Alert variant="warning" title="Audit logging is always on">Security events are retained for 365 days.</Alert></div>
           ) : (
@@ -232,8 +237,8 @@ export function NotificationCenter() {
       <CardHeader className="flex-wrap items-center"><div><CardTitle>Notification center</CardTitle><CardDescription>{unread} unread</CardDescription></div><div className="flex items-center gap-2"><ToggleGroup size="sm" label="Filter" value={tab} onChange={(v) => v && setTab(v)} items={[{ value: 'all', text: 'All', label: 'All' }, { value: 'unread', text: 'Unread', label: 'Unread' }]} /><Button variant="outline" size="sm" leftIcon={CheckCheck} disabled={!unread} onClick={() => setItems(items.map((n) => ({ ...n, read: true })))}>Mark all read</Button></div></CardHeader>
       <CardContent className="!pt-3">
         {shown.length === 0 ? <EmptyState icon={Bell} title="You're all caught up" description="No unread notifications right now." compact /> : (
-          <ul className="divide-y divide-slate-100">{shown.map((n) => <li key={n.id} className="flex gap-3 py-3.5"><span className={cn('flex h-10 w-10 shrink-0 items-center justify-center rounded-full', tone[n.tone])}><n.icon size={18} /></span><div className="min-w-0 flex-1"><p className="flex items-center gap-2 text-sm font-semibold">{n.title}{!n.read && <><span className="h-2 w-2 rounded-full bg-brand-600" aria-hidden /><span className="sr-only">(unread)</span></>}</p><p className="text-sm text-slate-600">{n.body}</p><p className="mt-0.5 text-xs text-slate-500">{n.time}</p></div>
-            <div className="flex shrink-0 items-start gap-1">{!n.read && <Button variant="ghost" size="icon-sm" aria-label="Mark as read" onClick={() => setItems(items.map((x) => (x.id === n.id ? { ...x, read: true } : x)))}><Check size={16} /></Button>}<Button variant="ghost" size="icon-sm" aria-label="Delete notification" onClick={() => setItems(items.filter((x) => x.id !== n.id))}><Trash2 size={16} /></Button></div></li>)}</ul>)}
+          <ul className="divide-y divide-slate-100">{shown.map((n) => <li key={n.id} className="flex gap-3 py-3.5"><span className={cn('flex h-10 w-10 shrink-0 items-center justify-center rounded-full', tone[n.tone])}><n.icon size={18} /></span><div className="min-w-0 flex-1"><p className="flex items-center gap-2 text-sm font-semibold">{n.title}{!n.read && <><span className="h-2 w-2 shrink-0 rounded-full bg-brand-600" aria-hidden /><span className="sr-only">(unread)</span></>}</p><p className="text-sm text-slate-600">{n.body}</p><p className="mt-0.5 text-xs text-slate-500">{n.time}</p></div>
+            <div className="flex shrink-0 items-start gap-1">{!n.read && <Button variant="ghost" size="icon-sm" aria-label={`Mark “${n.title}” as read`} onClick={() => setItems(items.map((x) => (x.id === n.id ? { ...x, read: true } : x)))}><Check size={16} /></Button>}<Button variant="ghost" size="icon-sm" aria-label={`Delete “${n.title}”`} onClick={() => setItems(items.filter((x) => x.id !== n.id))}><Trash2 size={16} /></Button></div></li>)}</ul>)}
       </CardContent>
     </Card>
   )

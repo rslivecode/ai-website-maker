@@ -2,7 +2,8 @@ import { useState, useRef, useEffect, useCallback } from 'react'
 import { Reorder, useDragControls } from 'framer-motion'
 import { GripVertical, Plus, X, Calendar as CalIcon } from 'lucide-react'
 import { cn } from '../lib/cn.js'
-import { Avatar, Badge } from './base.jsx'
+import { Avatar, Badge, Button } from './base.jsx'
+import { Input } from './forms.jsx'
 
 /* ───────── Sortable list ───────── */
 function SortRow({ item, index, total, move, render }) {
@@ -48,11 +49,11 @@ function Card({ card, colId, drag, onGrab, onKeyMove, onRemove, ghost }) {
     <div data-card={card.id} tabIndex={0} role="group" aria-label={`${card.title}. Press Alt plus arrow keys to move.`} onKeyDown={(e) => onKeyMove(e, card, colId)}
       className={cn('group relative rounded-lg border border-slate-200 bg-white p-3 text-left shadow-xs transition-shadow focus-visible:outline-2', dragging && !ghost && 'opacity-30', ghost && 'pointer-events-none w-72 rotate-2 shadow-xl ring-2 ring-brand-600')}>
       <div className="flex items-start gap-2">
-        <button type="button" aria-label={`Drag ${card.title}`} onPointerDown={(e) => onGrab(e, card, colId)} className="-ml-1 flex h-6 w-6 shrink-0 cursor-grab touch-none items-center justify-center rounded text-slate-300 hover:text-slate-600 active:cursor-grabbing"><GripVertical size={14} aria-hidden /></button>
+        <button type="button" aria-label={`Drag ${card.title}`} onPointerDown={(e) => onGrab(e, card, colId)} className="-ml-1 flex h-6 w-6 shrink-0 cursor-grab touch-none items-center justify-center rounded text-slate-400 hover:text-slate-600 active:cursor-grabbing"><GripVertical size={14} aria-hidden /></button>
         <p className="min-w-0 flex-1 py-[1px] text-sm font-medium leading-snug text-slate-900">{card.title}</p>
-        {onRemove && <button type="button" aria-label={`Delete ${card.title}`} onClick={() => onRemove(card.id)} className="-mr-1 flex h-6 w-6 items-center justify-center rounded text-slate-400 opacity-0 hover:text-danger-600 focus:opacity-100 group-hover:opacity-100"><X size={14} aria-hidden /></button>}
+        {onRemove && <button type="button" aria-label={`Delete ${card.title}`} onClick={() => onRemove(card.id)} className="-mr-1 flex h-6 w-6 items-center justify-center rounded text-slate-400 opacity-0 hover:text-danger-600 focus:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100"><X size={14} aria-hidden /></button>}
       </div>
-      <div className="mt-2.5 flex items-center justify-between gap-2 pl-5">
+      <div className="mt-2.5 flex items-center justify-between gap-2 pl-7">
         <div className="flex items-center gap-2">{card.tag && <Badge variant={tagVariant[card.tag] || 'neutral'}>{card.tag}</Badge>}{card.due && <span className="inline-flex items-center gap-1 text-xs text-slate-500"><CalIcon size={12} aria-hidden />{card.due}</span>}</div>
         {card.assignee && <Avatar name={card.assignee} size="xs" />}
       </div>
@@ -144,8 +145,8 @@ function AddCard({ onAdd }) {
   if (!open) return <button type="button" onClick={() => setOpen(true)} className="mt-1 flex h-9 items-center gap-2 rounded-md px-3 text-sm text-slate-600 hover:bg-slate-200/70"><Plus size={16} aria-hidden />Add card</button>
   return (
     <form onSubmit={submit} className="mt-1 space-y-2 p-1">
-      <input autoFocus value={t} onChange={(e) => setT(e.target.value)} onKeyDown={(e) => e.key === 'Escape' && setOpen(false)} aria-label="Card title" placeholder="Card title…" className="h-10 w-full rounded-md border border-slate-300 bg-white px-3 text-sm focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-200" />
-      <div className="flex gap-2"><button type="submit" className="h-8 rounded-md bg-brand-600 px-3 text-sm font-medium text-white hover:bg-brand-700">Add</button><button type="button" onClick={() => setOpen(false)} className="h-8 rounded-md px-3 text-sm text-slate-600 hover:bg-slate-200/70">Cancel</button></div>
+      <Input autoFocus value={t} onChange={(e) => setT(e.target.value)} onKeyDown={(e) => e.key === 'Escape' && setOpen(false)} aria-label="Card title" placeholder="Card title…" />
+      <div className="flex gap-2"><Button type="submit" size="sm">Add</Button><Button variant="ghost" size="sm" className="hover:bg-slate-200/70" onClick={() => setOpen(false)}>Cancel</Button></div>
     </form>
   )
 }

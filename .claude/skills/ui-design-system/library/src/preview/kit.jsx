@@ -41,6 +41,15 @@ export function BlockFrame({ children, label, className, bleed = true }) {
   )
 }
 
+/** Grey page body shown under a header, menu or sidebar demo, so its frame reads as a page and its panel has room to open. */
+export const PageSkeleton = ({ className }) => (
+  <div aria-hidden className={cn('bg-slate-50 p-6', className)}>
+    <div className="mb-4 h-5 w-40 max-w-full rounded bg-slate-200" />
+    <div className="grid grid-cols-3 gap-3">{[0, 1, 2].map((i) => <div key={i} className="h-20 rounded-lg border border-slate-200 bg-white" />)}</div>
+    <div className="mt-4 h-40 rounded-lg border border-slate-200 bg-white" />
+  </div>
+)
+
 /** Variant strip with toggleable states (default / loading / empty / error / disabled). */
 export function StateTabs({ states = ['ready', 'loading', 'empty', 'error'], children, label = 'State' }) {
   const [s, setS] = useState(states[0])

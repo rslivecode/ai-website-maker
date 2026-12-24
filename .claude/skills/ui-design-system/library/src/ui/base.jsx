@@ -71,7 +71,7 @@ const badgeVariants = {
 export function Badge({ variant = 'neutral', dot, className, children }) {
   const dotColor = { success: 'bg-success-600', warning: 'bg-warning-600', danger: 'bg-danger-600', brand: 'bg-brand-600' }[variant] || 'bg-slate-500'
   return (
-    <span className={cn('inline-flex h-6 items-center gap-1.5 rounded-full px-2.5 text-xs font-medium ring-1 ring-inset', badgeVariants[variant], className)}>
+    <span className={cn('inline-flex h-6 w-fit shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 text-xs font-medium ring-1 ring-inset', badgeVariants[variant], className)}>
       {dot && <span className={cn('h-1.5 w-1.5 rounded-full', dotColor)} aria-hidden />}
       {children}
     </span>
@@ -96,7 +96,7 @@ export function Avatar({ name = 'User', src, size = 'md', status, className }) {
 }
 export function AvatarGroup({ names, max = 4, size = 'sm' }) {
   return (
-    <div className="flex -space-x-2">
+    <div className="flex -space-x-1">
       {names.slice(0, max).map((n) => <Avatar key={n} name={n} size={size} className="ring-2 ring-white rounded-full" />)}
       {names.length > max && <span className={cn('inline-flex items-center justify-center rounded-full bg-slate-100 font-medium text-slate-600 ring-2 ring-white', avSizes[size])}>+{names.length - max}</span>}
     </div>
@@ -116,7 +116,7 @@ export const CardFooter = ({ className, children }) => <div className={cn('flex 
 /* ───────── Separator ───────── */
 export function Separator({ orientation = 'horizontal', label, className }) {
   if (label) return (
-    <div role="separator" className={cn('flex items-center gap-3 text-xs font-medium uppercase tracking-wide text-slate-400', className)}>
+    <div role="separator" className={cn('flex items-center gap-3 text-xs font-medium uppercase tracking-wide text-slate-500', className)}>
       <span className="h-px flex-1 bg-slate-200" />{label}<span className="h-px flex-1 bg-slate-200" />
     </div>
   )
@@ -138,10 +138,10 @@ export function Progress({ value = 0, tone = 'brand', label, showValue, classNam
     </div>
   )
 }
-export function CircularProgress({ value = 0, size = 72, stroke = 7, children }) {
+export function CircularProgress({ value = 0, size = 72, stroke = 7, label = 'Progress', children }) {
   const r = (size - stroke) / 2, c = 2 * Math.PI * r
   return (
-    <div className="relative inline-flex items-center justify-center" style={{ width: size, height: size }} role="progressbar" aria-valuenow={value} aria-valuemin={0} aria-valuemax={100}>
+    <div className="relative inline-flex items-center justify-center" style={{ width: size, height: size }} role="progressbar" aria-label={label} aria-valuenow={value} aria-valuemin={0} aria-valuemax={100}>
       <svg width={size} height={size} className="-rotate-90">
         <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--chart-track)" strokeWidth={stroke} />
         <motion.circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--color-brand-600)" strokeWidth={stroke} strokeLinecap="round" strokeDasharray={c} initial={false} animate={{ strokeDashoffset: c * (1 - value / 100) }} />
@@ -204,8 +204,8 @@ export function Item({ icon: Icon, avatar, title, description, meta, action, onC
     <As onClick={onClick} type={onClick ? 'button' : undefined} className={cn('flex w-full items-center gap-3 rounded-lg border border-slate-200 bg-white p-3 text-left', onClick && 'transition-colors hover:bg-slate-50', selected && 'border-brand-300 bg-brand-50/50', className)}>
       {Icon && <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-600"><Icon size={20} aria-hidden /></span>}
       {avatar && <Avatar name={avatar} />}
-      <span className="min-w-0 flex-1"><span className="block truncate text-sm font-medium text-slate-900">{title}</span>{description && <span className="block truncate text-sm text-slate-500">{description}</span>}</span>
-      {meta && <span className="text-xs text-slate-500">{meta}</span>}
+      <span className="min-w-0 flex-1"><span className="line-clamp-2 break-words text-sm font-medium text-slate-900">{title}</span>{description && <span className="line-clamp-2 break-words text-sm text-slate-500">{description}</span>}</span>
+      {meta && <span className="shrink-0 text-xs text-slate-500">{meta}</span>}
       {action}
     </As>
   )

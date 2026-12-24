@@ -1,9 +1,9 @@
 import { useState, useRef, useId, useEffect, useLayoutEffect, useMemo, Children, cloneElement } from 'react'
 import { createPortal } from 'react-dom'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Check, ChevronLeft, ChevronRight, ChevronsUpDown, Calendar as CalIcon, UploadCloud, File as FileIcon, X, Search, Minus, AlertCircle, CheckCircle2 } from 'lucide-react'
+import { Check, ChevronLeft, ChevronRight, ChevronsUpDown, Calendar as CalIcon, UploadCloud, File as FileIcon, X, Search, Minus, Plus, AlertCircle, CheckCircle2 } from 'lucide-react'
 import { cn } from '../lib/cn.js'
-import { useControlled, useOutside, useEscape, useAutoPlace, useIsClient, radioKeys, radioTabIndex } from '../lib/hooks.js'
+import { useControlled, useOutside, useEscape, usePopup, trapTab, useIsClient, radioKeys, radioTabIndex } from '../lib/hooks.js'
 import { Button, Spinner } from './base.jsx'
 import { LOCALE } from '../lib/format.js'
 import { weeksOf, dayLabel, startOfDay } from '../lib/date.js'
@@ -40,8 +40,8 @@ export function Input({ invalid, valid, className, ...p }) {
 export function Textarea({ invalid, valid, className, rows = 4, maxLength, value, onChange, ...p }) {
   return (
     <div className="relative">
-      <textarea rows={rows} maxLength={maxLength} value={value} onChange={onChange} className={cn(ctlBase, ctlState(invalid, valid), 'min-h-20 resize-y px-3 py-2.5', className)} {...p} />
-      {maxLength && value !== undefined && <span className="pointer-events-none absolute bottom-2 right-3 text-xs text-slate-500">{value.length}/{maxLength}</span>}
+      <textarea rows={rows} maxLength={maxLength} value={value} onChange={onChange} className={cn(ctlBase, ctlState(invalid, valid), 'block min-h-20 resize-y px-3 py-2.5', maxLength && value !== undefined && 'pb-7', className)} {...p} />
+      {maxLength && value !== undefined && <span className="pointer-events-none absolute bottom-1.5 right-5 text-xs tabular-nums text-slate-500">{value.length}/{maxLength}</span>}
     </div>
   )
 }
@@ -147,6 +147,32 @@ export function ToggleGroup({ items, type = 'single', value, defaultValue, onCha
   )
 }
 
+/* ───────── Choice chips ───────── */
+/** Single-choice filter chips for categories (menu, catalog, POS). Scrolls sideways when there is no room. items: strings. */
+export function ChipGroup({ items, value, onChange, label = 'Category', className }) {
+  return (
+    <div role="group" aria-label={label} className={cn('scroll-none -m-1 flex max-w-full gap-1.5 overflow-x-auto p-1', className)}>
+      {items.map((c) => (
+        <button key={c} type="button" aria-pressed={value === c} onClick={() => onChange(c)}
+          className={cn('h-9 shrink-0 rounded-full px-4 text-sm font-medium transition-colors', value === c ? 'bg-brand-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200')}>{c}</button>
+      ))}
+    </div>
+  )
+}
+
+/* ───────── Quantity stepper ───────── */
+/** − value + control for carts, POS and orders. `label` names the item for screen readers; min 0 lets the last click remove it. */
+export function QuantityStepper({ value, onChange, min = 1, max = 99, size = 'md', label = 'quantity', className }) {
+  const btn = 'flex h-full items-center justify-center text-slate-600 transition-colors hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent focus-visible:-outline-offset-2 ' + (size === 'sm' ? 'w-8' : 'w-10')
+  return (
+    <div role="group" aria-label={label[0].toUpperCase() + label.slice(1)} className={cn('inline-flex shrink-0 items-center overflow-hidden rounded-md border border-slate-300 bg-white', { sm: 'h-8', md: 'h-10', lg: 'h-11' }[size], className)}>
+      <button type="button" aria-label={`Decrease ${label}`} disabled={value <= min} onClick={() => onChange(value - 1)} className={btn}><Minus size={14} aria-hidden /></button>
+      <output aria-live="polite" className={cn('text-center text-sm font-semibold tabular-nums', size === 'sm' ? 'w-7' : 'w-8')}>{value}</output>
+      <button type="button" aria-label={`Increase ${label}`} disabled={value >= max} onClick={() => onChange(value + 1)} className={btn}><Plus size={14} aria-hidden /></button>
+    </div>
+  )
+}
+
 /* ───────── Slider ───────── */
 export function Slider({ min = 0, max = 100, step = 1, value, defaultValue = 50, onChange, label, format = (x) => x, disabled }) {
   const [v, setV] = useControlled(value, defaultValue, onChange)
@@ -213,42 +239,26 @@ function Listbox({ id, options, active, setActive, value, onPick, empty = 'No re
     </ul>
   )
 }
-const popCls = 'right-0 overflow-hidden rounded-lg border border-slate-200 bg-white shadow-lg'
+const popCls = 'z-[300] overflow-hidden rounded-lg border border-slate-200 bg-white shadow-lg'
 const popAnim = { initial: { opacity: 0, y: -4 }, animate: { opacity: 1, y: 0 }, exit: { opacity: 0, y: -4 }, transition: { duration: 0.12 } }
-/** Dropdown surface that flips above its trigger / nudges sideways when it would leave the viewport. */
-function Pop({ className, children, ...p }) {
-  const place = useAutoPlace(true)
-  return <motion.div ref={place.ref} style={place.style} {...popAnim} {...p} className={cn('absolute left-0 z-40', place.flip ? 'bottom-full mb-1.5' : 'top-full mt-1.5', className)}>{children}</motion.div>
+/** Portalled list under (or above) its field: scrolling and overflow-hidden parents (dialogs, tables, cards) never clip it. */
+function Pop({ open, place, children }) {
+  const client = useIsClient()
+  return client && createPortal(<AnimatePresence>{open && <motion.div data-popup ref={place.ref} style={place.style} {...popAnim} className={popCls}>{children}</motion.div>}</AnimatePresence>, document.body)
 }
 
 /** Custom listbox select. For a compact trigger: `chevron={false}` hides the icon, `menuWidth` (px) lets the list be wider than the trigger. */
 export function Select({ options, value, defaultValue, onChange, placeholder = 'Select an option', invalid, valid, disabled, id, required, className, chevron = true, menuWidth = 0, ...aria }) {
   const [v, setV] = useControlled(value, defaultValue ?? '', onChange)
   const [open, setOpen] = useState(false)
-  const [rect, setRect] = useState(null)
-  const ref = useRef(); const popRef = useRef(); const lid = useId(); const client = useIsClient()
+  const ref = useRef(); const lid = useId()
+  const place = usePopup(ref, open, { matchWidth: true, minWidth: menuWidth, align: 'center' })
   // The list is portalled: a mousedown on it (its scrollbar, a disabled option) is not "outside".
-  useOutside([ref, popRef], () => setOpen(false), open); useEscape(() => setOpen(false), open)
+  useOutside([ref, place.ref], () => setOpen(false), open); useEscape(() => setOpen(false), open)
   const pick = (i) => { const o = options[i]; if (o && !o.disabled) { setV(o.value); setOpen(false) } }
   const [active, setActive, onKey] = useListNav(options.length, pick, open, setOpen)
   useEffect(() => { if (open) setActive(Math.max(0, options.findIndex((o) => o.value === v))) }, [open]) // eslint-disable-line
-  // The list is portalled to <body> and positioned against the trigger, so scrolling/overflow-hidden parents (dialogs, tables, cards) never clip it.
-  useLayoutEffect(() => {
-    if (!open) { setRect(null); return }
-    const upd = () => setRect(ref.current?.getBoundingClientRect() ?? null)
-    upd()
-    window.addEventListener('resize', upd); window.addEventListener('scroll', upd, true)
-    return () => { window.removeEventListener('resize', upd); window.removeEventListener('scroll', upd, true) }
-  }, [open])
   const cur = options.find((o) => o.value === v)
-  const listH = Math.min(options.length * 36 + 10, 250)
-  let pop
-  if (rect) {
-    const below = window.innerHeight - rect.bottom, flip = below < listH + 12 && rect.top > below
-    const width = Math.max(rect.width, menuWidth)
-    const left = width > rect.width ? Math.max(8, Math.min(rect.left + (rect.width - width) / 2, document.documentElement.clientWidth - width - 8)) : rect.left
-    pop = { position: 'fixed', left, width, ...(flip ? { bottom: window.innerHeight - rect.top + 6 } : { top: rect.bottom + 6 }) }
-  }
   return (
     <div ref={ref} className="relative">
       <button type="button" id={id} role="combobox" aria-haspopup="listbox" aria-required={required || undefined} aria-expanded={open} aria-controls={lid} aria-activedescendant={open ? `${lid}-${active}` : undefined} disabled={disabled} onClick={() => setOpen(!open)} onKeyDown={onKey} {...aria}
@@ -256,7 +266,7 @@ export function Select({ options, value, defaultValue, onChange, placeholder = '
         <span className={cn('truncate', !cur && 'text-slate-400')}>{cur?.label ?? placeholder}</span>
         {chevron && <ChevronsUpDown size={16} className="shrink-0 text-slate-400" aria-hidden />}
       </button>
-      {client && createPortal(<AnimatePresence>{open && pop && <motion.div ref={popRef} style={pop} {...popAnim} className="z-[300] overflow-hidden rounded-lg border border-slate-200 bg-white shadow-lg"><Listbox id={lid} options={options} active={active} setActive={setActive} value={v} onPick={pick} /></motion.div>}</AnimatePresence>, document.body)}
+      <Pop open={open} place={place}><Listbox id={lid} options={options} active={active} setActive={setActive} value={v} onPick={pick} /></Pop>
     </div>
   )
 }
@@ -267,7 +277,8 @@ export function Combobox({ options, value, defaultValue, onChange, placeholder =
   const [q, setQ] = useState('')
   const [open, setOpen] = useState(false)
   const ref = useRef(); const lid = useId()
-  useOutside(ref, () => setOpen(false), open); useEscape(() => setOpen(false), open)
+  const place = usePopup(ref, open, { matchWidth: true })
+  useOutside([ref, place.ref], () => setOpen(false), open); useEscape(() => setOpen(false), open)
   const filtered = useMemo(() => options.filter((o) => o.label.toLowerCase().includes(q.toLowerCase())), [options, q])
   const pick = (i) => {
     const o = filtered[i]; if (!o || o.disabled) return
@@ -279,7 +290,7 @@ export function Combobox({ options, value, defaultValue, onChange, placeholder =
   const cur = !multi && options.find((o) => o.value === v)
   return (
     <div ref={ref} className="relative">
-      <div className={cn(ctlBase, ctlState(invalid, valid), 'flex min-h-10 flex-wrap items-center gap-1.5 px-2 py-1 focus-within:border-brand-600 focus-within:ring-2 focus-within:ring-brand-200')} onClick={() => setOpen(true)}>
+      <div className={cn(ctlBase, ctlState(invalid, valid), 'relative flex min-h-10 flex-wrap items-center gap-1.5 py-1 pl-2 pr-9 focus-within:border-brand-600 focus-within:ring-2 focus-within:ring-brand-200')} onClick={() => setOpen(true)}>
         {multi && v.map((x) => (
           <span key={x} className="inline-flex h-7 items-center gap-1 rounded-md bg-brand-50 pl-2 pr-1 text-xs font-medium text-brand-700">
             {options.find((o) => o.value === x)?.label}
@@ -288,10 +299,10 @@ export function Combobox({ options, value, defaultValue, onChange, placeholder =
         ))}
         <input id={id} role="combobox" aria-required={required || undefined} aria-expanded={open} aria-autocomplete="list" aria-controls={lid} aria-activedescendant={open ? `${lid}-${active}` : undefined} {...aria}
           value={open || multi ? q : cur?.label ?? ''} onChange={(e) => { setQ(e.target.value); setOpen(true) }} onFocus={() => setOpen(true)} onKeyDown={onKey}
-          placeholder={multi && v.length ? '' : placeholder} className="h-7 min-w-24 flex-1 bg-transparent px-1 text-sm placeholder:text-slate-400 focus:outline-none" />
-        {loading ? <Spinner className="mr-1 text-slate-400" /> : <ChevronsUpDown size={16} className="mr-1 shrink-0 text-slate-400" aria-hidden />}
+          placeholder={multi && v.length ? '' : placeholder} className={cn('h-7 flex-1 bg-transparent px-1 text-sm placeholder:text-slate-400 focus:outline-none', multi && v.length ? 'min-w-8' : 'min-w-24')} />
+        <span className="pointer-events-none absolute right-3 top-3 text-slate-400">{loading ? <Spinner /> : <ChevronsUpDown size={16} aria-hidden />}</span>
       </div>
-      <AnimatePresence>{open && <Pop className={popCls}><Listbox id={lid} options={filtered} active={active} setActive={setActive} value={v} onPick={pick} multi={multi} /></Pop>}</AnimatePresence>
+      <Pop open={open} place={place}><Listbox id={lid} options={filtered} active={active} setActive={setActive} value={v} onPick={pick} multi={multi} /></Pop>
     </div>
   )
 }
@@ -350,56 +361,40 @@ export const fmtDate = (d) => d?.toLocaleDateString(LOCALE, { month: 'short', da
 export function DatePicker({ value, defaultValue, onChange, placeholder = 'Pick a date', id, invalid, valid, disabled, min, max, className, 'aria-describedby': describedBy }) {
   const [v, setV] = useControlled(value, defaultValue ?? null, onChange)
   const [open, setOpen] = useState(false)
-  const [pos, setPos] = useState(null)
-  const ref = useRef(); const btn = useRef(); const popRef = useRef(); const vid = useId(); const client = useIsClient()
-  useOutside([ref, popRef], () => setOpen(false), open)
+  const ref = useRef(); const btn = useRef(); const vid = useId(); const client = useIsClient()
+  const place = usePopup(btn, open)
+  useOutside([ref, place.ref], () => setOpen(false), open)
   const close = () => { setOpen(false); btn.current?.focus() }
-  useLayoutEffect(() => {
-    if (!open) { setPos(null); return }
-    const upd = () => {
-      const r = btn.current?.getBoundingClientRect(); if (!r) return
-      const w = 280, h = 312, vw = document.documentElement.clientWidth, vh = window.innerHeight
-      const below = r.bottom + 6 + h <= vh - 8, above = r.top - 6 - h >= 8
-      setPos({ position: 'fixed', left: Math.max(8, Math.min(r.left, vw - w - 8)), top: below ? r.bottom + 6 : above ? r.top - 6 - h : Math.max(8, vh - h - 8) })
-    }
-    upd()
-    window.addEventListener('resize', upd); window.addEventListener('scroll', upd, true)
-    return () => { window.removeEventListener('resize', upd); window.removeEventListener('scroll', upd, true) }
-  }, [open])
   // Escape closes only the calendar (not a dialog around it); Tab stays inside while it is open.
   const onKey = (e) => {
     if (!open) return
     if (e.key === 'Escape') { e.stopPropagation(); close() }
-    else if (e.key === 'Tab' && popRef.current?.contains(e.target)) {
-      e.stopPropagation()
-      const els = [...popRef.current.querySelectorAll('button:not(:disabled):not([tabindex="-1"])')], i = els.indexOf(document.activeElement)
-      if (els.length && (e.shiftKey ? i <= 0 : i === els.length - 1)) { e.preventDefault(); els[e.shiftKey ? els.length - 1 : 0].focus() }
-    }
+    else trapTab(e, place.ref.current)
   }
   return (
     <div ref={ref} className={cn('relative w-full sm:w-72', className)} onKeyDown={onKey}>
       <button ref={btn} type="button" id={id} disabled={disabled} aria-haspopup="dialog" aria-expanded={open} aria-describedby={[vid, describedBy].filter(Boolean).join(' ')} onClick={() => setOpen(!open)} className={cn(ctlBase, ctlState(invalid, valid), 'flex h-10 items-center gap-2 px-3 text-left')}>
         <CalIcon size={16} className="text-slate-400" aria-hidden /><span id={vid} className={cn(!v && 'text-slate-400')}>{v ? fmtDate(v) : placeholder}</span>
       </button>
-      {client && createPortal(<AnimatePresence>{open && pos && <motion.div ref={popRef} role="dialog" aria-label="Choose date" style={pos} {...popAnim} className="z-[300] rounded-xl shadow-lg"><Calendar autoFocus value={v} min={min} max={max} onChange={(d) => { setV(d); close() }} /></motion.div>}</AnimatePresence>, document.body)}
+      {client && createPortal(<AnimatePresence>{open && <motion.div data-popup ref={place.ref} role="dialog" aria-label="Choose date" style={place.style} {...popAnim} className="z-[300] rounded-xl shadow-lg"><Calendar autoFocus value={v} min={min} max={max} onChange={(d) => { setV(d); close() }} /></motion.div>}</AnimatePresence>, document.body)}
     </div>
   )
 }
 
 /* ───────── Input OTP ───────── */
-export function InputOTP({ length = 6, value, onChange, onComplete, invalid, disabled }) {
+export function InputOTP({ length = 6, value, onChange, onComplete, invalid, disabled, className }) {
   const [v, setV] = useControlled(value, '', onChange)
   const refs = useRef([])
   const set = (str) => { const s = str.replace(/\D/g, '').slice(0, length); setV(s); if (s.length === length) onComplete?.(s) }
   return (
-    <div role="group" aria-label="One-time code" className="flex gap-2">
+    <div role="group" aria-label="One-time code" className={cn('flex w-full gap-1.5 sm:gap-2', className)} style={{ maxWidth: `${length * 3.5}rem` }}>
       {Array.from({ length }, (_, i) => (
         <input key={i} ref={(el) => (refs.current[i] = el)} inputMode="numeric" autoComplete={i === 0 ? 'one-time-code' : 'off'} maxLength={1} disabled={disabled} aria-label={`Digit ${i + 1}`} value={v[i] || ''}
           onChange={(e) => { const d = e.target.value.replace(/\D/g, ''); if (!d) return; set(v.slice(0, i) + d + v.slice(i + 1)); refs.current[Math.min(i + 1, length - 1)]?.focus() }}
           onKeyDown={(e) => { if (e.key === 'Backspace') { e.preventDefault(); set(v.slice(0, i) + v.slice(i + 1)); refs.current[Math.max(i - (v[i] ? 0 : 1), 0)]?.focus() } else if (e.key === 'ArrowLeft') refs.current[i - 1]?.focus(); else if (e.key === 'ArrowRight') refs.current[i + 1]?.focus() }}
           onPaste={(e) => { e.preventDefault(); set(e.clipboardData.getData('text')); refs.current[Math.min(length - 1, e.clipboardData.getData('text').length)]?.focus() }}
           onFocus={(e) => e.target.select()}
-          className={cn('h-12 w-10 rounded-md border bg-white text-center text-lg font-semibold shadow-xs focus:outline-none focus:ring-2 disabled:bg-slate-50 sm:w-12', invalid ? 'border-danger-600 focus:ring-red-200' : 'border-slate-300 focus:border-brand-600 focus:ring-brand-200')} />
+          className={cn('h-12 min-w-0 max-w-12 flex-1 rounded-md border bg-white text-center text-lg font-semibold shadow-xs focus:outline-none focus:ring-2 disabled:bg-slate-50', invalid ? 'border-danger-600 focus:ring-red-200' : 'border-slate-300 focus:border-brand-600 focus:ring-brand-200')} />
       ))}
     </div>
   )
@@ -471,8 +466,8 @@ export function Questionnaire({ questions, onFinish }) {
   )
   return (
     <div>
-      <div className="mb-4 flex items-center justify-between text-xs text-slate-500"><span>Question {i + 1} of {questions.length}</span><span>{Math.round((i / questions.length) * 100)}% complete</span></div>
-      <div className="mb-5 h-1.5 overflow-hidden rounded-full bg-slate-200"><motion.div className="h-full bg-brand-600" animate={{ width: `${((i + 1) / questions.length) * 100}%` }} /></div>
+      <p className="mb-2 text-sm font-medium text-slate-600" aria-live="polite">Question {i + 1} of {questions.length}</p>
+      <div aria-hidden className="mb-6 h-1.5 overflow-hidden rounded-full bg-slate-200"><motion.div className="h-full bg-brand-600" animate={{ width: `${((i + 1) / questions.length) * 100}%` }} /></div>
       <AnimatePresence mode="wait">
         <motion.div key={i} initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -16 }} transition={{ duration: 0.15 }}>
           <h3 className="mb-3 text-base font-semibold" id={`q-${i}`}>{q.text}</h3>

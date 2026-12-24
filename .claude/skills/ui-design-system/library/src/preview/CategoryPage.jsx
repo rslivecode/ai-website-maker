@@ -74,7 +74,7 @@ export function Overview() {
   return (
     <>
       <header className="mb-10 rounded-2xl bg-gradient-to-br from-brand-600 via-brand-700 to-violet-800 p-8 text-white sm:p-12">
-        <Badge variant="outline" className="border-0 bg-white/15 text-white ring-white/30">React · Tailwind CSS · Lucide · Framer Motion</Badge>
+        <Badge variant="outline" className="h-auto shrink whitespace-normal border-0 bg-white/15 py-1 text-white ring-white/30">React · Tailwind CSS · Lucide · Framer Motion</Badge>
         <h1 className="mt-5 text-4xl font-bold tracking-tight sm:text-5xl">Website UI Component & Design Preview Library</h1>
         <p className="mt-4 max-w-2xl text-lg text-[#e0e7ff]">A consistent design system, {total}+ interactive components and blocks, charts, and four full page templates — a visual reference for building websites, SaaS apps, dashboards and stores.</p>
         <div className="mt-8 flex flex-wrap gap-3"><Button as={Link} to="/design-system" size="lg" className="bg-[#ffffff] text-[#4338ca] hover:bg-[#eef2ff] active:bg-[#e0e7ff]" rightIcon={ArrowRight}>Explore the design system</Button><Button as={Link} to="/templates" size="lg" variant="ghost" className="text-white hover:bg-white/15 active:bg-white/25">View page templates</Button></div>
@@ -82,7 +82,7 @@ export function Overview() {
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {categories.map((c) => (
           <Link key={c.id} to={`/${c.id}`} className="group rounded-xl border border-slate-200 bg-white p-5 shadow-xs transition-all hover:-translate-y-0.5 hover:shadow-md">
-            <div className="flex items-center justify-between"><span className="flex h-10 w-10 items-center justify-center rounded-lg bg-brand-50 text-brand-600 transition-colors group-hover:bg-brand-600 group-hover:text-white"><c.icon size={20} /></span><span className="text-sm font-semibold text-slate-300">{String(c.n).padStart(2, '0')}</span></div>
+            <div className="flex items-center justify-between"><span className="flex h-10 w-10 items-center justify-center rounded-lg bg-brand-50 text-brand-600 transition-colors group-hover:bg-brand-600 group-hover:text-white"><c.icon size={20} /></span><span className="text-sm font-semibold text-slate-500">{String(c.n).padStart(2, '0')}</span></div>
             <h2 className="mt-4 text-base font-semibold">{c.title}</h2><p className="mt-1 text-sm text-slate-600">{c.description}</p>
             <p className="mt-3 text-xs font-medium text-brand-600">{c.sections.length ? `${c.sections.length} previews` : '4 templates'} →</p>
           </Link>

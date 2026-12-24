@@ -4,7 +4,7 @@ import * as D from '../blocks/dashboard.jsx'
 import { Logo } from '../blocks/common.jsx'
 import { Card, Badge, Progress, Alert, MarkerDot } from '../ui/base.jsx'
 import { DataTable, Trace } from '../ui/data.jsx'
-import { ChartCard, ComposedChartView, AreaChartView, FunnelChartView, Heatmap } from '../ui/charts.jsx'
+import { ChartCard, ComposedChartView, AreaChartView, FunnelChartView, Heatmap, FINANCE_SERIES } from '../ui/charts.jsx'
 import { monthly, daily, funnel, heat } from '../data/sample.js'
 import { money, CHART_COLORS as C } from '../lib/format.js'
 
@@ -36,10 +36,13 @@ const Overview = () => (
   <>
     <Alert variant="warning" title="Elevated error rate in EU North">The API gateway in eu-north-1 is returning 1.8% 5xx errors. Engineers are investigating.</Alert>
     <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-      {[[DollarSign, 'Platform MRR', '$128.4k', '+9.2%'], [Building2, 'Active tenants', '1,284', '+34'], [Users, 'Total users', '48,920', '+4.1%'], [Activity, 'API uptime', '99.97%', '30 days']].map(([I, l, v, d]) => <Card key={l} className="p-5"><div className="flex items-center justify-between"><p className="text-sm font-medium text-slate-500">{l}</p><span className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-50 text-brand-600"><I size={18} /></span></div><p className="mt-2 text-3xl font-bold tracking-tight">{v}</p><p className="mt-1 text-sm text-success-600">{d}</p></Card>)}
+      <D.StatCard icon={DollarSign} label="Platform MRR" value="$128.4K" change={9.2} note="vs last month" />
+      <D.StatCard icon={Building2} label="Active tenants" value="1,284" change={2.7} note="vs last month" />
+      <D.StatCard icon={Users} label="Total users" value="48,920" change={4.1} note="vs last month" />
+      <D.StatCard icon={Activity} label="API uptime" value="99.97%" note="Last 30 days" />
     </div>
     <div className="grid gap-4 xl:grid-cols-3">
-      <ChartCard className="xl:col-span-2" title="Revenue, expenses & profit" description="Platform financials, year to date" data={monthly} summary={(d) => `Profit grew from ${money(d[0].profit)} to ${money(d[d.length - 1].profit)}.`}>{(d) => <ComposedChartView data={d} />}</ChartCard>
+      <ChartCard className="xl:col-span-2" title="Revenue, expenses & profit" description="Platform financials, year to date" data={monthly} series={FINANCE_SERIES} summary={(d) => `Profit grew from ${money(d[0].profit)} to ${money(d[d.length - 1].profit)}.`}>{(d, s) => <ComposedChartView data={d} series={s} />}</ChartCard>
       <ChartCard title="Signup funnel" description="Last 30 days" data={funnel} height={300} summary={(d) => `${d[4].value.toLocaleString()} of ${d[0].value.toLocaleString()} visitors converted.`}>{(d) => <FunnelChartView data={d} />}</ChartCard>
     </div>
     <div className="grid gap-4 xl:grid-cols-3"><D.RecentActivity /><Card className="xl:col-span-2"><div className="p-5 pb-0"><h3 className="text-base font-semibold">Peak load</h3><p className="mt-1 text-sm text-slate-500">Requests by weekday and hour</p></div><div className="p-5"><Heatmap data={heat} /></div></Card></div>

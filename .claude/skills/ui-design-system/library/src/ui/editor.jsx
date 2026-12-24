@@ -2,7 +2,7 @@ import { useRef, useState, useEffect, useCallback, useId } from 'react'
 import { Bold, Italic, Underline, Strikethrough, List, ListOrdered, Quote, Code2, Link2, Unlink, Undo2, Redo2, RemoveFormatting, Minus, Check, X } from 'lucide-react'
 import { cn } from '../lib/cn.js'
 import { Button, Tooltip } from './base.jsx'
-import { Select } from './forms.jsx'
+import { Input, Select } from './forms.jsx'
 
 const blocks = [['p', 'Paragraph'], ['h1', 'Heading 1'], ['h2', 'Heading 2'], ['h3', 'Heading 3']].map(([value, label]) => ({ value, label }))
 const safeUrl = (u) => { const t = u.trim(); if (!t) return null; if (/^(https?:|mailto:|tel:|\/|#)/i.test(t)) return t; if (/^[a-z][a-z0-9+.-]*:/i.test(t)) return null; return 'https://' + t }
@@ -91,7 +91,7 @@ export function RichTextEditor({ value, defaultValue = '', onChange, placeholder
       </div>
       {link !== null && (
         <form onSubmit={applyLink} className="flex items-center gap-2 border-b border-slate-200 bg-white p-2">
-          <input autoFocus aria-label="Link URL" value={link} onChange={(e) => setLink(e.target.value)} onKeyDown={(e) => e.key === 'Escape' && setLink(null)} placeholder="https://example.com" className="h-9 min-w-0 flex-1 rounded-md border border-slate-300 bg-white px-3 text-sm focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-200" />
+          <Input autoFocus aria-label="Link URL" value={link} onChange={(e) => setLink(e.target.value)} onKeyDown={(e) => e.key === 'Escape' && setLink(null)} placeholder="https://example.com" className="h-8 min-w-0 flex-1" />
           <Button type="submit" size="sm" leftIcon={Check} disabled={!safeUrl(link)}>Apply</Button>
           <Button type="button" size="icon-sm" variant="ghost" aria-label="Cancel link" onClick={() => setLink(null)}><X size={16} /></Button>
         </form>

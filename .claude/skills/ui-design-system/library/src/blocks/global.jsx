@@ -13,10 +13,10 @@ export function AnnouncementBar({ children = <><span className="font-semibold">N
   const [open, setOpen] = useState(true)
   if (!open) return <div className="flex h-10 items-center justify-center bg-slate-50 text-sm"><Button size="sm" variant="link" onClick={() => setOpen(true)}>Show announcement</Button></div>
   return (
-    <div className="relative bg-brand-600 px-10 py-2.5 text-center text-sm text-white">
+    <section aria-label="Announcement" className="relative bg-brand-600 px-10 py-2.5 text-center text-sm text-white">
       <span>{children}</span> <A className="ml-1 inline-flex items-center gap-1 font-semibold underline underline-offset-2">{cta}<ChevronRight size={14} /></A>
       {dismissible && <button type="button" aria-label="Dismiss announcement" onClick={() => setOpen(false)} className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md p-1 hover:bg-white/15"><X size={16} /></button>}
-    </div>
+    </section>
   )
 }
 
@@ -35,12 +35,12 @@ const simple = (items) => <ul className="w-60">{items.map((x) => <li key={x}><A 
 export const mainNav = [{ label: 'Product', panel: mega }, { label: 'Solutions', panel: simple(['For startups', 'For enterprise', 'For agencies']) }, { label: 'Pricing' }, { label: 'Resources', panel: simple(['Blog', 'Guides', 'Help center', 'Changelog']) }]
 
 /* ───────── Site header w/ mega menu + mobile drawer ───────── */
-export function SiteHeader({ nav = mainNav, sticky, cta = 'Get started', links = ['Product', 'Solutions', 'Pricing', 'Resources', 'Company'], className }) {
+export function SiteHeader({ nav = mainNav, sticky, cta = 'Get started', links = ['Product', 'Solutions', 'Pricing', 'Resources', 'Company'], navLabel, className }) {
   const [open, setOpen] = useState(false)
   return (
     <header className={cn('@container z-30 border-b border-slate-200 bg-white/90 backdrop-blur', sticky && 'sticky top-0', className)}>
       <div className="container-page flex h-16 items-center justify-between gap-4">
-        <div className="flex items-center gap-8"><Logo /><div className="hidden @3xl:block"><NavigationMenu items={nav} /></div></div>
+        <div className="flex items-center gap-8"><Logo /><div className="hidden @3xl:block"><NavigationMenu label={navLabel} items={nav} /></div></div>
         <div className="hidden items-center gap-2 @3xl:flex"><Button variant="ghost">Sign in</Button><Button>{cta}</Button></div>
         <Button variant="ghost" size="icon" className="@3xl:hidden" aria-label="Open menu" onClick={() => setOpen(true)}><Menu size={20} /></Button>
       </div>
@@ -78,14 +78,14 @@ export function SiteFooter({ minimal, dark = true }) {
       <div className="container-page py-12">
         {!minimal && (
           <div className="grid gap-10 lg:grid-cols-[1.4fr_2.6fr]">
-            <div className="max-w-sm"><Logo light={dark} /><p className="mt-4 text-sm leading-relaxed opacity-80">Tools and templates that help teams ship polished products, faster.</p>
-              <ul className="mt-5 space-y-2 text-sm opacity-80"><li className="flex items-center gap-2"><Mail size={14} />hello@acme.io</li><li className="flex items-center gap-2"><Phone size={14} />+1 (415) 555-0132</li><li className="flex items-center gap-2"><MapPin size={14} />548 Market St, San Francisco</li></ul></div>
-            <div className="grid grid-cols-2 gap-8 sm:grid-cols-4">{Object.entries(cols).map(([h, l]) => <nav key={h} aria-label={h}><h3 className={cn('text-sm font-semibold', dark ? 'text-white' : 'text-slate-900')}>{h}</h3><ul className="mt-4 space-y-2.5">{l.map((x) => <li key={x}><A className="text-sm opacity-80 hover:underline hover:opacity-100">{x}</A></li>)}</ul></nav>)}</div>
+            <div className="max-w-sm"><Logo light={dark} /><p className="mt-4 text-sm leading-relaxed opacity-90">Tools and templates that help teams ship polished products, faster.</p>
+              <ul className="mt-5 space-y-2 text-sm opacity-90"><li className="flex items-center gap-2"><Mail size={14} />hello@acme.io</li><li className="flex items-center gap-2"><Phone size={14} />+1 (415) 555-0132</li><li className="flex items-center gap-2"><MapPin size={14} />548 Market St, San Francisco</li></ul></div>
+            <div className="grid grid-cols-2 gap-8 sm:grid-cols-4">{Object.entries(cols).map(([h, l]) => <nav key={h} aria-label={h}><h3 className={cn('text-sm font-semibold', dark ? 'text-white' : 'text-slate-900')}>{h}</h3><ul className="mt-4 space-y-2.5">{l.map((x) => <li key={x}><A className="inline-flex min-h-6 items-center text-sm opacity-90 hover:underline hover:opacity-100">{x}</A></li>)}</ul></nav>)}</div>
           </div>
         )}
         <div className={cn('flex flex-col items-center justify-between gap-4 sm:flex-row', !minimal && 'mt-10 border-t pt-6', dark ? 'border-white/10' : 'border-slate-200')}>
-          <p className="text-sm opacity-70">© 2026 Acme, Inc. All rights reserved.</p>
-          <ul className="flex gap-2">{social.map(([I, l]) => <li key={l}><A aria-label={l} className={cn('flex h-9 w-9 items-center justify-center rounded-full', dark ? 'hover:bg-white/10' : 'hover:bg-slate-100')}><I size={16} /></A></li>)}</ul>
+          <p className="text-sm opacity-90">© 2026 Acme, Inc. All rights reserved.</p>
+          <ul className="flex gap-2">{social.map(([I, l]) => <li key={l}><A aria-label={l} className={cn('flex h-10 w-10 items-center justify-center rounded-full', dark ? 'hover:bg-white/10' : 'hover:bg-slate-100')}><I size={16} /></A></li>)}</ul>
         </div>
       </div>
     </footer>
@@ -104,7 +104,7 @@ export function BackToTop({ scrollEl, force }) {
   }, [scrollEl, force])
   return (
     <AnimatePresence>
-      {show && <motion.button type="button" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 12 }} aria-label="Back to top" onClick={() => (scrollEl?.current || window).scrollTo({ top: 0, behavior: 'smooth' })} className={cn('flex h-11 w-11 items-center justify-center rounded-full bg-slate-900 text-white shadow-lg hover:bg-slate-700', !force && 'fixed bottom-6 left-6 z-40')}><ArrowUp size={18} /></motion.button>}
+      {show && <motion.button type="button" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 12 }} aria-label="Back to top" onClick={() => (scrollEl?.current || window).scrollTo({ top: 0, behavior: 'smooth' })} className={cn('flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-slate-900 text-white shadow-lg hover:bg-slate-700', !force && 'fixed bottom-6 left-6 z-40')}><ArrowUp size={18} /></motion.button>}
     </AnimatePresence>
   )
 }

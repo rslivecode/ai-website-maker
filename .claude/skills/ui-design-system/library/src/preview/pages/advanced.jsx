@@ -1,18 +1,19 @@
 import { useState, useEffect, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Check, Bell, Send, Paperclip, User, Building2, CreditCard, CheckCheck, Plus } from 'lucide-react'
+import { Check, Bell, ChevronLeft, Send, Paperclip, User, Building2, CreditCard, CheckCheck, Plus } from 'lucide-react'
 import { Stage, demoUpload } from '../kit.jsx'
 import { Button, Avatar, EmptyState } from '../../ui/base.jsx'
 import { Field, Input, DropSelect, Combobox, RadioGroup, FileUpload, SearchInput } from '../../ui/forms.jsx'
 import { Bubble, DataTable, TypingIndicator } from '../../ui/data.jsx'
 import { Popover, useToast } from '../../ui/overlays.jsx'
+import { Stepper } from '../../ui/flow.jsx'
 import { cn } from '../../lib/cn.js'
 import { userCols } from './data-display.jsx'
 import { people } from '../../data/sample.js'
 const CITIES = ['Amsterdam', 'Barcelona', 'Berlin', 'Boston', 'Brussels', 'Copenhagen', 'Dublin', 'Lisbon', 'London', 'Madrid', 'Milan', 'Oslo', 'Paris', 'Prague', 'Rome', 'Vienna']
 /* ───── Multi-step form ───── */
 function MultiStep() {
-  const steps = [{ t: 'Account', i: User }, { t: 'Company', i: Building2 }, { t: 'Plan', i: CreditCard }, { t: 'Done', i: Check }]
+  const steps = [{ title: 'Account', icon: User }, { title: 'Company', icon: Building2 }, { title: 'Plan', icon: CreditCard }, { title: 'Done', icon: Check }]
   const [s, setS] = useState(0)
   const [v, setV] = useState({ email: '', pw: '', company: '', size: '', plan: 'pro' })
   const [err, setErr] = useState({})
@@ -26,7 +27,7 @@ function MultiStep() {
   }
   return (
     <Stage><div className="mx-auto max-w-xl">
-      <ol className="mb-8 flex items-center" aria-label="Progress">{steps.map((st, i) => <li key={st.t} aria-current={i === s ? 'step' : undefined} className={cn('flex items-center', i < steps.length - 1 && 'flex-1')}><span className={cn('flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 text-sm font-semibold transition-colors', i < s ? 'border-brand-600 bg-brand-600 text-white' : i === s ? 'border-brand-600 text-brand-600' : 'border-slate-300 text-slate-400')}>{i < s ? <Check size={16} /> : <st.i size={16} />}</span><span className={cn('ml-2 hidden text-sm font-medium sm:block', i === s ? 'text-slate-900' : 'text-slate-500')}>{st.t}</span>{i < steps.length - 1 && <span className={cn('mx-3 h-0.5 flex-1 rounded', i < s ? 'bg-brand-600' : 'bg-slate-200')} />}</li>)}</ol>
+      <Stepper className="mb-8" steps={steps} current={s} onStepClick={s < 3 ? setS : undefined} />
       <AnimatePresence mode="wait"><motion.div key={s} initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -16 }} transition={{ duration: 0.15 }}>
         {s === 0 && <div className="space-y-4"><Field label="Work email" required error={err.email}><Input type="email" value={v.email} onChange={(e) => setV({ ...v, email: e.target.value })} /></Field><Field label="Password" required error={err.pw} hint="Minimum 8 characters"><Input type="password" value={v.pw} onChange={(e) => setV({ ...v, pw: e.target.value })} /></Field></div>}
         {s === 1 && <div className="space-y-4"><Field label="Company name" required error={err.company}><Input value={v.company} onChange={(e) => setV({ ...v, company: e.target.value })} /></Field><Field label="Team size" required error={err.size}><DropSelect placeholder="Select…" value={v.size} onChange={(e) => setV({ ...v, size: e.target.value })} options={['1–10', '11–50', '51–200', '200+']} /></Field></div>}
@@ -63,9 +64,9 @@ function NotificationSystem() {
 
 /* ───── Messaging interface ───── */
 const convos = [
-  { id: 1, name: 'Daniel Okafor', last: 'Can we move the review to Thursday?', time: '10:24', unread: 2, msgs: [['in', 'Hey! Have you seen the new mockups?'], ['out', 'Yes, they look great 👍'], ['in', 'Can we move the review to Thursday?']] },
+  { id: 1, name: 'Daniel Okafor', last: 'Can we move the review to Thursday?', time: '10:24', unread: 2, msgs: [['in', 'Hey! Have you seen the new mockups?'], ['out', 'Yes, they look great'], ['in', 'Can we move the review to Thursday?']] },
   { id: 2, name: 'Priya Raman', last: 'Sent the updated invoice', time: '09:02', unread: 0, msgs: [['in', 'Sent the updated invoice.'], ['out', 'Thanks — received!']] },
-  { id: 3, name: 'Design Team', last: 'Sofia: Shipping the update today', time: 'Mon', unread: 0, msgs: [['in', 'Shipping the update today 🚀']] },
+  { id: 3, name: 'Design Team', last: 'Sofia: Shipping the update today', time: 'Mon', unread: 0, msgs: [['in', 'Shipping the update today']] },
 ]
 function Messaging() {
   const [cs, setCs] = useState(convos)
@@ -84,17 +85,17 @@ function Messaging() {
   }
   const attach = (e) => {
     const f = e.target.files?.[0]; e.target.value = ''; if (!f) return
-    const m = `📎 ${f.name}`
+    const m = `Attached ${f.name}`
     setCs((x) => x.map((c) => (c.id === sel ? { ...c, msgs: [...c.msgs, ['out', m]], last: m, unread: 0 } : c)))
   }
   return (
-    <div className="grid h-[28rem] overflow-hidden rounded-xl border border-slate-200 bg-white md:grid-cols-[18rem_1fr]">
+    <div className="grid h-[28rem] overflow-hidden rounded-xl border border-slate-200 bg-white md:grid-cols-[18rem_minmax(0,1fr)]">
       <div className={cn('flex-col border-r border-slate-200 md:flex', sel ? 'hidden' : 'flex')}><div className="p-3"><SearchInput value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search chats…" /></div>
-        <ul className="flex-1 overflow-auto">{cs.filter((c) => c.name.toLowerCase().includes(q.toLowerCase())).map((c) => <li key={c.id}><button type="button" onClick={() => { setSel(c.id); setCs(cs.map((x) => (x.id === c.id ? { ...x, unread: 0 } : x))) }} className={cn('flex w-full items-center gap-3 px-3 py-3 text-left hover:bg-slate-50', sel === c.id && 'bg-brand-50')}><Avatar name={c.name} status="online" /><span className="min-w-0 flex-1"><span className="flex justify-between text-sm"><span className="font-semibold">{c.name}</span><span className="text-xs text-slate-500">{c.time}</span></span><span className="flex justify-between gap-2"><span className="truncate text-xs text-slate-500">{c.last}</span>{c.unread > 0 && <span className="flex h-4 min-w-4 items-center justify-center rounded-full bg-brand-600 px-1 text-[10px] font-bold text-white">{c.unread}</span>}</span></span></button></li>)}</ul></div>
+        <ul className="flex-1 overflow-auto">{cs.filter((c) => c.name.toLowerCase().includes(q.toLowerCase())).map((c) => <li key={c.id}><button type="button" onClick={() => { setSel(c.id); setCs(cs.map((x) => (x.id === c.id ? { ...x, unread: 0 } : x))) }} className={cn('flex w-full items-center gap-3 px-3 py-3 text-left hover:bg-slate-50', sel === c.id && 'bg-brand-50')}><Avatar name={c.name} status="online" /><span className="min-w-0 flex-1"><span className="flex justify-between text-sm"><span className="font-semibold">{c.name}</span><span className="text-xs text-slate-500">{c.time}</span></span><span className="flex justify-between gap-2"><span className="truncate text-xs text-slate-500">{c.last}</span>{c.unread > 0 && <span className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-brand-600 px-1 text-xs font-semibold text-white">{c.unread}</span>}</span></span></button></li>)}</ul></div>
       <div className={cn('min-h-0 flex-col md:flex', sel ? 'flex' : 'hidden')}>
-        <div className="flex items-center gap-3 border-b border-slate-200 px-4 py-3"><Button variant="ghost" size="sm" className="md:hidden" onClick={() => setSel(null)}>← Back</Button><Avatar name={cur?.name || 'Chat'} size="sm" status="online" /><div><p className="text-sm font-semibold">{cur?.name}</p><p className="text-xs text-success-600">Online</p></div></div>
+        <div className="flex items-center gap-3 border-b border-slate-200 px-4 py-3"><Button variant="ghost" size="sm" className="-ml-2 px-2 md:hidden" leftIcon={ChevronLeft} onClick={() => setSel(null)}>Back</Button><Avatar name={cur?.name || 'Chat'} size="sm" status="online" /><div><p className="text-sm font-semibold">{cur?.name}</p><p className="text-xs text-success-600">Online</p></div></div>
         <div className="flex flex-1 flex-col gap-2 overflow-y-auto bg-slate-50/60 p-4" role="log" aria-live="polite">{cur?.msgs.map(([d, m], i) => <Bubble key={i} own={d === 'out'}>{m}</Bubble>)}{typing && <TypingIndicator />}<div ref={end} /></div>
-        <form onSubmit={send} className="flex items-center gap-2 border-t border-slate-200 p-3"><input ref={fileRef} type="file" hidden onChange={attach} /><Button type="button" variant="ghost" size="icon" aria-label="Attach file" onClick={() => fileRef.current?.click()}><Paperclip size={18} /></Button><input value={txt} onChange={(e) => setTxt(e.target.value)} aria-label="Message" placeholder="Type a message…" className="h-10 flex-1 rounded-md border border-slate-300 px-3 text-sm focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-200" /><Button type="submit" size="icon" aria-label="Send message" disabled={!txt.trim()}><Send size={16} /></Button></form>
+        <form onSubmit={send} className="flex items-center gap-2 border-t border-slate-200 p-3"><input ref={fileRef} type="file" hidden onChange={attach} /><Button type="button" variant="ghost" size="icon" aria-label="Attach file" onClick={() => fileRef.current?.click()}><Paperclip size={18} /></Button><Input value={txt} onChange={(e) => setTxt(e.target.value)} aria-label="Message" placeholder="Type a message…" className="min-w-0 flex-1" /><Button type="submit" size="icon" aria-label="Send message" disabled={!txt.trim()}><Send size={16} /></Button></form>
       </div>
     </div>
   )

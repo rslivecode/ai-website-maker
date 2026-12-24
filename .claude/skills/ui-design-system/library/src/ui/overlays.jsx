@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { X, ChevronDown, ChevronLeft, ChevronRight, Check, AlertTriangle } from 'lucide-react'
 import { cn } from '../lib/cn.js'
-import { useOutside, useEscape, useControlled, useAutoPlace, useIsClient } from '../lib/hooks.js'
+import { useOutside, useEscape, useControlled, useAutoPlace, usePopup, trapTab, useIsClient } from '../lib/hooks.js'
 import { Button } from './base.jsx'
 /* ───────── Modal base: portal, scrim, focus trap, scroll lock ───────── */
 const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]),select,textarea,[tabindex]:not([tabindex="-1"])'
@@ -121,21 +121,24 @@ function triggerWith(trigger, props) {
 /* ───────── Popover ───────── */
 export function Popover({ trigger, children, align = 'start', side = 'bottom', className, label = 'Popover' }) {
   const [open, setOpen] = useState(false)
-  const ref = useRef(); const id = useId()
-  const place = useAutoPlace(open)
-  useOutside(ref, () => setOpen(false), open); useEscape(() => setOpen(false), open)
-  const below = (side === 'bottom') !== place.flip
+  const ref = useRef(); const id = useId(); const client = useIsClient()
+  const place = usePopup(ref, open, { align, side, gap: 8 })
+  const close = () => { setOpen(false); ref.current?.querySelector('[aria-haspopup]')?.focus() }
+  useOutside([ref, place.ref], () => setOpen(false), open)
+  // The panel is portalled, so focus moves into it; Tab cycles inside and Escape returns to the trigger (without closing a dialog around it).
+  useEffect(() => { if (open) place.ref.current?.focus({ preventScroll: true }) }, [open]) // eslint-disable-line react-hooks/exhaustive-deps
+  const onKey = (e) => { if (!open) return; if (e.key === 'Escape') { e.stopPropagation(); close() } else trapTab(e, place.ref.current) }
   return (
-    <div ref={ref} className="relative inline-block">
+    <div ref={ref} className="relative inline-block" onKeyDown={onKey}>
       <span className="inline-flex">{triggerWith(trigger, { 'aria-haspopup': 'dialog', 'aria-expanded': open, 'aria-controls': open ? id : undefined, onClick: () => setOpen(!open) })}</span>
-      <AnimatePresence>
+      {client && createPortal(<AnimatePresence>
         {open && (
-          <motion.div ref={place.ref} style={align === 'center' ? undefined : place.style} id={id} role="dialog" aria-label={label} initial={{ opacity: 0, y: below ? -4 : 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.12 }}
-            className={cn('absolute z-40 min-w-56 rounded-lg border border-slate-200 bg-white p-4 shadow-lg', below ? 'top-full mt-2' : 'bottom-full mb-2', align === 'start' ? 'left-0' : align === 'end' ? 'right-0' : 'left-1/2 -translate-x-1/2', className)}>
-            {typeof children === 'function' ? children(() => setOpen(false)) : children}
+          <motion.div data-popup tabIndex={-1} ref={place.ref} style={place.style} id={id} role="dialog" aria-label={label} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.12 }}
+            className={cn('z-[300] min-w-56 max-w-[calc(100vw-1rem)] rounded-lg border border-slate-200 bg-white p-4 shadow-lg focus:outline-none', className)}>
+            {typeof children === 'function' ? children(close) : children}
           </motion.div>
         )}
-      </AnimatePresence>
+      </AnimatePresence>, document.body)}
     </div>
   )
 }
@@ -195,7 +198,7 @@ export function Accordion({ items, type = 'single', defaultOpen = [], className,
               className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left text-sm font-medium text-slate-900 hover:bg-slate-50">
               {it.title}<ChevronDown size={18} className={cn('shrink-0 text-slate-500 transition-transform duration-200', on && 'rotate-180')} aria-hidden /></button></h3>
             <AnimatePresence initial={false}>
-              {on && <motion.div id={`${uid}-p${k}`} role="region" aria-labelledby={`${uid}-b${k}`} initial={{ height: 0 }} animate={{ height: 'auto' }} exit={{ height: 0 }} transition={{ duration: 0.2 }} className="overflow-hidden"><div className="px-5 pb-4 text-sm leading-relaxed text-slate-600">{it.content}</div></motion.div>}
+              {on && <motion.div id={`${uid}-p${k}`} role="group" aria-labelledby={`${uid}-b${k}`} initial={{ height: 0 }} animate={{ height: 'auto' }} exit={{ height: 0 }} transition={{ duration: 0.2 }} className="overflow-hidden"><div className="px-5 pb-4 text-sm leading-relaxed text-slate-600">{it.content}</div></motion.div>}
             </AnimatePresence>
           </div>
         )
@@ -224,9 +227,20 @@ export function Carousel({ slides, autoPlay, className, label = 'Carousel' }) {
       </div>
       <Button variant="outline" size="icon-sm" aria-label="Previous slide" onClick={() => go(i - 1)} className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full opacity-90"><ChevronLeft size={16} /></Button>
       <Button variant="outline" size="icon-sm" aria-label="Next slide" onClick={() => go(i + 1)} className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full opacity-90"><ChevronRight size={16} /></Button>
-      <div className="absolute inset-x-0 bottom-3 flex justify-center gap-1.5">
-        {slides.map((_, n) => <button key={n} type="button" aria-label={`Go to slide ${n + 1}`} aria-current={n === i} onClick={() => go(n)} className={cn('relative after:absolute after:-inset-2 h-2 rounded-full transition-all', n === i ? 'w-6 bg-white' : 'w-2 bg-white/60 hover:bg-white/80')} />)}
-      </div>
+      <SlideDots className="absolute inset-x-0 bottom-1.5" light count={slides.length} index={i} onPick={go} label={(n) => `Go to slide ${n}`} />
+    </div>
+  )
+}
+
+/** Position dots for carousels and rotating quotes. Each dot is small, its button is 24px (WCAG 2.5.8). `light` is for use on images. */
+export function SlideDots({ count, index, onPick, label = (n) => `Go to item ${n}`, light, className }) {
+  return (
+    <div role="group" aria-label="Choose item" className={cn('flex justify-center', className)}>
+      {Array.from({ length: count }, (_, n) => (
+        <button key={n} type="button" aria-label={label(n + 1)} aria-current={n === index} onClick={() => onPick(n)} className="group/dot flex h-6 min-w-6 items-center justify-center rounded-full">
+          <span className={cn('h-2 rounded-full transition-all', n === index ? 'w-6' : 'w-2', light ? (n === index ? 'bg-[#ffffff]' : 'bg-[#ffffff]/60 group-hover/dot:bg-[#ffffff]/90') : n === index ? 'bg-brand-600' : 'bg-slate-300 group-hover/dot:bg-slate-400')} />
+        </button>
+      ))}
     </div>
   )
 }
@@ -265,16 +279,16 @@ export function ToastProvider({ children }) {
 }
 
 /* ───────── Scroll area with fade shadows ───────── */
-export function ScrollArea({ children, className, orientation = 'vertical' }) {
+export function ScrollArea({ children, className, orientation = 'vertical', label = 'Scrollable content' }) {
   return (
-    <div tabIndex={0} role="region" aria-label="Scrollable content" className={cn('scroll-thin rounded-lg focus-visible:outline-2', orientation === 'vertical' ? 'overflow-y-auto' : 'overflow-x-auto', className)}>{children}</div>
+    <div tabIndex={0} role="region" aria-label={label} className={cn('scroll-thin rounded-lg focus-visible:outline-2', orientation === 'vertical' ? 'overflow-y-auto' : 'overflow-x-auto', className)}>{children}</div>
   )
 }
 
 /* ───────── Menu (shared by Dropdown, Context, Menubar) ───────── */
 export function MenuItems({ items, onClose, className }) {
   const ref = useRef()
-  useEffect(() => { ref.current?.querySelector('[role^="menuitem"]:not([disabled])')?.focus() }, [])
+  useEffect(() => { ref.current?.querySelector('[role^="menuitem"]:not([disabled])')?.focus({ preventScroll: true }) }, [])
   const onKey = (e) => {
     const els = [...ref.current.querySelectorAll('[role^="menuitem"]:not([disabled])')]
     const i = els.indexOf(document.activeElement)
@@ -306,17 +320,18 @@ export function MenuItems({ items, onClose, className }) {
 
 export function DropdownMenu({ trigger, items, align = 'start', label }) {
   const [open, setOpen] = useState(false)
-  const ref = useRef(); const id = useId()
-  const place = useAutoPlace(open)
-  useOutside(ref, () => setOpen(false), open)
-  useEscape(() => { setOpen(false); ref.current?.querySelector('[aria-haspopup]')?.focus() }, open)
+  const ref = useRef(); const id = useId(); const client = useIsClient()
+  const place = usePopup(ref, open, { align })
+  const close = () => { setOpen(false); ref.current?.querySelector('[aria-haspopup]')?.focus() }
+  useOutside([ref, place.ref], () => setOpen(false), open)
   return (
     <div ref={ref} className="relative inline-block">
       {/* label names an icon-only trigger; a trigger with visible text keeps its own name (WCAG 2.5.3). */}
       <span className="inline-flex">{triggerWith(trigger, { 'aria-haspopup': 'menu', 'aria-expanded': open, 'aria-controls': open ? id : undefined, ...(label && !trigger?.props?.['aria-label'] && typeof trigger?.props?.children !== 'string' ? { 'aria-label': label } : {}), onClick: () => setOpen(!open), onKeyDown: (e) => { if (e.key === 'ArrowDown') { e.preventDefault(); setOpen(true) } } })}</span>
-      <AnimatePresence>
-        {open && <motion.div ref={place.ref} style={place.style} id={id} initial={{ opacity: 0, y: place.flip ? 4 : -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.12 }} className={cn('absolute z-40', place.flip ? 'bottom-full mb-1.5' : 'top-full mt-1.5', align === 'end' ? 'right-0' : 'left-0')}><MenuItems items={items} onClose={() => setOpen(false)} /></motion.div>}
-      </AnimatePresence>
+      {/* portalled, so a table or card around the trigger never clips the menu */}
+      {client && createPortal(<AnimatePresence>
+        {open && <motion.div data-popup ref={place.ref} style={place.style} id={id} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.12 }} className="z-[300]" onKeyDown={(e) => { if (e.key === 'Escape' || e.key === 'Tab') { e.preventDefault(); e.stopPropagation(); close() } }}><MenuItems items={items} onClose={close} /></motion.div>}
+      </AnimatePresence>, document.body)}
     </div>
   )
 }

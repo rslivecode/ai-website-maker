@@ -9,7 +9,13 @@ export function useOutside(ref, handler, active = true) {
   useEffect(() => {
     if (!active) return
     const refs = Array.isArray(ref) ? ref : [ref]
-    const h = (e) => { if (refs.some((r) => r.current) && !refs.some((r) => r.current?.contains(e.target))) handler(e) }
+    const h = (e) => {
+      if (!refs.some((r) => r.current) || refs.some((r) => r.current?.contains(e.target))) return
+      // A popup opened from inside this one (a Select in a Popover) is portalled after it, so a click there is not "outside".
+      const pop = e.target.closest?.('[data-popup]')
+      if (pop && refs.some((r) => r.current?.matches('[data-popup]') && r.current.compareDocumentPosition(pop) & Node.DOCUMENT_POSITION_FOLLOWING)) return
+      handler(e)
+    }
     document.addEventListener('mousedown', h)
     return () => document.removeEventListener('mousedown', h)
   }, [ref, handler, active])
@@ -47,6 +53,47 @@ export function radioKeys(e) {
   e.preventDefault()
   const next = radios[(i + step + radios.length) % radios.length]
   next.focus(); next.click()
+}
+
+/** Position (fixed) for a popup portalled to <body>, so dialogs, tables and cards never clip it. Put `ref` and `style` on the popup.
+ *  Follows the anchor on scroll/resize, flips when its side has no room and stays inside the viewport.
+ *  matchWidth makes the popup as wide as the anchor (at least minWidth). */
+export function usePopup(anchor, open, { align = 'start', side = 'bottom', matchWidth = false, minWidth = 0, gap = 6 } = {}) {
+  const ref = useRef(null)
+  const [style, setStyle] = useState({ position: 'fixed', left: 0, top: 0 })
+  useLayoutEffect(() => {
+    if (!open) return
+    const update = () => {
+      const a = anchor.current?.getBoundingClientRect(), el = ref.current
+      if (!a || !el) return
+      const vw = document.documentElement.clientWidth, vh = window.innerHeight, pad = 8
+      const width = matchWidth ? Math.max(a.width, minWidth) : undefined
+      const w = width ?? el.offsetWidth, h = el.offsetHeight
+      const below = vh - a.bottom - gap - pad, above = a.top - gap - pad
+      const up = side === 'top' ? h <= above || above > below : h > below && above > below
+      const x = align === 'end' ? a.right - w : align === 'center' ? a.left + (a.width - w) / 2 : a.left
+      const y = up ? a.top - gap - h : a.bottom + gap
+      const onScreen = a.bottom > 0 && a.top < vh
+      const next = { position: 'fixed', left: Math.round(Math.max(pad, Math.min(x, vw - w - pad))), top: Math.round(onScreen ? Math.max(pad, Math.min(y, vh - h - pad)) : y), ...(width ? { width } : {}) }
+      setStyle((s) => (s.left === next.left && s.top === next.top && s.width === next.width ? s : next))
+    }
+    update()
+    const ro = new ResizeObserver(update)
+    ro.observe(anchor.current); if (ref.current) ro.observe(ref.current)
+    window.addEventListener('resize', update); window.addEventListener('scroll', update, true)
+    return () => { ro.disconnect(); window.removeEventListener('resize', update); window.removeEventListener('scroll', update, true) }
+  }, [open, anchor, align, side, matchWidth, minWidth, gap])
+  return { ref, style }
+}
+
+/** onKeyDown helper: Tab cycles through the controls inside `el` (a portalled popup is not next to its trigger in the page order). */
+export function trapTab(e, el) {
+  if (e.key !== 'Tab' || !el?.contains(e.target)) return
+  e.stopPropagation()
+  const els = [...el.querySelectorAll('a[href],button:not(:disabled):not([tabindex="-1"]),input:not(:disabled),textarea:not(:disabled),[tabindex]:not([tabindex="-1"])')].filter((x) => x.offsetParent !== null || x.getClientRects().length)
+  const i = els.indexOf(document.activeElement)
+  if (!els.length) e.preventDefault()
+  else if (e.shiftKey ? i <= 0 : i === els.length - 1) { e.preventDefault(); els[e.shiftKey ? els.length - 1 : 0].focus() }
 }
 
 /** Keeps a floating panel inside the viewport: flips above the trigger when there is no room below and nudges it sideways when it would overflow. */

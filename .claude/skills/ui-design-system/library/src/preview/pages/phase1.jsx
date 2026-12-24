@@ -18,7 +18,7 @@ function StepperDemo() {
   const steps = [{ title: 'Cart', description: '3 items', icon: ShoppingCart }, { title: 'Details', description: 'Shipping info', icon: User }, { title: 'Payment', description: 'Card or cash', icon: CreditCard }, { title: 'Confirm', description: 'Review & place', icon: PackageCheck }]
   const [s, setS] = useState(1)
   return (
-    <Grid cols="lg:grid-cols-[1.6fr_1fr]">
+    <Grid cols="grid-cols-1">
       <Stage label="Horizontal — click a completed step to go back">
         <Stepper steps={steps} current={s} onStepClick={setS} />
         <div className="mt-6 flex items-center justify-between rounded-lg bg-slate-50 p-4">
@@ -75,7 +75,7 @@ function RatingDemo() {
       <Stage label="Variants">
         <div className="space-y-4">
           <div><p className="mb-1 text-xs text-slate-500">Half stars (click left or right half, or use arrow keys)</p><RatingInput allowHalf defaultValue={3.5} showValue label="Half star rating" /></div>
-          <div><p className="mb-1 text-xs text-slate-500">Read only</p><RatingInput readOnly defaultValue={4.5} allowHalf size={18} label="Average rating 4.5 out of 5" showValue /></div>
+          <div><p className="mb-1 text-xs text-slate-500">Read only</p><RatingInput readOnly defaultValue={4.5} allowHalf size={18} label="Average rating" showValue /></div>
           <div><p className="mb-1 text-xs text-slate-500">10-point scale</p><RatingInput max={10} defaultValue={7} size={18} showValue label="Score" /></div>
         </div>
       </Stage>

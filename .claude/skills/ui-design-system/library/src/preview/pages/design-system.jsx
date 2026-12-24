@@ -5,7 +5,7 @@ import { ThemeSwitch } from '../../ui/theme.jsx'
 import { Home, Search, Settings, Bell, User, Mail, Heart, Star } from 'lucide-react'
 
 const brand = { 50: '#eef2ff', 100: '#e0e7ff', 200: '#c7d2fe', 300: '#a5b4fc', 400: '#818cf8', 500: '#6366f1', 600: '#4f46e5', 700: '#4338ca', 800: '#3730a3', 900: '#312e81' }
-const slate = { 50: '#f8fafc', 100: '#f1f5f9', 200: '#e2e8f0', 300: '#cbd5e1', 400: '#94a3b8', 500: '#64748b', 600: '#475569', 700: '#334155', 800: '#1e293b', 900: '#0f172a' }
+const slate = { 50: '#f8fafc', 100: '#f1f5f9', 200: '#e2e8f0', 300: '#cbd5e1', 400: '#67768d', 500: '#586882', 600: '#475569', 700: '#334155', 800: '#1e293b', 900: '#0f172a' }
 
 export const sections = [
   {
@@ -14,11 +14,11 @@ export const sections = [
       <>
         <Stage label="Brand (indigo)"><div className="grid grid-cols-5 gap-3 sm:grid-cols-10">{Object.entries(brand).map(([k, v]) => <Swatch key={k} name={`brand-${k}`} value={v} text={k < 400 ? 'text-slate-900' : 'text-white'} />)}</div></Stage>
         <Stage label="Neutral (slate)"><div className="grid grid-cols-5 gap-3 sm:grid-cols-10">{Object.entries(slate).map(([k, v]) => <Swatch key={k} name={`slate-${k}`} value={v} text={k < 400 ? 'text-slate-900' : 'text-white'} />)}</div></Stage>
-        <Stage label="Semantic"><div className="grid grid-cols-2 gap-3 sm:grid-cols-4"><Swatch name="success-600" value="#059669" /><Swatch name="warning-600" value="#d97706" /><Swatch name="danger-600" value="#dc2626" /><Swatch name="info (sky-600)" value="#0284c7" /></div></Stage>
+        <Stage label="Semantic"><div className="grid grid-cols-2 gap-3 sm:grid-cols-4"><Swatch name="success-600" value="#047857" /><Swatch name="warning-600" value="#b45309" /><Swatch name="danger-600" value="#dc2626" /><Swatch name="info (sky-600)" value="#0284c7" /></div></Stage>
         <Stage label="Contrast guidance"><div className="grid gap-3 sm:grid-cols-3 text-sm">
-          <div className="rounded-lg bg-brand-600 p-4 text-white">White on brand-600<br /><span className="text-xs opacity-80">Contrast 6.3 : 1 — AA/AAA large</span></div>
-          <div className="rounded-lg bg-slate-900 p-4 text-slate-100">Slate-100 on slate-900<br /><span className="text-xs opacity-80">Contrast 16 : 1 — AAA</span></div>
-          <div className="rounded-lg border border-slate-200 bg-white p-4 text-slate-500">Slate-500 on white<br /><span className="text-xs">Contrast 4.8 : 1 — AA</span></div></div></Stage>
+          <div className="rounded-lg bg-brand-600 p-4 text-white">White on brand-600<br /><span className="text-xs">Contrast 6.3 : 1 — AA/AAA large</span></div>
+          <div className="rounded-lg bg-slate-900 p-4 text-slate-100">Slate-100 on slate-900<br /><span className="text-xs">Contrast 16 : 1 — AAA</span></div>
+          <div className="rounded-lg border border-slate-200 bg-white p-4 text-slate-500">Slate-500 on white<br /><span className="text-xs">Contrast 5.7 : 1 — AA</span></div></div></Stage>
       </>
     ),
   },
@@ -39,7 +39,7 @@ export const sections = [
     id: 'spacing', title: 'Spacing, radius & elevation', description: 'A 4-px base spacing scale, four radii, and five shadow levels.', keywords: 'shadow border radius elevation space',
     render: () => (
       <>
-        <Stage label="Spacing scale (4px base)"><div className="space-y-2">{[1, 2, 3, 4, 6, 8, 12, 16].map((n) => <div key={n} className="flex items-center gap-3 text-xs text-slate-500"><span className="w-20 font-mono">space-{n} · {n * 4}px</span><span className="h-3 rounded bg-brand-500" style={{ width: n * 4 }} /></div>)}</div></Stage>
+        <Stage label="Spacing scale (4px base)"><div className="space-y-2">{[1, 2, 3, 4, 6, 8, 12, 16].map((n) => <div key={n} className="flex items-center gap-3 text-xs text-slate-500"><span className="w-32 shrink-0 whitespace-nowrap font-mono">space-{n} · {n * 4}px</span><span className="h-3 rounded bg-brand-500" style={{ width: n * 4 }} /></div>)}</div></Stage>
         <Stage label="Border radius"><Row className="gap-6">{[['sm', 'rounded-sm', '6px'], ['md', 'rounded-md', '8px — controls'], ['lg', 'rounded-lg', '12px'], ['xl', 'rounded-xl', '16px — cards'], ['full', 'rounded-full', 'pills']].map(([n, c, d]) => <div key={n} className="text-center"><div className={`h-16 w-16 border-2 border-brand-500 bg-brand-50 ${c}`} /><p className="mt-2 text-xs font-medium">{n}</p><p className="text-[11px] text-slate-500">{d}</p></div>)}</Row></Stage>
         <Stage label="Elevation" tone="muted"><div className="grid grid-cols-2 gap-6 sm:grid-cols-5">{['shadow-xs', 'shadow-sm', 'shadow-md', 'shadow-lg', 'shadow-xl'].map((s) => <div key={s} className={`flex h-20 items-center justify-center rounded-xl bg-white text-xs font-medium text-slate-600 ${s}`}>{s}</div>)}</div></Stage>
       </>
@@ -63,7 +63,7 @@ export const sections = [
     ),
   },
   {
-    id: 'breakpoints', title: 'Responsive breakpoints', description: 'Mobile-first. Layouts collapse from multi-column to single-column below `lg`.', keywords: 'responsive mobile tablet desktop',
+    id: 'breakpoints', title: 'Responsive breakpoints', description: 'Mobile-first. Layouts collapse from multi-column to single-column below the lg breakpoint.', keywords: 'responsive mobile tablet desktop',
     render: () => (
       <Stage><div className="grid gap-3 sm:grid-cols-5">{[['base', '0+', 'Phones'], ['sm', '640px', 'Large phones'], ['md', '768px', 'Tablets'], ['lg', '1024px', 'Laptops'], ['xl', '1280px', 'Desktops']].map(([n, w, d]) => <div key={n} className="rounded-lg border border-slate-200 p-3"><p className="font-mono text-sm font-semibold text-brand-700">{n}</p><p className="text-sm">{w}</p><p className="text-xs text-slate-500">{d}</p></div>)}</div></Stage>
     ),

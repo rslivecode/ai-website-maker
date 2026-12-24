@@ -7,20 +7,22 @@ import { useControlled } from '../lib/hooks.js'
 /** Progress indicator for multi-step flows (checkout, admission, onboarding). Click a completed step to go back. */
 export function Stepper({ steps, current = 0, onStepClick, orientation = 'horizontal', className, label = 'Progress' }) {
   const vertical = orientation === 'vertical'
+  // Labels follow the stepper's own width, not the screen's: in a narrow card only the current step keeps its label (the others stay for screen readers).
+  const wide = steps.length > 4 || steps.some((s) => s.description) ? '@2xl:not-sr-only' : steps.length === 4 ? '@lg:not-sr-only' : '@md:not-sr-only'
   return (
-    <ol aria-label={label} className={cn(vertical ? 'flex flex-col' : 'flex items-start', className)}>
+    <ol aria-label={label} className={cn(vertical ? 'flex flex-col' : '@container flex w-full items-start', className)}>
       {steps.map((s, i) => {
         const done = i < current, on = i === current, last = i === steps.length - 1
         const clickable = onStepClick && (done || on)
         const Dot = (
           <span className={cn('flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 text-sm font-semibold transition-colors',
-            done && 'border-brand-600 bg-brand-600 text-white', on && 'border-brand-600 bg-brand-50 text-brand-700 ring-4 ring-brand-100', !done && !on && 'border-slate-300 bg-white text-slate-400')}>
+            done && 'border-brand-600 bg-brand-600 text-white', on && 'border-brand-600 bg-brand-50 text-brand-700 ring-4 ring-brand-100', !done && !on && 'border-slate-300 bg-white text-slate-500')}>
             {done ? <Check size={16} strokeWidth={3} aria-hidden /> : s.icon ? <s.icon size={16} aria-hidden /> : i + 1}
           </span>
         )
         const Text = (
-          <span className={cn('min-w-0 text-left', !vertical && 'hidden sm:block')}>
-            <span className={cn('block text-sm font-semibold', on || done ? 'text-slate-900' : 'text-slate-500')}>{s.title}</span>
+          <span className={cn('min-w-0 text-left', !vertical && !on && cn('sr-only', wide))}>
+            <span className={cn('block text-sm font-semibold', !vertical && 'whitespace-nowrap', on || done ? 'text-slate-900' : 'text-slate-500')}>{s.title}</span>
             {s.description && <span className="block text-xs text-slate-500">{s.description}</span>}
           </span>
         )
@@ -93,7 +95,7 @@ export function RatingInput({ value, defaultValue = 0, onChange, max = 5, allowH
   }
   return (
     <div className={cn('inline-flex items-center gap-2', className)}>
-      <div ref={ref} role={readOnly ? 'img' : 'slider'} aria-label={label} aria-valuemin={0} aria-valuemax={max} aria-valuenow={v} aria-valuetext={`${v} out of ${max} stars`} aria-readonly={readOnly || undefined}
+      <div ref={ref} {...(readOnly ? { role: 'img', 'aria-label': `${label}: ${v} out of ${max} stars` } : { role: 'slider', 'aria-label': label, 'aria-valuemin': 0, 'aria-valuemax': max, 'aria-valuenow': v, 'aria-valuetext': `${v} out of ${max} stars` })}
         tabIndex={readOnly ? undefined : 0} onKeyDown={onKey} onMouseLeave={() => setHover(null)}
         className="inline-flex gap-0.5 rounded-md focus-visible:outline-2">
         {Array.from({ length: max }, (_, i) => {

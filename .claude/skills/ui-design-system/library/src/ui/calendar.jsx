@@ -128,7 +128,7 @@ export function FullCalendar({ events, onChange, defaultView = 'month', classNam
                   <div className="mt-1 flex flex-wrap gap-1 px-0.5 sm:hidden" aria-hidden>{list.slice(0, 4).map((e) => <span key={e.id} className={cn('h-1.5 w-1.5 rounded-full', EVENT_COLORS[e.color || 'brand'].dot)} />)}</div>
                   <div className="mt-1 hidden space-y-0.5 sm:block">
                     {list.slice(0, 3).map((e) => chip(e, true))}
-                    {list.length > 3 && <button type="button" onClick={(ev) => { ev.stopPropagation(); setCursor(d); setView('day') }} className="px-1.5 text-xs font-medium text-slate-500 hover:text-brand-600">+{list.length - 3} more</button>}
+                    {list.length > 3 && <button type="button" onClick={(ev) => { ev.stopPropagation(); setCursor(d); setView('day') }} className="min-h-6 rounded px-1.5 text-left text-xs font-medium text-slate-500 hover:text-brand-600">+{list.length - 3} more</button>}
                   </div>
                 </div>
               )

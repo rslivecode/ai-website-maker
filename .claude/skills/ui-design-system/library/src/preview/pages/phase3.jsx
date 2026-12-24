@@ -42,7 +42,7 @@ const OrgDemo = () => <OrgChart data={org} />
 
 function MapDemo() {
   const [sel, setSel] = useState('s1')
-  return <BlockFrame><div className="p-4"><LocationMap selected={sel} onSelect={(p) => setSel(p.id)} className="h-[26rem]" pins={stores} /></div></BlockFrame>
+  return <BlockFrame><div className="p-4"><LocationMap selected={sel} onSelect={(p) => setSel(p.id)} pins={stores} /></div></BlockFrame>
 }
 const LocatorDemo = () => <BlockFrame><div className="bg-slate-50 p-4"><StoreLocator /></div></BlockFrame>
 

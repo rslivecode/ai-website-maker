@@ -4,7 +4,7 @@ import { AlertCircle, RefreshCw, BarChart3, Table2 } from 'lucide-react'
 import { cn } from '../lib/cn.js'
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, EmptyState, Button } from './base.jsx'
 import { ToggleGroup } from './forms.jsx'
-import { CHART_COLORS, compact, money, moneyCompact } from '../lib/format.js'
+import { CHART_COLORS, LOCALE, compact, money, moneyCompact } from '../lib/format.js'
 
 const axis = { stroke: 'var(--chart-axis)', fontSize: 12, tickLine: false, axisLine: false }
 const grid = <CartesianGrid stroke="var(--chart-grid)" strokeDasharray="3 3" vertical={false} />
@@ -18,7 +18,7 @@ export function ChartTooltip({ active, payload, label, formatter }) {
       {payload.map((p) => (
         <p key={p.dataKey + p.name} className="flex items-center gap-2 text-slate-600">
           <span className="h-2 w-2 rounded-full" style={{ background: p.color || p.payload?.fill }} />{p.name ?? p.dataKey}
-          <span className="ml-auto pl-4 font-semibold tabular-nums text-slate-900">{formatter ? formatter(p.value, p.name) : p.value?.toLocaleString()}</span>
+          <span className="ml-auto pl-4 font-semibold tabular-nums text-slate-900">{formatter ? formatter(p.value, p.name) : p.value?.toLocaleString(LOCALE)}</span>
         </p>
       ))}
     </div>
@@ -86,30 +86,32 @@ export function ChartCard({ title, description, series, ranges, data, summary, s
 }
 
 const fmtK = (v) => compact(v)
+// Room on the right for the last x-axis label, which is centred under the last point.
+const margin = { left: 0, right: 20, top: 8 }
 const Chart = ({ children }) => <ResponsiveContainer width="100%" height="100%" minWidth={0}>{children}</ResponsiveContainer>
 
 /* ───── Individual charts (data in, JSX out) ───── */
-export function AreaChartView({ data, series, xKey = 'label', stacked, fmt = fmtK }) {
+export function AreaChartView({ data, series, xKey = 'label', stacked, fmt = fmtK, tipFmt }) {
   return (
-    <Chart><AreaChart data={data} margin={{ left: -8, right: 8, top: 8 }}>
+    <Chart><AreaChart data={data} margin={margin}>
       <defs>{series.map((s) => <linearGradient key={s.key} id={`g-${s.key}`} x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor={s.color} stopOpacity={0.35} /><stop offset="100%" stopColor={s.color} stopOpacity={0.02} /></linearGradient>)}</defs>
-      {grid}<XAxis dataKey={xKey} {...axis} minTickGap={28} /><YAxis {...axis} tickFormatter={fmt} width={48} />{tip()}
+      {grid}<XAxis dataKey={xKey} {...axis} minTickGap={28} /><YAxis {...axis} tickFormatter={fmt} width={48} />{tip(tipFmt)}
       {series.map((s) => <Area key={s.key} type="monotone" dataKey={s.key} name={s.label} stackId={stacked ? 's' : undefined} stroke={s.color} strokeWidth={2} fill={`url(#g-${s.key})`} />)}
     </AreaChart></Chart>
   )
 }
-export function BarChartView({ data, series, xKey = 'month', stacked, horizontal, fmt = fmtK }) {
+export function BarChartView({ data, series, xKey = 'month', stacked, horizontal, fmt = fmtK, tipFmt }) {
   return (
-    <Chart><BarChart data={data} layout={horizontal ? 'vertical' : 'horizontal'} margin={{ left: horizontal ? 8 : -8, right: 8, top: 8 }}>
-      {grid}{horizontal ? <><XAxis type="number" {...axis} tickFormatter={fmt} /><YAxis type="category" dataKey={xKey} {...axis} width={90} /></> : <><XAxis dataKey={xKey} {...axis} /><YAxis {...axis} tickFormatter={fmt} width={48} /></>}{tip()}
+    <Chart><BarChart data={data} layout={horizontal ? 'vertical' : 'horizontal'} margin={horizontal ? { ...margin, left: 8 } : margin}>
+      {grid}{horizontal ? <><XAxis type="number" {...axis} tickFormatter={fmt} /><YAxis type="category" dataKey={xKey} {...axis} width={104} /></> : <><XAxis dataKey={xKey} {...axis} minTickGap={12} /><YAxis {...axis} tickFormatter={fmt} width={48} /></>}{tip(tipFmt)}
       {series.map((s, i) => <Bar key={s.key} dataKey={s.key} name={s.label} fill={s.color} stackId={stacked ? 's' : undefined} radius={stacked ? (i === series.length - 1 ? [4, 4, 0, 0] : 0) : [4, 4, 0, 0]} maxBarSize={36} />)}
     </BarChart></Chart>
   )
 }
-export function LineChartView({ data, series, xKey = 'label', fmt = fmtK }) {
+export function LineChartView({ data, series, xKey = 'label', fmt = fmtK, tipFmt }) {
   return (
-    <Chart><LineChart data={data} margin={{ left: -8, right: 8, top: 8 }}>
-      {grid}<XAxis dataKey={xKey} {...axis} minTickGap={28} /><YAxis {...axis} tickFormatter={fmt} width={48} />{tip()}
+    <Chart><LineChart data={data} margin={margin}>
+      {grid}<XAxis dataKey={xKey} {...axis} minTickGap={28} /><YAxis {...axis} tickFormatter={fmt} width={48} />{tip(tipFmt)}
       {series.map((s) => <Line key={s.key} type="monotone" dataKey={s.key} name={s.label} stroke={s.color} strokeWidth={2.5} dot={false} activeDot={{ r: 5 }} />)}
     </LineChart></Chart>
   )
@@ -119,7 +121,7 @@ export function PieChartView({ data, donut, center }) {
     <div className="relative h-full w-full">
       <Chart><PieChart>
         {tip()}<Pie data={data} dataKey="value" nameKey="name" innerRadius={donut ? '58%' : 0} outerRadius="82%" paddingAngle={donut ? 3 : 1} stroke="var(--surface)" strokeWidth={2}>{data.map((d, i) => <Cell key={d.name} fill={CHART_COLORS[i % 6]} />)}</Pie>
-        <Legend verticalAlign="bottom" iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 12 }} formatter={(v) => <span style={{ color: 'var(--chart-text)' }}>{v}</span>} />
+        <Legend itemSorter={null} verticalAlign="bottom" iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 12 }} formatter={(v) => <span style={{ color: 'var(--chart-text)' }}>{v}</span>} />
       </PieChart></Chart>
       {donut && center && <div className="pointer-events-none absolute inset-x-0 top-[38%] text-center"><p className="text-2xl font-bold text-slate-900">{center.value}</p><p className="text-xs text-slate-500">{center.label}</p></div>}
     </div>
@@ -133,18 +135,25 @@ export function RadarChartView({ data, series }) {
 }
 export function RadialChartView({ data }) {
   return (
-    <Chart><RadialBarChart data={data} innerRadius="25%" outerRadius="95%" startAngle={90} endAngle={-270}><RadialBar dataKey="value" background={{ fill: 'var(--chart-track)' }} cornerRadius={8} />{tip((v) => `${v}%`)}<Legend iconType="circle" iconSize={8} verticalAlign="bottom" wrapperStyle={{ fontSize: 12 }} formatter={(_, e) => <span style={{ color: 'var(--chart-text)' }}>{e.payload.name}</span>} /></RadialBarChart></Chart>
+    <Chart><RadialBarChart data={data} cy="44%" innerRadius="25%" outerRadius="84%" startAngle={90} endAngle={-270}><PolarAngleAxis type="number" domain={[0, 100]} tick={false} /><RadialBar dataKey="value" background={{ fill: 'var(--chart-track)' }} cornerRadius={8} />{tip((v) => `${v}%`)}<Legend itemSorter={null} iconType="circle" iconSize={8} verticalAlign="bottom" wrapperStyle={{ fontSize: 12 }} formatter={(_, e) => <span style={{ color: 'var(--chart-text)' }}>{e.payload.name} · {e.payload.value}%</span>} /></RadialBarChart></Chart>
   )
 }
-export function ComposedChartView({ data, xKey = 'month' }) {
+export const FINANCE_SERIES = [
+  { key: 'revenue', label: 'Revenue', color: CHART_COLORS[0] },
+  { key: 'expenses', label: 'Expenses', color: 'var(--chart-muted)' },
+  { key: 'profit', label: 'Profit', color: CHART_COLORS[1], line: true },
+]
+/** Bars and lines on one axis; a series with `line: true` is drawn as a line. Pass the same series to ChartCard for a legend. */
+export function ComposedChartView({ data, series = FINANCE_SERIES, xKey = 'month', fmt = moneyCompact, tipFmt = money }) {
   return (
-    <Chart><ComposedChart data={data} margin={{ left: -8, right: 8, top: 8 }}>{grid}<XAxis dataKey={xKey} {...axis} /><YAxis {...axis} tickFormatter={fmtK} width={48} />{tip((v) => money(v))}
-      <Bar dataKey="revenue" name="Revenue" fill={CHART_COLORS[0]} radius={[4, 4, 0, 0]} maxBarSize={30} /><Bar dataKey="expenses" name="Expenses" fill={CHART_COLORS[0]} fillOpacity={0.3} radius={[4, 4, 0, 0]} maxBarSize={30} /><Line type="monotone" dataKey="profit" name="Profit" stroke={CHART_COLORS[1]} strokeWidth={2.5} dot={{ r: 3 }} /></ComposedChart></Chart>
+    <Chart><ComposedChart data={data} margin={margin}>{grid}<XAxis dataKey={xKey} {...axis} minTickGap={12} /><YAxis {...axis} tickFormatter={fmt} width={52} />{tip(tipFmt)}
+      {series.filter((s) => !s.line).map((s) => <Bar key={s.key} dataKey={s.key} name={s.label} fill={s.color} radius={[4, 4, 0, 0]} maxBarSize={30} />)}
+      {series.filter((s) => s.line).map((s) => <Line key={s.key} type="monotone" dataKey={s.key} name={s.label} stroke={s.color} strokeWidth={2.5} dot={{ r: 3 }} />)}</ComposedChart></Chart>
   )
 }
 export function ScatterChartView({ data }) {
   return (
-    <Chart><ScatterChart margin={{ left: -8, right: 12, top: 8 }}><CartesianGrid stroke="var(--chart-grid)" strokeDasharray="3 3" /><XAxis type="number" dataKey="spend" name="Ad spend" {...axis} tickFormatter={moneyCompact} /><YAxis type="number" dataKey="conversions" name="Conversions" {...axis} width={48} /><ZAxis dataKey="size" range={[40, 180]} />
+    <Chart><ScatterChart margin={margin}><CartesianGrid stroke="var(--chart-grid)" strokeDasharray="3 3" /><XAxis type="number" dataKey="spend" name="Ad spend" {...axis} tickFormatter={moneyCompact} /><YAxis type="number" dataKey="conversions" name="Conversions" domain={[0, 'auto']} {...axis} width={48} /><ZAxis dataKey="size" range={[40, 180]} />
       <RTooltip cursor={{ strokeDasharray: '3 3' }} content={<ChartTooltip />} /><Scatter data={data} name="Campaigns" fill={CHART_COLORS[0]} fillOpacity={0.65} /></ScatterChart></Chart>
   )
 }
@@ -174,16 +183,16 @@ export function Heatmap({ data, hours = ['8a', '9a', '10a', '11a', '12p', '1p', 
   return (
     <div>
       <div className="overflow-x-auto scroll-thin"><div className="min-w-[30rem]">
-        <div className="mb-1 grid grid-cols-[2.5rem_repeat(12,minmax(0,1fr))] gap-1 text-[11px] text-slate-400"><span />{hours.map((h) => <span key={h} className="text-center">{h}</span>)}</div>
+        <div className="mb-1 grid grid-cols-[2.5rem_repeat(12,minmax(0,1fr))] gap-1 text-xs text-slate-500"><span />{hours.map((h) => <span key={h} className="text-center">{h}</span>)}</div>
         {data.map((row) => (
           <div key={row.day} className="mb-1 grid grid-cols-[2.5rem_repeat(12,minmax(0,1fr))] gap-1">
             <span className="flex items-center text-xs text-slate-500">{row.day}</span>
-            {row.hours.map((v, i) => <button key={i} type="button" aria-label={`${row.day} ${hours[i]}: ${v} sessions`} onMouseEnter={() => setHover({ d: row.day, h: hours[i], v })} onFocus={() => setHover({ d: row.day, h: hours[i], v })} onMouseLeave={() => setHover(null)} onBlur={() => setHover(null)} className="aspect-square min-h-6 rounded transition-transform hover:scale-110 focus-visible:scale-110" style={{ background: shade(v) }} />)}
+            {row.hours.map((v, i) => <button key={i} type="button" aria-label={`${row.day} ${hours[i]}: ${v} sessions`} onMouseEnter={() => setHover({ d: row.day, h: hours[i], v })} onFocus={() => setHover({ d: row.day, h: hours[i], v })} onMouseLeave={() => setHover(null)} onBlur={() => setHover(null)} className="h-8 rounded transition-transform hover:scale-110 focus-visible:scale-110" style={{ background: shade(v) }} />)}
           </div>
         ))}
       </div></div>
       <div className="mt-3 flex items-center justify-between text-xs text-slate-500">
-        <span aria-live="polite" className="h-5 font-medium text-slate-700">{hover ? `${hover.d} ${hover.h} — ${hover.v} sessions` : 'Hover a cell for details'}</span>
+        <span aria-live="polite" className="h-5 font-medium text-slate-700">{hover ? `${hover.d} ${hover.h} — ${hover.v} sessions` : 'Hover or focus a cell for details'}</span>
         <span className="flex items-center gap-2">Less{[0.1, 0.35, 0.6, 0.85, 1].map((t) => <span key={t} className="h-3 w-3 rounded-sm" style={{ background: `color-mix(in oklab, var(--color-brand-600) ${Math.round((0.08 + t * 0.92) * 100)}%, transparent)` }} />)}More</span>
       </div>
     </div>

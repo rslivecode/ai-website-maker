@@ -2,21 +2,16 @@ import { useState, useMemo, useRef } from 'react'
 import { Minus, Plus, CheckCircle2, Smartphone, Wifi, Users, Leaf, Flame, Printer, CreditCard, Banknote, Utensils, Check } from 'lucide-react'
 import { cn } from '../lib/cn.js'
 import { Button, Badge, Avatar, Placeholder, Separator, Tooltip } from '../ui/base.jsx'
-import { Field, Input, Textarea, DropSelect, SearchInput, Checkbox, DatePicker } from '../ui/forms.jsx'
+import { Field, Input, Textarea, DropSelect, SearchInput, Checkbox, DatePicker, QuantityStepper, ChipGroup } from '../ui/forms.jsx'
 import { fromIso, isoDate } from '../lib/date.js'
 import { Stepper } from '../ui/flow.jsx'
 import { useToast } from '../ui/overlays.jsx'
-import { money, LOCALE } from '../lib/format.js'
+import { money, moneyFixed, LOCALE } from '../lib/format.js'
 import { printElement } from './documents.jsx'
 import { radioKeys, radioTabIndex } from '../lib/hooks.js'
 
-const Qty = ({ q, set, name }) => (
-  <div className="inline-flex items-center overflow-hidden rounded-md border border-slate-300">
-    <button type="button" aria-label={`Decrease ${name}`} onClick={() => set(q - 1)} className="flex h-7 w-7 items-center justify-center hover:bg-slate-100"><Minus size={14} /></button>
-    <span className="w-7 text-center text-sm tabular-nums" aria-live="polite">{q}</span>
-    <button type="button" aria-label={`Increase ${name}`} onClick={() => set(q + 1)} className="flex h-7 w-7 items-center justify-center hover:bg-slate-100"><Plus size={14} /></button>
-  </div>
-)
+// min 0: the last click on − removes the line.
+const Qty = ({ q, set, name }) => <QuantityStepper size="sm" min={0} value={q} onChange={set} label={name} />
 const useCart = () => {
   const [cart, setCart] = useState({})
   const set = (id, n) => setCart((c) => { const x = { ...c }; if (n <= 0) delete x[id]; else x[id] = n; return x })
@@ -39,18 +34,18 @@ export function POSScreen() {
   const lines = Object.entries(cart).map(([id, n]) => ({ ...posItems.find((p) => p.id === id), n }))
   const sub = lines.reduce((s, l) => s + l.price * l.n, 0); const dAmt = sub * disc / 100; const tax = (sub - dAmt) * 0.08; const total = sub - dAmt + tax
   const paid = pay === 'cash' ? Number(tendered) || 0 : total; const change = Math.max(0, paid - total); const ok = lines.length > 0 && paid >= total - 0.001
-  const charge = () => { toast({ title: 'Payment received', description: `${money(total)} via ${pay}${pay === 'cash' ? ` · change ${money(change)}` : ''}`, variant: 'success' }); clear(); setTendered(''); setDisc(0) }
+  const charge = () => { toast({ title: 'Payment received', description: `${moneyFixed(total)} via ${pay}${pay === 'cash' ? ` · change ${moneyFixed(change)}` : ''}`, variant: 'success' }); clear(); setTendered(''); setDisc(0) }
   return (
-    <div className="grid gap-4 lg:grid-cols-[1fr_22rem]">
+    <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
       <section aria-label="Products" className="min-w-0">
         <div className="mb-3 flex flex-wrap items-center gap-2">
-          <SearchInput value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search items or scan barcode…" className="w-full min-w-0 sm:w-auto sm:flex-1" aria-label="Search items" />
-          <div role="group" aria-label="Category" className="flex gap-1 overflow-x-auto">{['All', 'Drinks', 'Bakery', 'Food'].map((c) => <button key={c} type="button" aria-pressed={cat === c} onClick={() => setCat(c)} className={cn('h-9 shrink-0 rounded-md px-3 text-sm font-medium', cat === c ? 'bg-brand-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200')}>{c}</button>)}</div>
+          <SearchInput value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search items…" className="w-full min-w-0 sm:w-auto sm:min-w-44 sm:flex-1" aria-label="Search items or scan a barcode" />
+          <ChipGroup items={['All', 'Drinks', 'Bakery', 'Food']} value={cat} onChange={setCat} />
         </div>
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
-          {list.map((p, i) => (
-            <li key={p.id}><button type="button" onClick={() => add(p.id)} aria-label={`Add ${p.name}, ${money(p.price)}`} className="w-full overflow-hidden rounded-xl border border-slate-200 bg-white text-left transition hover:border-brand-600 hover:shadow-md">
-              <Placeholder i={i} className="h-20" text={p.name[0]} /><div className="p-2.5"><p className="truncate text-sm font-medium">{p.name}</p><p className="text-sm font-semibold text-brand-700">{money(p.price)}</p></div></button></li>
+          {list.map((p) => (
+            <li key={p.id}><button type="button" onClick={() => add(p.id)} aria-label={`Add ${p.name}, ${moneyFixed(p.price)}`} className="flex h-full w-full flex-col overflow-hidden rounded-xl border border-slate-200 bg-white text-left transition hover:border-brand-600 hover:shadow-md">
+              <Placeholder i={posItems.indexOf(p)} className="h-20 shrink-0" text={p.name[0]} /><div className="flex w-full flex-1 flex-col justify-between gap-1 p-2.5"><p className="text-sm font-medium leading-snug">{p.name}</p><p className="text-sm font-semibold text-brand-700">{moneyFixed(p.price)}</p></div></button></li>
           ))}
           {!list.length && <li className="col-span-full py-10 text-center text-sm text-slate-500">No items match.</li>}
         </ul>
@@ -59,18 +54,18 @@ export function POSScreen() {
         <div className="flex items-center justify-between border-b border-slate-200 p-3"><h3 className="font-semibold">Order #A-10483</h3>{lines.length > 0 && <Button variant="ghost" size="sm" onClick={clear}>Clear</Button>}</div>
         <ul className="scroll-thin min-h-[8rem] flex-1 divide-y divide-slate-100 overflow-auto">
           {!lines.length && <li className="p-6 text-center text-sm text-slate-500">Tap an item to add it.</li>}
-          {lines.map((l) => <li key={l.id} className="flex items-center gap-2 p-3"><div className="min-w-0 flex-1"><p className="truncate text-sm font-medium">{l.name}</p><p className="text-xs text-slate-500">{money(l.price)} each</p></div><Qty q={l.n} set={(n) => set(l.id, n)} name={l.name} /><span className="w-14 text-right text-sm font-medium tabular-nums">{money(l.price * l.n)}</span></li>)}
+          {lines.map((l) => <li key={l.id} className="flex items-center gap-2 p-3"><div className="min-w-0 flex-1"><p className="truncate text-sm font-medium">{l.name}</p><p className="text-xs text-slate-500">{moneyFixed(l.price)} each</p></div><Qty q={l.n} set={(n) => set(l.id, n)} name={l.name} /><span className="w-14 text-right text-sm font-medium tabular-nums">{moneyFixed(l.price * l.n)}</span></li>)}
         </ul>
         <div className="space-y-2 border-t border-slate-200 p-3 text-sm">
-          <div className="flex items-center justify-between"><span className="text-slate-600">Discount</span><div className="flex gap-1" role="group" aria-label="Discount">{[0, 5, 10, 20].map((d) => <button key={d} type="button" aria-pressed={disc === d} onClick={() => setDisc(d)} className={cn('h-7 rounded-md px-2 text-xs font-medium', disc === d ? 'bg-brand-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200')}>{d}%</button>)}</div></div>
-          <div className="flex justify-between"><span className="text-slate-600">Subtotal</span><span className="tabular-nums">{money(sub)}</span></div>
-          {disc > 0 && <div className="flex justify-between"><span className="text-slate-600">Discount ({disc}%)</span><span className="tabular-nums text-success-700">−{money(dAmt)}</span></div>}
-          <div className="flex justify-between"><span className="text-slate-600">Tax (8%)</span><span className="tabular-nums">{money(tax)}</span></div>
-          <div className="flex justify-between text-lg font-bold"><span>Total</span><span className="tabular-nums">{money(total)}</span></div>
+          <div className="flex items-center justify-between"><span className="text-slate-600">Discount</span><div className="flex gap-1" role="group" aria-label="Discount">{[0, 5, 10, 20].map((d) => <button key={d} type="button" aria-pressed={disc === d} onClick={() => setDisc(d)} className={cn('h-8 min-w-10 rounded-md px-2 text-xs font-medium', disc === d ? 'bg-brand-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200')}>{d}%</button>)}</div></div>
+          <div className="flex justify-between"><span className="text-slate-600">Subtotal</span><span className="tabular-nums">{moneyFixed(sub)}</span></div>
+          {disc > 0 && <div className="flex justify-between"><span className="text-slate-600">Discount ({disc}%)</span><span className="tabular-nums text-success-700">−{moneyFixed(dAmt)}</span></div>}
+          <div className="flex justify-between"><span className="text-slate-600">Tax (8%)</span><span className="tabular-nums">{moneyFixed(tax)}</span></div>
+          <div className="flex justify-between text-lg font-bold"><span>Total</span><span className="tabular-nums">{moneyFixed(total)}</span></div>
           <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Payment method" onKeyDown={radioKeys}>{[['cash', 'Cash', Banknote], ['card', 'Card', CreditCard]].map(([v, l, I], i, all) => <button key={v} type="button" role="radio" aria-checked={pay === v} tabIndex={radioTabIndex(i, all.findIndex(([x]) => x === pay))} onClick={() => setPay(v)} className={cn('flex h-10 items-center justify-center gap-2 rounded-md border text-sm font-medium', pay === v ? 'border-brand-600 bg-brand-50 text-brand-700' : 'border-slate-300 hover:bg-slate-50')}><I size={16} aria-hidden />{l}</button>)}</div>
           {pay === 'cash' && <div className="flex items-center gap-2"><Input aria-label="Cash tendered" inputMode="decimal" placeholder="Cash received" value={tendered} onChange={(e) => setTendered(e.target.value.replace(/[^\d.]/g, ''))} /><Button variant="outline" size="sm" onClick={() => setTendered(String(Math.ceil(total)))}>Exact</Button></div>}
-          {pay === 'cash' && tendered && <p className={cn('text-xs', paid >= total ? 'text-success-700' : 'text-danger-600')} role="status">{paid >= total ? `Change due: ${money(change)}` : `Short by ${money(total - paid)}`}</p>}
-          <Button className="w-full" size="lg" disabled={!ok} onClick={charge}>Charge {money(total)}</Button>
+          {pay === 'cash' && tendered && <p className={cn('text-xs', paid >= total ? 'text-success-700' : 'text-danger-600')} role="status">{paid >= total ? `Change due: ${moneyFixed(change)}` : `Short by ${moneyFixed(total - paid)}`}</p>}
+          <Button className="w-full" size="lg" disabled={!ok} onClick={charge}>Charge {moneyFixed(total)}</Button>
         </div>
       </aside>
     </div>
@@ -95,18 +90,18 @@ export function RestaurantMenu() {
   const lines = Object.entries(cart).map(([id, n]) => ({ ...dishes.find((d) => d.id === id), n })); const total = lines.reduce((s, l) => s + l.price * l.n, 0); const count = lines.reduce((s, l) => s + l.n, 0)
   const shown = dishes.filter((d) => d.cat === cat && (!veg || d.veg))
   return (
-    <div className="grid gap-5 lg:grid-cols-[1fr_20rem]">
-      <div>
+    <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]">
+      <div className="min-w-0">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div role="group" aria-label="Menu categories" className="flex gap-1 overflow-x-auto">{cats.map((c) => <button key={c} type="button" aria-pressed={cat === c} onClick={() => setCat(c)} className={cn('h-9 shrink-0 rounded-full px-4 text-sm font-medium', cat === c ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200')}>{c}</button>)}</div>
+          <ChipGroup label="Menu categories" items={cats} value={cat} onChange={setCat} />
           <Checkbox label="Vegetarian only" checked={veg} onChange={setVeg} />
         </div>
         <ul className="mt-4 space-y-3">
           {shown.map((d, i) => (
             <li key={d.id} className="flex gap-3 rounded-xl border border-slate-200 bg-white p-3">
               <Placeholder i={i + 2} className="h-20 w-20 shrink-0 rounded-lg" text={d.name[0]} />
-              <div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-2"><h4 className="font-semibold">{d.name}</h4>{d.veg && <Badge variant="success"><Leaf size={12} aria-hidden />Veg</Badge>}{d.hot && <Badge variant="danger"><Flame size={12} aria-hidden />Spicy</Badge>}</div><p className="mt-0.5 text-sm text-slate-600">{d.desc}</p><p className="mt-1 font-semibold">{money(d.price)}</p></div>
-              <div className="self-end">{cart[d.id] ? <Qty q={cart[d.id]} set={(n) => set(d.id, n)} name={d.name} /> : <Button size="sm" variant="outline" leftIcon={Plus} onClick={() => set(d.id, 1)} aria-label={`Add ${d.name}`}>Add</Button>}</div>
+              <div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-2"><h3 className="font-semibold">{d.name}</h3>{d.veg && <Badge variant="success"><Leaf size={12} aria-hidden />Veg</Badge>}{d.hot && <Badge variant="danger"><Flame size={12} aria-hidden />Spicy</Badge>}</div><p className="mt-0.5 text-sm text-slate-600">{d.desc}</p>
+                <div className="mt-2 flex items-center justify-between gap-3"><p className="font-semibold">{money(d.price)}</p>{cart[d.id] ? <Qty q={cart[d.id]} set={(n) => set(d.id, n)} name={d.name} /> : <Button size="sm" variant="outline" leftIcon={Plus} onClick={() => set(d.id, 1)} aria-label={`Add ${d.name}`}>Add</Button>}</div></div>
             </li>
           ))}
           {!shown.length && <li className="py-8 text-center text-sm text-slate-500">No vegetarian options in this category.</li>}
@@ -170,9 +165,9 @@ export function AttendanceSheet() {
       <div className="grid grid-cols-2 gap-px border-b border-slate-200 bg-slate-200 sm:grid-cols-4">{[['Present', counts.P, 'text-success-700'], ['Late', counts.L, 'text-warning-700'], ['Absent', counts.A, 'text-danger-700'], ['Attendance', pct + '%', 'text-slate-900']].map(([l, n, c]) => <div key={l} className="bg-white p-3 text-center"><p className={cn('text-xl font-bold tabular-nums', c)}>{n}</p><p className="text-xs text-slate-500">{l}</p></div>)}</div>
       <ul className="divide-y divide-slate-100">
         {rows.map((s) => (
-          <li key={s.id} className="flex flex-wrap items-center gap-3 px-4 py-2.5">
-            <span className="w-6 text-sm tabular-nums text-slate-500">{s.roll}</span><Avatar name={s.name} size="sm" /><span className="min-w-0 flex-1 truncate text-sm font-medium">{s.name}</span>
-            <div role="radiogroup" aria-label={`Attendance for ${s.name}`} onKeyDown={radioKeys} className="flex gap-1">{Object.entries(ST).map(([k, [l, on]], i, all) => <Tooltip key={k} content={l}><button type="button" role="radio" aria-checked={mark[s.id] === k} tabIndex={radioTabIndex(i, all.findIndex(([x]) => x === mark[s.id]))} aria-label={l} onClick={() => set(s.id, k)} className={cn('h-8 w-9 rounded-md border text-xs font-semibold', mark[s.id] === k ? on : 'border-slate-300 text-slate-600 hover:bg-slate-100')}>{k}</button></Tooltip>)}</div>
+          <li key={s.id} className="flex items-center gap-3 px-4 py-2.5">
+            <span className="w-6 text-sm tabular-nums text-slate-500">{s.roll}</span><span className="hidden sm:block"><Avatar name={s.name} size="sm" /></span><span className="min-w-0 flex-1 break-words text-sm font-medium">{s.name}</span>
+            <div role="radiogroup" aria-label={`Attendance for ${s.name}`} onKeyDown={radioKeys} className="flex gap-1">{Object.entries(ST).map(([k, [l, on]], i, all) => <Tooltip key={k} content={l}><button type="button" role="radio" aria-checked={mark[s.id] === k} tabIndex={radioTabIndex(i, all.findIndex(([x]) => x === mark[s.id]))} aria-label={l} onClick={() => set(s.id, k)} className={cn('h-9 w-10 rounded-md border text-xs font-semibold', mark[s.id] === k ? on : 'border-slate-300 text-slate-600 hover:bg-slate-100')}>{k}</button></Tooltip>)}</div>
           </li>
         ))}
         {!rows.length && <li className="p-6 text-center text-sm text-slate-500">No students match.</li>}
@@ -196,11 +191,11 @@ export function ClassRoutine() {
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 p-4"><div><h3 className="font-semibold">Class 8-B · Weekly routine</h3><p className="text-sm text-slate-500">Term 2 · Room 204</p></div><Button variant="outline" size="sm" className="no-print" leftIcon={Printer} onClick={() => printElement(ref.current)}>Print</Button></div>
       <div className="overflow-x-auto"><table className="w-full min-w-[40rem] border-collapse text-sm">
         <caption className="sr-only">Weekly class routine</caption>
-        <thead><tr className="bg-slate-100"><th scope="col" className="w-28 border-b border-slate-200 p-3 text-left text-xs font-semibold text-slate-500">Period</th>{days.map((d, i) => <th key={d} scope="col" className={cn('border-b border-l border-slate-200 p-3 text-center font-semibold', i === todayIdx && 'bg-brand-50 text-brand-700')}>{d}{i === todayIdx && <span className="ml-1 text-[10px] font-medium uppercase">today</span>}</th>)}</tr></thead>
+        <thead><tr className="bg-slate-100"><th scope="col" className="w-28 border-b border-slate-200 p-3 text-left text-xs font-semibold text-slate-500">Period</th>{days.map((d, i) => <th key={d} scope="col" className={cn('border-b border-l border-slate-200 p-3 text-center font-semibold', i === todayIdx && 'bg-brand-50 text-brand-700')}>{d}{i === todayIdx && <span className="ml-1 text-xs font-medium">(today)</span>}</th>)}</tr></thead>
         <tbody>{times.map((t, r) => t === null
           ? <tr key="b"><th scope="row" className="border-b border-slate-200 bg-slate-50 p-2 text-left text-xs font-medium text-slate-500">10:45 – 11:15</th><td colSpan={5} className="border-b border-l border-slate-200 bg-slate-50 p-2 text-center text-xs font-medium uppercase tracking-widest text-slate-500">Break</td></tr>
           : (() => { const idx = r > 3 ? r - 1 : r; return <tr key={r}><th scope="row" className="border-b border-slate-200 p-3 text-left text-xs font-medium text-slate-600"><span className="block">Period {idx + 1}</span><span className="font-normal text-slate-500">{t}</span></th>
-            {days.map((d, c) => { const s = grid[d][idx]; const on = sel && sel.d === d && sel.idx === idx; return <td key={d} className={cn('border-b border-l border-slate-200 p-1.5', c === todayIdx && 'bg-brand-50/40')}><button type="button" aria-pressed={!!on} onClick={() => setSel(on ? null : { d, idx, s, t })} className={cn('block w-full rounded-md border-l-[3px] px-2 py-2 text-left font-medium transition', tone[subj[s]], on && 'ring-2 ring-slate-900')}>{s}<span className="block text-xs font-normal opacity-75">{teachers[s]}</span></button></td> })}</tr> })())}</tbody>
+            {days.map((d, c) => { const s = grid[d][idx]; const on = sel && sel.d === d && sel.idx === idx; return <td key={d} className={cn('border-b border-l border-slate-200 p-1.5', c === todayIdx && 'bg-brand-50/40')}><button type="button" aria-pressed={!!on} onClick={() => setSel(on ? null : { d, idx, s, t })} className={cn('block w-full rounded-md border-l-[3px] px-2 py-2 text-left font-medium transition', tone[subj[s]], on && 'ring-2 ring-slate-900')}>{s}<span className="block text-xs font-normal">{teachers[s]}</span></button></td> })}</tr> })())}</tbody>
       </table></div>
       <p className="border-t border-slate-200 p-3 text-sm text-slate-600" role="status">{sel ? <><strong>{sel.s}</strong> with {teachers[sel.s]} · {sel.d}, {sel.t}</> : 'Select a class to see details.'}</p>
     </div>

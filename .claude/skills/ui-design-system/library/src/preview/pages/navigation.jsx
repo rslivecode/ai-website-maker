@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { Stage, Row, Grid, BlockFrame } from '../kit.jsx'
+import { Stage, Row, Grid, BlockFrame, PageSkeleton } from '../kit.jsx'
 import { Button, Avatar, Kbd } from '../../ui/base.jsx'
 import { Breadcrumb, Tabs, Pagination, Menubar, NavigationMenu, Navbar, Sidebar, CommandMenu, Resizable, A } from '../../ui/nav.jsx'
 import { DropdownMenu, ContextMenu, useToast } from '../../ui/overlays.jsx'
@@ -9,8 +9,8 @@ const Logo = () => <span className="flex items-center gap-2 text-lg font-bold te
 function BreadcrumbDemo() {
   return (
     <Stage><div className="space-y-5">
-      <Breadcrumb items={[{ label: 'Home', icon: Home }, { label: 'Projects' }, { label: 'Website redesign' }]} />
-      <Breadcrumb separator="slash" items={[{ label: 'Dashboard' }, { label: 'Settings' }, { label: 'Billing' }, { label: 'Invoices' }, { label: 'INV-2041' }]} collapse />
+      <Breadcrumb label="Breadcrumb with chevrons" items={[{ label: 'Home', icon: Home }, { label: 'Projects' }, { label: 'Website redesign' }]} />
+      <Breadcrumb label="Breadcrumb with slashes" separator="slash" items={[{ label: 'Dashboard' }, { label: 'Settings' }, { label: 'Billing' }, { label: 'Invoices' }, { label: 'INV-2041' }]} collapse />
     </div></Stage>
   )
 }
@@ -19,10 +19,10 @@ function TabsDemo() {
     <Grid cols="lg:grid-cols-1">
       <Stage label="Underline"><Tabs tabs={[{ value: 'overview', label: 'Overview', icon: LayoutDashboard }, { value: 'analytics', label: 'Analytics', icon: BarChart3 }, { value: 'reports', label: 'Reports', count: 4 }, { value: 'disabled', label: 'Disabled', disabled: true }]}>
         {(v) => <p className="text-sm text-slate-600">Content for the <strong>{v}</strong> tab. Use ← → Home End to move between tabs.</p>}</Tabs></Stage>
-      <Row className="items-start gap-6">
-        <Stage label="Pills" className="flex-1"><Tabs variant="pills" tabs={[{ value: 'a', label: 'Account' }, { value: 'b', label: 'Password' }, { value: 'c', label: 'Team' }]}>{(v) => <p className="text-sm text-slate-600">{v === 'a' ? 'Update your account details.' : v === 'b' ? 'Change your password.' : 'Manage team members.'}</p>}</Tabs></Stage>
-        <Stage label="Boxed" className="flex-1"><Tabs variant="boxed" tabs={[{ value: 'm', label: 'Monthly' }, { value: 'y', label: 'Yearly' }]}>{(v) => <p className="text-sm text-slate-600">{v === 'm' ? 'Billed every month.' : 'Billed once a year — save 17%.'}</p>}</Tabs></Stage>
-      </Row>
+      <Grid cols="md:grid-cols-2">
+        <Stage label="Pills"><Tabs variant="pills" tabs={[{ value: 'a', label: 'Account' }, { value: 'b', label: 'Password' }, { value: 'c', label: 'Team' }]}>{(v) => <p className="text-sm text-slate-600">{v === 'a' ? 'Update your account details.' : v === 'b' ? 'Change your password.' : 'Manage team members.'}</p>}</Tabs></Stage>
+        <Stage label="Boxed"><Tabs variant="boxed" tabs={[{ value: 'm', label: 'Monthly' }, { value: 'y', label: 'Yearly' }]}>{(v) => <p className="text-sm text-slate-600">{v === 'm' ? 'Billed every month.' : 'Billed once a year — save 17%.'}</p>}</Tabs></Stage>
+      </Grid>
     </Grid>
   )
 }
@@ -35,14 +35,14 @@ function DropdownDemo() {
   const [show, setShow] = useState(true)
   const t = (m) => () => toast({ variant: 'info', title: m })
   return (
-    <Row className="items-start gap-4">
-      <Stage label="Dropdown menu" className="flex-1"><Row>
+    <Grid cols="md:grid-cols-2">
+      <Stage label="Dropdown menu"><Row>
         <DropdownMenu trigger={<Button variant="outline" rightIcon={ChevronDown}>Options</Button>} items={[{ heading: true, label: 'Actions' }, { label: 'Edit', icon: Pencil, shortcut: '⌘E', onSelect: t('Edit') }, { label: 'Duplicate', icon: Copy, shortcut: '⌘D', onSelect: t('Duplicate') }, { label: 'Share', icon: Share2, onSelect: t('Share') }, { separator: true }, { label: 'Show sidebar', checked: show, onSelect: () => setShow(!show) }, { separator: true }, { label: 'Delete', icon: Trash2, destructive: true, onSelect: t('Delete') }, { label: 'Archive (unavailable)', disabled: true }]} />
         <DropdownMenu align="end" trigger={<button type="button" aria-label="Account menu" className="rounded-full"><Avatar name="Amelia Hart" status="online" /></button>} items={[{ label: 'Profile', icon: User }, { label: 'Billing', icon: CreditCard }, { label: 'Settings', icon: Settings }, { separator: true }, { label: 'Sign out', icon: LogOut }]} />
       </Row></Stage>
-      <Stage label="Context menu (right-click / long-press)" className="flex-1"><ContextMenu items={[{ label: 'Open', icon: Folder }, { label: 'Rename', icon: Pencil, shortcut: 'F2' }, { label: 'Copy link', icon: Copy }, { label: 'Download', icon: Download }, { separator: true }, { label: 'Delete', icon: Trash2, destructive: true }]}>
+      <Stage label="Context menu (right-click / long-press)"><ContextMenu items={[{ label: 'Open', icon: Folder }, { label: 'Rename', icon: Pencil, shortcut: 'F2' }, { label: 'Copy link', icon: Copy }, { label: 'Download', icon: Download }, { separator: true }, { label: 'Delete', icon: Trash2, destructive: true }]}>
         <div className="flex h-32 items-center justify-center rounded-lg border-2 border-dashed border-slate-300 text-sm text-slate-500">Right-click anywhere in this area</div></ContextMenu></Stage>
-    </Row>
+    </Grid>
   )
 }
 function CommandDemo() {
@@ -74,7 +74,7 @@ export const sections = [
   { id: 'breadcrumb', title: 'Breadcrumb', description: 'Shows page location; collapses long paths.', keywords: 'path trail', render: BreadcrumbDemo },
   {
     id: 'navigation-menu', title: 'Navigation Menu', description: 'Desktop navigation with rich hover/click panels. Escape closes.', keywords: 'mega menu header',
-    render: () => <Stage className="min-h-[22rem]"><NavigationMenu wrap items={[{ label: 'Products', panel: megaPanel }, { label: 'Solutions', panel: <div className="w-64"><A className="block rounded-lg p-3 text-sm hover:bg-slate-50">For startups</A><A className="block rounded-lg p-3 text-sm hover:bg-slate-50">For enterprise</A><A className="block rounded-lg p-3 text-sm hover:bg-slate-50">For agencies</A></div> }, { label: 'Pricing' }, { label: 'Resources', panel: <div className="w-64"><A className="block rounded-lg p-3 text-sm hover:bg-slate-50">Blog</A><A className="block rounded-lg p-3 text-sm hover:bg-slate-50">Changelog</A><A className="block rounded-lg p-3 text-sm hover:bg-slate-50">Community</A></div> }]} /></Stage>,
+    render: () => <BlockFrame><div className="border-b border-slate-200 bg-white p-3"><NavigationMenu wrap items={[{ label: 'Products', panel: megaPanel }, { label: 'Solutions', panel: <div className="w-64"><A className="block rounded-lg p-3 text-sm hover:bg-slate-50">For startups</A><A className="block rounded-lg p-3 text-sm hover:bg-slate-50">For enterprise</A><A className="block rounded-lg p-3 text-sm hover:bg-slate-50">For agencies</A></div> }, { label: 'Pricing' }, { label: 'Resources', panel: <div className="w-64"><A className="block rounded-lg p-3 text-sm hover:bg-slate-50">Blog</A><A className="block rounded-lg p-3 text-sm hover:bg-slate-50">Changelog</A><A className="block rounded-lg p-3 text-sm hover:bg-slate-50">Community</A></div> }]} /></div><PageSkeleton /></BlockFrame>,
   },
   {
     id: 'navbar', title: 'Navbar', description: 'Responsive top bar. Collapses into a menu on screens below 768px.', keywords: 'header top bar',
@@ -83,18 +83,18 @@ export const sections = [
   {
     id: 'sidebar', title: 'Sidebar', description: 'Collapsible app navigation with sections, badges and a user footer.', keywords: 'side nav drawer',
     render: () => (
-      <BlockFrame><div className="flex h-[28rem]"><Sidebar className="h-full" brand={<Logo />} sections={[
+      <BlockFrame><div className="flex h-[32rem]"><Sidebar className="h-full" brand={<Logo />} sections={[
         { title: 'Main', items: [{ label: 'Dashboard', icon: LayoutDashboard }, { label: 'Inbox', icon: Inbox, badge: 4 }, { label: 'Customers', icon: Users }, { label: 'Analytics', icon: BarChart3 }] },
         { title: 'Workspace', items: [{ label: 'Billing', icon: CreditCard }, { label: 'Settings', icon: Settings }] }]}
-        footer={(c) => <div className="flex items-center gap-3"><Avatar name="Amelia Hart" size="sm" />{!c && <div className="min-w-0 text-sm"><p className="truncate font-medium">Amelia Hart</p><p className="truncate text-xs text-slate-500">amelia@acme.io</p></div>}</div>} /><div className="hidden flex-1 bg-slate-50 p-6 sm:block"><div className="mb-4 h-5 w-40 rounded bg-slate-200" /><div className="grid grid-cols-3 gap-3">{[0, 1, 2].map((i) => <div key={i} className="h-20 rounded-lg bg-white shadow-xs" />)}</div><div className="mt-4 h-40 rounded-lg bg-white shadow-xs" /></div></div></BlockFrame>
+        footer={(c) => <div className="flex items-center gap-3"><Avatar name="Amelia Hart" size="sm" />{!c && <div className="min-w-0 text-sm"><p className="truncate font-medium">Amelia Hart</p><p className="truncate text-xs text-slate-500">amelia@acme.io</p></div>}</div>} /><PageSkeleton className="hidden flex-1 sm:block" /></div></BlockFrame>
     ),
   },
   {
     id: 'menubar', title: 'Menubar', description: 'Desktop-style application menu with keyboard traversal (← → ↑ ↓).', keywords: 'file edit view',
-    render: () => <Stage className="min-h-[18rem]"><Menubar menus={[
+    render: () => <BlockFrame><div className="border-b border-slate-200 bg-white p-3"><Menubar menus={[
       { label: 'File', items: [{ label: 'New file', icon: FileText, shortcut: '⌘N' }, { label: 'Open…', icon: Folder, shortcut: '⌘O' }, { separator: true }, { label: 'Export', icon: Download }, { label: 'Print', disabled: true }] },
       { label: 'Edit', items: [{ label: 'Undo', shortcut: '⌘Z' }, { label: 'Redo', shortcut: '⇧⌘Z' }, { separator: true }, { label: 'Copy', icon: Copy, shortcut: '⌘C' }] },
-      { label: 'View', items: [{ label: 'Zoom in' }, { label: 'Zoom out' }, { label: 'Full screen' }] }]} /></Stage>,
+      { label: 'View', items: [{ label: 'Zoom in' }, { label: 'Zoom out' }, { label: 'Full screen' }] }]} /></div><PageSkeleton /></BlockFrame>,
   },
   { id: 'pagination', title: 'Pagination', description: 'Windowed page numbers with ellipsis.', keywords: 'pages next', render: PaginationDemo },
   { id: 'tabs', title: 'Tabs', description: 'Three styles with arrow-key navigation and ARIA tab semantics.', keywords: 'tab panel', render: TabsDemo },
@@ -104,7 +104,7 @@ export const sections = [
     id: 'resizable', title: 'Resizable Layout', description: 'Drag the handle or use arrow keys to resize panels.', keywords: 'split pane panel',
     render: () => (
       <Stage pad={false}><div className="space-y-4 p-4">
-        <Resizable className="h-64" panels={[{ defaultSize: 30, min: 20, content: <div className="p-4"><p className="mb-2 text-xs font-semibold uppercase text-slate-400">Files</p>{['index.jsx', 'App.jsx', 'styles.css'].map((f) => <p key={f} className="rounded px-2 py-1.5 text-sm hover:bg-slate-100">{f}</p>)}</div> }, { defaultSize: 70, content: <Resizable direction="vertical" className="h-full rounded-none border-0" panels={[{ defaultSize: 60, content: <div className="p-4 text-sm text-slate-600">Editor pane — drag the divider horizontally or vertically.</div> }, { defaultSize: 40, min: 20, content: <div className="bg-slate-50 p-4 font-mono text-xs text-slate-600">$ npm run dev<br />ready in 312 ms</div> }]} /> }]} />
+        <Resizable className="h-64" panels={[{ defaultSize: 30, min: 20, content: <div className="p-4"><p className="mb-2 text-xs font-semibold uppercase text-slate-500">Files</p>{['index.jsx', 'App.jsx', 'styles.css'].map((f) => <p key={f} className="rounded px-2 py-1.5 text-sm hover:bg-slate-100">{f}</p>)}</div> }, { defaultSize: 70, content: <Resizable direction="vertical" className="h-full rounded-none border-0" panels={[{ defaultSize: 60, content: <div className="p-4 text-sm text-slate-600">Editor pane — drag the divider horizontally or vertically.</div> }, { defaultSize: 40, min: 20, content: <div className="bg-slate-50 p-4 font-mono text-xs text-slate-600">$ npm run dev<br />ready in 312 ms</div> }]} /> }]} />
       </div></Stage>
     ),
   },
