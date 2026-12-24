@@ -47,7 +47,7 @@ export function Textarea({ invalid, valid, className, rows = 4, maxLength, value
 }
 export function InputGroup({ left, right, leftAddon, rightAddon, invalid, valid, className, children, ...p }) {
   return (
-    <div className={cn('flex h-10 w-full items-stretch rounded-md border bg-white shadow-xs transition-colors focus-within:ring-2', invalid ? 'border-danger-600 focus-within:ring-red-200' : valid ? 'border-success-600 focus-within:ring-emerald-200' : 'border-slate-300 focus-within:border-brand-600 focus-within:ring-brand-200', className)}>
+    <div className={cn('flex h-10 w-full items-stretch rounded-md border bg-white text-slate-900 shadow-xs transition-colors focus-within:ring-2', invalid ? 'border-danger-600 focus-within:ring-red-200' : valid ? 'border-success-600 focus-within:ring-emerald-200' : 'border-slate-300 focus-within:border-brand-600 focus-within:ring-brand-200', className)}>
       {leftAddon && <span className="flex items-center rounded-l-md border-r border-slate-300 bg-slate-50 px-3 text-sm text-slate-500">{leftAddon}</span>}
       {left && <span className="flex items-center pl-3 text-slate-400">{left}</span>}
       <input className="min-w-0 flex-1 bg-transparent px-3 text-sm placeholder:text-slate-400 focus:outline-none disabled:cursor-not-allowed" {...p} />
