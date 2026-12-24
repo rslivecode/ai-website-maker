@@ -75,7 +75,7 @@ export const sections = [
   {
     id: 'separator', title: 'Separator', description: 'Visually divides content horizontally or vertically.', keywords: 'divider hr line',
     render: () => (
-      <Stage><div className="space-y-4"><div><h3 className="h4">Account</h3><p className="muted">Manage your profile.</p></div><Separator /><div className="flex h-5 items-center gap-4 text-sm"><span>Docs</span><Separator orientation="vertical" /><span>Pricing</span><Separator orientation="vertical" /><span>Blog</span></div><Separator label="or continue with" /></div></Stage>
+      <Stage><div className="space-y-5"><div><h3 className="h4">Account</h3><p className="muted">Manage your profile.</p></div><Separator /><div className="flex h-5 items-center gap-4 text-sm"><span>Docs</span><Separator orientation="vertical" /><span>Pricing</span><Separator orientation="vertical" /><span>Blog</span></div><Separator label="or continue with" /></div></Stage>
     ),
   },
   {

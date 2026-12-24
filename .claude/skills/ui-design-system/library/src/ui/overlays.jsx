@@ -225,8 +225,9 @@ export function Carousel({ slides, autoPlay, className, label = 'Carousel' }) {
           </motion.div>
         </AnimatePresence>
       </div>
-      <Button variant="outline" size="icon-sm" aria-label="Previous slide" onClick={() => go(i - 1)} className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full opacity-90"><ChevronLeft size={16} /></Button>
-      <Button variant="outline" size="icon-sm" aria-label="Next slide" onClick={() => go(i + 1)} className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full opacity-90"><ChevronRight size={16} /></Button>
+      {/* On phones people swipe or use the dots; arrows would cover the slide text. */}
+      <Button variant="outline" size="icon-sm" aria-label="Previous slide" onClick={() => go(i - 1)} className="absolute left-3 top-1/2 hidden -translate-y-1/2 rounded-full opacity-90 sm:inline-flex"><ChevronLeft size={16} /></Button>
+      <Button variant="outline" size="icon-sm" aria-label="Next slide" onClick={() => go(i + 1)} className="absolute right-3 top-1/2 hidden -translate-y-1/2 rounded-full opacity-90 sm:inline-flex"><ChevronRight size={16} /></Button>
       <SlideDots className="absolute inset-x-0 bottom-1.5" light count={slides.length} index={i} onPick={go} label={(n) => `Go to slide ${n}`} />
     </div>
   )
@@ -339,9 +340,16 @@ export function DropdownMenu({ trigger, items, align = 'start', label }) {
 export function ContextMenu({ items, children, className }) {
   const [pos, setPos] = useState(null)
   const ref = useRef()
+  // Safari on iPhone sends no contextmenu event, so a long press is timed here. `held` stops the tap that follows from closing the menu.
+  const press = useRef(0), held = useRef(false)
   useOutside(ref, () => setPos(null), !!pos); useEscape(() => setPos(null), !!pos)
+  const show = (x, y) => setPos({ x: Math.max(8, Math.min(x, window.innerWidth - 230)), y: Math.max(8, Math.min(y, window.innerHeight - items.length * 36 - 20)) })
+  const cancel = () => clearTimeout(press.current)
+  useEffect(() => () => clearTimeout(press.current), [])
   return (
-    <div className={className} onContextMenu={(e) => { e.preventDefault(); setPos({ x: Math.min(e.clientX, window.innerWidth - 230), y: Math.min(e.clientY, window.innerHeight - items.length * 36 - 20) }) }}>
+    <div className={cn('[-webkit-touch-callout:none] pointer-coarse:select-none', className)} onContextMenu={(e) => { e.preventDefault(); cancel(); show(e.clientX, e.clientY) }}
+      onTouchStart={(e) => { cancel(); held.current = false; if (pos) return; const t = e.touches[0]; press.current = setTimeout(() => { held.current = true; show(t.clientX, t.clientY) }, 500) }}
+      onTouchMove={cancel} onTouchCancel={cancel} onTouchEnd={(e) => { cancel(); if (held.current) { held.current = false; e.preventDefault() } }}>
       {children}
       {pos && createPortal(<div ref={ref} style={{ left: pos.x, top: pos.y }} className="fixed z-[150]"><MenuItems items={items} onClose={() => setPos(null)} /></div>, document.body)}
     </div>

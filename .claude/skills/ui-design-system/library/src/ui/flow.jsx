@@ -23,7 +23,7 @@ export function Stepper({ steps, current = 0, onStepClick, orientation = 'horizo
         const Text = (
           <span className={cn('min-w-0 text-left', !vertical && !on && cn('sr-only', wide))}>
             <span className={cn('block text-sm font-semibold', !vertical && 'whitespace-nowrap', on || done ? 'text-slate-900' : 'text-slate-500')}>{s.title}</span>
-            {s.description && <span className="block text-xs text-slate-500">{s.description}</span>}
+            {s.description && <span className={cn('block text-xs text-slate-500', !vertical && 'sr-only @2xl:not-sr-only')}>{s.description}</span>}
           </span>
         )
         return (

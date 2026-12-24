@@ -63,13 +63,14 @@ export function FeaturedProducts({ onAdd }) {
 }
 
 /* ───────── Filters + grid ───────── */
-export function ProductFilters({ value, onChange, onClear }) {
+/** `header={false}` drops the title row: use it in a drawer that already has a title and its own Clear button. */
+export function ProductFilters({ value, onChange, onClear, header = true }) {
   const f = value
   const set = (k, v) => onChange({ ...f, [k]: v })
   const cats = ['Apparel', 'Footwear', 'Bags', 'Home', 'Tech', 'Accessories']
   return (
     <div className="space-y-6" role="group" aria-label="Product filters">
-      <div className="flex items-center justify-between"><h2 className="text-sm font-semibold">Filters</h2><button type="button" className="h-6 rounded text-xs font-medium text-brand-600 hover:underline" onClick={onClear}>Clear all</button></div>
+      {header && <div className="flex items-center justify-between"><h2 className="text-sm font-semibold">Filters</h2><button type="button" className="h-6 rounded text-xs font-medium text-brand-600 hover:underline" onClick={onClear}>Clear all</button></div>}
       <fieldset><legend className="mb-3 text-sm font-medium">Category</legend><div className="space-y-2.5">{cats.map((c) => <Checkbox key={c} label={c} checked={f.cats.includes(c)} onChange={(v) => set('cats', v ? [...f.cats, c] : f.cats.filter((x) => x !== c))} />)}</div></fieldset>
       <Separator />
       <Slider label="Max price" min={20} max={300} step={10} value={f.price} onChange={(v) => set('price', v)} format={money} />
@@ -105,7 +106,7 @@ export function ProductGrid({ withFilters = true, state = 'ready' }) {
           : <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">{view.map((p, i) => <ProductCard key={p.id} p={p} i={i} />)}</div>}
         {view.length > 0 && <div className="mt-8 flex justify-center"><Pagination page={page} pages={pages} onChange={setPage} /></div>}
       </div>
-      <Sheet open={drawer} onClose={() => setDrawer(false)} side="left" title="Filters" footer={<Button className="w-full" onClick={() => setDrawer(false)}>Show {list.length} results</Button>}><ProductFilters value={f} onChange={(v) => { setF(v); setPage(1) }} onClear={() => setF(defFilters)} /></Sheet>
+      <Sheet open={drawer} onClose={() => setDrawer(false)} side="left" title="Filters" footer={<><Button variant="outline" onClick={() => setF(defFilters)}>Clear all</Button><Button className="flex-1" onClick={() => setDrawer(false)}>Show {list.length} results</Button></>}><ProductFilters header={false} value={f} onChange={(v) => { setF(v); setPage(1) }} onClear={() => setF(defFilters)} /></Sheet>
     </div></Band>
   )
 }

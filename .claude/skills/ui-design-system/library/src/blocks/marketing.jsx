@@ -37,8 +37,8 @@ export function Hero({ variant = 'split' }) {
         </motion.div>
         <motion.div initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.5, delay: 0.1 }} className="relative">
           <div className="rounded-2xl border border-slate-200 bg-white p-3 shadow-xl">
-            <div className="rounded-xl bg-slate-50 p-4"><div className="mb-4 flex items-center justify-between"><div className="h-3 w-24 rounded bg-slate-200" /><div className="flex gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-rose-300" /><span className="h-2.5 w-2.5 rounded-full bg-amber-300" /><span className="h-2.5 w-2.5 rounded-full bg-emerald-300" /></div></div>
-              <div className="grid grid-cols-3 gap-3">{['Revenue', 'Users', 'Growth'].map((l, i) => <div key={l} className="rounded-lg bg-white p-3 shadow-xs"><p className="text-xs text-slate-500">{l}</p><p className="text-lg font-bold">{['$48.2k', '12.4k', '+18%'][i]}</p></div>)}</div>
+            <div className="rounded-xl bg-slate-50 p-3 sm:p-4"><div className="mb-4 flex items-center justify-between"><div className="h-3 w-24 rounded bg-slate-200" /><div className="flex gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-rose-300" /><span className="h-2.5 w-2.5 rounded-full bg-amber-300" /><span className="h-2.5 w-2.5 rounded-full bg-emerald-300" /></div></div>
+              <div className="grid grid-cols-3 gap-2 sm:gap-3">{['Revenue', 'Users', 'Growth'].map((l, i) => <div key={l} className="rounded-lg bg-white p-2.5 shadow-xs sm:p-3"><p className="text-xs text-slate-500">{l}</p><p className="font-bold sm:text-lg">{['$48.2k', '12.4k', '+18%'][i]}</p></div>)}</div>
               <div className="mt-3 flex h-32 items-end gap-2 rounded-lg bg-white p-3 shadow-xs">{[40, 62, 48, 80, 66, 92, 74, 100].map((h, i) => <motion.div key={i} initial={{ height: 0 }} animate={{ height: `${h}%` }} transition={{ delay: 0.3 + i * 0.05 }} className="flex-1 rounded-t bg-brand-500" />)}</div></div>
           </div>
         </motion.div>
@@ -229,9 +229,9 @@ export function PricingComparison() {
     <Band>
       <SectionHeader title="Compare plans" description="A detailed look at what's included." />
       <div tabIndex={0} role="region" aria-label="Plan comparison" className="scroll-thin overflow-x-auto rounded-xl border border-slate-200 bg-white">
-        <table className="w-full min-w-[36rem] text-sm"><caption className="sr-only">Plan comparison</caption>
-          <thead><tr className="bg-slate-100"><th scope="col" className="sticky left-0 bg-slate-100 p-4 text-left font-semibold text-slate-600">Features</th>{plans.map((p) => <th scope="col" key={p.id} className={cn('p-4 text-center font-semibold', p.popular && 'bg-brand-50')}><span className="block text-base font-semibold">{p.name}</span><span className="text-xs font-normal text-slate-500">${p.m}/mo</span></th>)}</tr></thead>
-          <tbody>{rows.map((r) => <tr key={r[0]} className="border-t border-slate-100"><th scope="row" className="sticky left-0 bg-white p-4 text-left font-medium text-slate-700">{r[0]}</th>{r.slice(1).map((v, i) => <td key={i} className={cn('p-4 text-center text-slate-600', i === 1 && 'bg-brand-50/40')}>{cell(v)}</td>)}</tr>)}</tbody></table>
+        <table className="w-full text-xs sm:text-sm"><caption className="sr-only">Plan comparison</caption>
+          <thead><tr className="bg-slate-100"><th scope="col" className="bg-slate-100 px-3 py-4 text-left font-semibold sm:px-4 text-slate-600">Features</th>{plans.map((p) => <th scope="col" key={p.id} className={cn('px-1.5 py-4 text-center font-semibold sm:px-4', p.popular && 'bg-brand-50')}><span className="block text-sm font-semibold sm:text-base">{p.name}</span><span className="text-xs font-normal text-slate-500">${p.m}/mo</span></th>)}</tr></thead>
+          <tbody>{rows.map((r) => <tr key={r[0]} className="border-t border-slate-100"><th scope="row" className="bg-white px-3 py-4 text-left font-medium sm:px-4 text-slate-700">{r[0]}</th>{r.slice(1).map((v, i) => <td key={i} className={cn('px-1.5 py-4 text-center text-slate-600 sm:px-4', i === 1 && 'bg-brand-50/40')}>{cell(v)}</td>)}</tr>)}</tbody></table>
       </div>
     </Band>
   )

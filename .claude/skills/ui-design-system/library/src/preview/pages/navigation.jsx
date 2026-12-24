@@ -41,7 +41,7 @@ function DropdownDemo() {
         <DropdownMenu align="end" trigger={<button type="button" aria-label="Account menu" className="rounded-full"><Avatar name="Amelia Hart" status="online" /></button>} items={[{ label: 'Profile', icon: User }, { label: 'Billing', icon: CreditCard }, { label: 'Settings', icon: Settings }, { separator: true }, { label: 'Sign out', icon: LogOut }]} />
       </Row></Stage>
       <Stage label="Context menu (right-click / long-press)"><ContextMenu items={[{ label: 'Open', icon: Folder }, { label: 'Rename', icon: Pencil, shortcut: 'F2' }, { label: 'Copy link', icon: Copy }, { label: 'Download', icon: Download }, { separator: true }, { label: 'Delete', icon: Trash2, destructive: true }]}>
-        <div className="flex h-32 items-center justify-center rounded-lg border-2 border-dashed border-slate-300 text-sm text-slate-500">Right-click anywhere in this area</div></ContextMenu></Stage>
+        <div className="flex h-32 items-center justify-center rounded-lg border-2 border-dashed border-slate-300 text-sm text-slate-500">Right-click or long-press here</div></ContextMenu></Stage>
     </Grid>
   )
 }
@@ -104,7 +104,7 @@ export const sections = [
     id: 'resizable', title: 'Resizable Layout', description: 'Drag the handle or use arrow keys to resize panels.', keywords: 'split pane panel',
     render: () => (
       <Stage pad={false}><div className="space-y-4 p-4">
-        <Resizable className="h-64" panels={[{ defaultSize: 30, min: 20, content: <div className="p-4"><p className="mb-2 text-xs font-semibold uppercase text-slate-500">Files</p>{['index.jsx', 'App.jsx', 'styles.css'].map((f) => <p key={f} className="rounded px-2 py-1.5 text-sm hover:bg-slate-100">{f}</p>)}</div> }, { defaultSize: 70, content: <Resizable direction="vertical" className="h-full rounded-none border-0" panels={[{ defaultSize: 60, content: <div className="p-4 text-sm text-slate-600">Editor pane — drag the divider horizontally or vertically.</div> }, { defaultSize: 40, min: 20, content: <div className="bg-slate-50 p-4 font-mono text-xs text-slate-600">$ npm run dev<br />ready in 312 ms</div> }]} /> }]} />
+        <Resizable className="h-64" panels={[{ defaultSize: 36, min: 20, content: <div className="p-2 pr-3 sm:p-4"><p className="mb-2 px-2 text-xs font-semibold uppercase text-slate-500">Files</p>{['index.jsx', 'App.jsx', 'styles.css'].map((f) => <p key={f} className="truncate rounded px-2 py-1.5 text-sm hover:bg-slate-100">{f}</p>)}</div> }, { defaultSize: 70, content: <Resizable direction="vertical" className="h-full rounded-none border-0" panels={[{ defaultSize: 60, content: <div className="p-4 text-sm text-slate-600">Editor pane — drag the divider horizontally or vertically.</div> }, { defaultSize: 40, min: 20, content: <div className="bg-slate-50 p-4 font-mono text-xs text-slate-600">$ npm run dev<br />ready in 312 ms</div> }]} /> }]} />
       </div></Stage>
     ),
   },
