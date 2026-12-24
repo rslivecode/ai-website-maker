@@ -73,6 +73,7 @@ See the checklist at the end of `references/design-system.md`.
 10. **Icons:** lucide-react only, 16/20/24px, decorative icons `aria-hidden`.
 11. **Do not ship demo artifacts:** remove `Stage`/preview-shell wrappers, lorem/sample names, placeholder `Acme` branding and fake data from the final project.
 12. **Not included in the library by design:** Bangla/other non-Latin font stacks and bKash/Nagad-style local payment UI. If a project needs them, build them following the same rules (add the font to `--font-sans` stack; compose payment-method selection from `RadioGroup cards` + `Field` + `InputOTP`).
+13. **No native browser UI.** No `<select>`, native checkbox/radio/date/time inputs, `alert()`/`confirm()`, `title` tooltips or browser validation bubbles; use the library pieces listed in `references/recipes.md` §4.
 
 ## Quick decision table
 

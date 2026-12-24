@@ -5,6 +5,7 @@ import { cn } from '../lib/cn.js'
 import { useOutside, useEscape, useControlled, useAutoPlace } from '../lib/hooks.js'
 import { addDays, addMonths, monthGrid, monthLabel, sameDay, sameMonth, startOfDay, startOfMonth, WEEKDAYS, fmtShort, weeksOf, dayLabel } from '../lib/date.js'
 import { Button } from './base.jsx'
+import { Select } from './forms.jsx'
 
 const ctl = 'rounded-md border border-slate-300 bg-white text-sm text-slate-900 shadow-xs transition-colors focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-200'
 
@@ -112,22 +113,25 @@ export function DateRangePicker({ value, defaultValue, onChange, placeholder = '
 }
 
 /* ───────── Time picker ───────── */
-const hours = Array.from({ length: 12 }, (_, i) => i + 1)
-/** 12-hour time picker built from native selects (best mobile UX). value: "HH:mm" (24h). */
+const two = (n) => ({ value: n, label: String(n).padStart(2, '0') })
+const hours = Array.from({ length: 12 }, (_, i) => two(i + 1))
+const periods = ['AM', 'PM'].map((x) => ({ value: x, label: x }))
+/** 12-hour time picker built from the library's own Select. value: "HH:mm" (24h). */
 export function TimePicker({ value, defaultValue = '09:00', onChange, minuteStep = 5, label = 'Time', disabled, className }) {
   const [v, setV] = useControlled(value, defaultValue, onChange)
   const [h24, m] = v.split(':').map(Number)
   const pm = h24 >= 12, h12 = h24 % 12 || 12
-  const mins = Array.from({ length: 60 / minuteStep }, (_, i) => i * minuteStep)
+  const mins = Array.from({ length: 60 / minuteStep }, (_, i) => two(i * minuteStep))
   const set = (h, mm, isPm) => setV(`${String((h % 12) + (isPm ? 12 : 0)).padStart(2, '0')}:${String(mm).padStart(2, '0')}`)
-  const sel = cn(ctl, 'h-10 appearance-none bg-transparent px-2 text-center shadow-none focus:ring-0 border-0 tabular-nums')
+  const seg = { disabled, chevron: false, menuWidth: 96 }
+  const sel = 'h-9.5 justify-center rounded-none border-0 bg-transparent px-2 text-center tabular-nums shadow-none hover:bg-slate-50 focus-visible:bg-slate-100 focus-visible:ring-0 aria-expanded:bg-slate-100 disabled:bg-transparent'
   return (
     <div role="group" aria-label={label} className={cn('inline-flex h-10 items-center rounded-md border border-slate-300 bg-white shadow-xs focus-within:border-brand-600 focus-within:ring-2 focus-within:ring-brand-200', disabled && 'opacity-50', className)}>
       <Clock size={16} className="ml-3 text-slate-400" aria-hidden />
-      <select aria-label="Hour" disabled={disabled} value={h12} onChange={(e) => set(+e.target.value, m, pm)} className={cn(sel, 'w-14')}>{hours.map((h) => <option key={h} value={h}>{String(h).padStart(2, '0')}</option>)}</select>
+      <Select {...seg} aria-label="Hour" options={hours} value={h12} onChange={(h) => set(h, m, pm)} className={cn(sel, 'w-14')} />
       <span aria-hidden className="text-slate-400">:</span>
-      <select aria-label="Minute" disabled={disabled} value={m - (m % minuteStep)} onChange={(e) => set(h12, +e.target.value, pm)} className={cn(sel, 'w-14')}>{mins.map((x) => <option key={x} value={x}>{String(x).padStart(2, '0')}</option>)}</select>
-      <select aria-label="AM or PM" disabled={disabled} value={pm ? 'PM' : 'AM'} onChange={(e) => set(h12, m, e.target.value === 'PM')} className={cn(sel, 'w-16 border-l border-slate-200')}><option>AM</option><option>PM</option></select>
+      <Select {...seg} aria-label="Minute" options={mins} value={m - (m % minuteStep)} onChange={(x) => set(h12, x, pm)} className={cn(sel, 'w-14')} />
+      <Select {...seg} aria-label="AM or PM" options={periods} value={pm ? 'PM' : 'AM'} onChange={(x) => set(h12, m, x === 'PM')} className={cn(sel, 'w-16 rounded-r-md border-l border-slate-200')} />
     </div>
   )
 }

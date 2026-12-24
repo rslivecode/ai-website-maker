@@ -3,7 +3,7 @@ import { ChevronLeft, ChevronRight, Plus, Trash2 } from 'lucide-react'
 import { cn } from '../lib/cn.js'
 import { Button } from './base.jsx'
 import { Dialog } from './overlays.jsx'
-import { Field, Input, ToggleGroup } from './forms.jsx'
+import { Field, Input, DatePicker, ToggleGroup } from './forms.jsx'
 import { TimePicker } from './datetime.jsx'
 import { addDays, addMonths, fmtLong, fmtTime, fromIso, isoDate, monthGrid, monthLabel, sameDay, sameMonth, startOfDay, startOfWeek, toMinutes, WEEKDAYS, weeksOf } from '../lib/date.js'
 import { LOCALE } from '../lib/format.js'
@@ -52,7 +52,7 @@ function EventForm({ draft, onClose, onSave, onDelete }) {
       footer={<>{editing && <Button variant="ghost" className="mr-auto text-danger-600" leftIcon={Trash2} onClick={() => onDelete(e.id)}>Delete</Button>}<Button variant="outline" onClick={onClose}>Cancel</Button><Button onClick={save}>{editing ? 'Save changes' : 'Add event'}</Button></>}>
       <div className="space-y-4">
         <Field label="Title" required error={err && !e.title.trim() ? err : undefined}><Input autoFocus value={e.title} onChange={(x) => { setE({ ...e, title: x.target.value }); setErr('') }} placeholder="e.g. Parent–teacher meeting" /></Field>
-        <Field label="Date"><Input type="date" value={e.date} onChange={(x) => x.target.value && setE({ ...e, date: x.target.value })} /></Field>
+        <Field label="Date"><DatePicker value={fromIso(e.date)} onChange={(d) => setE({ ...e, date: isoDate(d) })} className="sm:w-full" /></Field>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Starts"><TimePicker label="Start time" value={e.start} onChange={(start) => { setE({ ...e, start }); setErr('') }} minuteStep={15} className="w-full" /></Field>
           <Field label="Ends"><TimePicker label="End time" value={e.end} onChange={(end) => { setE({ ...e, end }); setErr('') }} minuteStep={15} className="w-full" /></Field>

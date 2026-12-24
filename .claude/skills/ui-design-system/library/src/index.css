@@ -68,6 +68,13 @@ input[type="range"].slider::-moz-range-thumb { width: 18px; height: 18px; border
 /* keep browser autofill from painting grey over our inputs */
 input:-webkit-autofill, input:-webkit-autofill:hover, input:-webkit-autofill:focus { -webkit-box-shadow: 0 0 0 1000px #fff inset; -webkit-text-fill-color: #0f172a; transition: background-color 9999s; }
 
+/* No browser-drawn extras inside our fields: SearchInput and the password fields bring their own buttons */
+input[type="search"]::-webkit-search-cancel-button, input[type="search"]::-webkit-search-decoration { -webkit-appearance: none; appearance: none; }
+input::-ms-reveal, input::-ms-clear { display: none; }
+input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
+input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+textarea::-webkit-resizer { background: linear-gradient(135deg, transparent 50%, #94a3b8 50%, #94a3b8 58%, transparent 58%, transparent 70%, #94a3b8 70%, #94a3b8 78%, transparent 78%) center / 10px 10px no-repeat; }
+
 /* Unified, subtle scrollbars (WebKit/Blink, with a standards fallback for Firefox) */
 *::-webkit-scrollbar { width: 10px; height: 10px; }
 *::-webkit-scrollbar-track { background: transparent; }

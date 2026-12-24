@@ -1,8 +1,9 @@
 import { useState, useMemo, useRef } from 'react'
 import { Minus, Plus, CheckCircle2, Smartphone, Wifi, Users, Leaf, Flame, Printer, CreditCard, Banknote, Utensils, Check } from 'lucide-react'
 import { cn } from '../lib/cn.js'
-import { Button, Badge, Avatar, Placeholder, Separator } from '../ui/base.jsx'
-import { Field, Input, Textarea, DropSelect, SearchInput } from '../ui/forms.jsx'
+import { Button, Badge, Avatar, Placeholder, Separator, Tooltip } from '../ui/base.jsx'
+import { Field, Input, Textarea, DropSelect, SearchInput, Checkbox, DatePicker } from '../ui/forms.jsx'
+import { fromIso, isoDate } from '../lib/date.js'
 import { Stepper } from '../ui/flow.jsx'
 import { useToast } from '../ui/overlays.jsx'
 import { money, LOCALE } from '../lib/format.js'
@@ -98,7 +99,7 @@ export function RestaurantMenu() {
       <div>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div role="group" aria-label="Menu categories" className="flex gap-1 overflow-x-auto">{cats.map((c) => <button key={c} type="button" aria-pressed={cat === c} onClick={() => setCat(c)} className={cn('h-9 shrink-0 rounded-full px-4 text-sm font-medium', cat === c ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200')}>{c}</button>)}</div>
-          <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={veg} onChange={(e) => setVeg(e.target.checked)} className="h-4 w-4 accent-[var(--color-brand-600)]" />Vegetarian only</label>
+          <Checkbox label="Vegetarian only" checked={veg} onChange={setVeg} />
         </div>
         <ul className="mt-4 space-y-3">
           {shown.map((d, i) => (
@@ -127,14 +128,14 @@ const slots = ['17:30', '18:00', '18:30', '19:00', '19:30', '20:00', '20:30', '2
 const taken = ['18:30', '19:30']
 const t12 = (t) => { const [h, m] = t.split(':').map(Number); return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}` }
 export function ReservationForm() {
-  const d = new Date(); const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+  const today = isoDate(new Date())
   const [f, setF] = useState({ date: today, guests: 2, time: '', name: '', phone: '', note: '' }); const [err, setErr] = useState({}); const [done, setDone] = useState(false)
   const submit = (e) => { e.preventDefault(); const x = {}; if (!f.time) x.time = 'Choose a time.'; if (!f.name.trim()) x.name = 'Enter your name.'; if (!/^[\d\s()+-]{7,}$/.test(f.phone)) x.phone = 'Enter a valid phone number.'; setErr(x); if (!Object.keys(x).length) setDone(true) }
   if (done) return <div className="mx-auto max-w-md rounded-xl border border-slate-200 bg-white p-8 text-center"><CheckCircle2 className="mx-auto text-success-600" size={44} /><h3 className="mt-3 text-lg font-semibold">Table reserved</h3><p className="mt-1 text-sm text-slate-600">{f.name}, we’ve booked a table for {f.guests} on {f.date} at {t12(f.time)}.</p><Button variant="outline" className="mt-5" onClick={() => { setDone(false); setF((f) => ({ ...f, time: '' })) }}>Make another booking</Button></div>
   return (
     <form onSubmit={submit} noValidate className="mx-auto max-w-xl space-y-5 rounded-xl border border-slate-200 bg-white p-5 sm:p-6">
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Date"><Input type="date" min={today} value={f.date} onChange={(e) => setF((f) => ({ ...f, date: e.target.value }))} /></Field>
+        <Field label="Date"><DatePicker min={fromIso(today)} value={fromIso(f.date)} onChange={(d) => setF((f) => ({ ...f, date: isoDate(d) }))} className="sm:w-full" /></Field>
         <Field label="Guests"><div className="flex h-10 items-center justify-between rounded-md border border-slate-300 px-1"><button type="button" aria-label="Fewer guests" disabled={f.guests <= 1} onClick={() => setF((f) => ({ ...f, guests: f.guests - 1 }))} className="flex h-8 w-8 items-center justify-center rounded-md hover:bg-slate-100 disabled:opacity-40"><Minus size={16} /></button><span className="flex items-center gap-1.5 text-sm font-medium" aria-live="polite"><Users size={16} aria-hidden />{f.guests} {f.guests === 1 ? 'guest' : 'guests'}</span><button type="button" aria-label="More guests" disabled={f.guests >= 12} onClick={() => setF((f) => ({ ...f, guests: f.guests + 1 }))} className="flex h-8 w-8 items-center justify-center rounded-md hover:bg-slate-100 disabled:opacity-40"><Plus size={16} /></button></div></Field>
       </div>
       <fieldset><legend className="mb-2 text-sm font-medium">Time</legend>
@@ -171,7 +172,7 @@ export function AttendanceSheet() {
         {rows.map((s) => (
           <li key={s.id} className="flex flex-wrap items-center gap-3 px-4 py-2.5">
             <span className="w-6 text-sm tabular-nums text-slate-500">{s.roll}</span><Avatar name={s.name} size="sm" /><span className="min-w-0 flex-1 truncate text-sm font-medium">{s.name}</span>
-            <div role="radiogroup" aria-label={`Attendance for ${s.name}`} onKeyDown={radioKeys} className="flex gap-1">{Object.entries(ST).map(([k, [l, on]], i, all) => <button key={k} type="button" role="radio" aria-checked={mark[s.id] === k} tabIndex={radioTabIndex(i, all.findIndex(([x]) => x === mark[s.id]))} aria-label={l} title={l} onClick={() => set(s.id, k)} className={cn('h-8 w-9 rounded-md border text-xs font-semibold', mark[s.id] === k ? on : 'border-slate-300 text-slate-600 hover:bg-slate-100')}>{k}</button>)}</div>
+            <div role="radiogroup" aria-label={`Attendance for ${s.name}`} onKeyDown={radioKeys} className="flex gap-1">{Object.entries(ST).map(([k, [l, on]], i, all) => <Tooltip key={k} content={l}><button type="button" role="radio" aria-checked={mark[s.id] === k} tabIndex={radioTabIndex(i, all.findIndex(([x]) => x === mark[s.id]))} aria-label={l} onClick={() => set(s.id, k)} className={cn('h-8 w-9 rounded-md border text-xs font-semibold', mark[s.id] === k ? on : 'border-slate-300 text-slate-600 hover:bg-slate-100')}>{k}</button></Tooltip>)}</div>
           </li>
         ))}
         {!rows.length && <li className="p-6 text-center text-sm text-slate-500">No students match.</li>}

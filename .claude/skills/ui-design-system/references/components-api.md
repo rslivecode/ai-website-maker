@@ -29,7 +29,7 @@ function Separator({ orientation = 'horizontal', label, className })
 const Skeleton = ({ className }) =>
 function Progress({ value = 0, tone = 'brand', label, showValue, className, size = 'md' })
 function CircularProgress({ value = 0, size = 72, stroke = 7, children })
-function Tooltip({ content, children, side = 'top' })
+function Tooltip({ content, children, side = 'top', className })
 const Kbd = ({ children, className }) =>
 const AspectRatio = ({ ratio = 16 / 9, children, className }) =>
 function Item({ icon: Icon, avatar, title, description, meta, action, onClick, className, selected })
@@ -55,12 +55,11 @@ function Toggle({ pressed, defaultPressed, onChange, children, icon: Icon, label
 function ToggleGroup({ items, type = 'single', value, defaultValue, onChange, label, size = 'md' })
 function Slider({ min = 0, max = 100, step = 1, value, defaultValue = 50, onChange, label, format = (x) => x, disabled })
 function DropSelect({ options, onChange, value, defaultValue, ...p })
-function NativeSelect({ options, invalid, valid, className, placeholder, ...p })
-function Select({ options, value, defaultValue, onChange, placeholder = 'Select an option', invalid, valid, disabled, id, required, className, ...aria })
+function Select({ options, value, defaultValue, onChange, placeholder = 'Select an option', invalid, valid, disabled, id, required, className, chevron = true, menuWidth = 0, ...aria })
 function Combobox({ options, value, defaultValue, onChange, placeholder = 'Search…', multi, id, invalid, valid, required, loading, ...aria })
-function Calendar({ value, onChange, min, max })
+function Calendar({ value, onChange, min, max, autoFocus })
 const fmtDate = (d) =>
-function DatePicker({ value, defaultValue, onChange, placeholder = 'Pick a date', id, invalid, valid, disabled })
+function DatePicker({ value, defaultValue, onChange, placeholder = 'Pick a date', id, invalid, valid, disabled, min, max, className, 'aria-describedby': describedBy })
 function InputOTP({ length = 6, value, onChange, onComplete, invalid, disabled })
 function FileUpload({ accept, multiple = true, maxSizeMB = 5, hint = 'PNG, JPG or PDF up to 5MB', disabled, onChange, upload, onUploaded })
 function Questionnaire({ questions, onFinish })
@@ -181,6 +180,7 @@ function MiniTable({ rows, cols })
 
 ## blocks/common.jsx
 ```
+function useEmailForm(onValid)
 const statusBadge = (s) =>
 const Logo = ({ name = 'Acme', className, light }) =>
 function SectionHeader({ eyebrow, title, description, align = 'center', className, action })

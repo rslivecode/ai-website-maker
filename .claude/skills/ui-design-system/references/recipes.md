@@ -38,10 +38,23 @@ Use when `catalog.md` has no (or only a partial) match. Always build from `ui/*`
 | Unsaved changes | Confirm on leave via `AlertDialog` |
 | Permissions | Hide what the role can't use; disable with tooltip explaining why when discoverability matters |
 | Pagination vs infinite | Admin/tables → `Pagination`; feeds → "Load more" button (accessible) |
-| Dates/numbers | `Intl`-formatted; relative time with absolute in `title`; currency with symbol, `tabular-nums` |
+| Dates/numbers | `Intl`-formatted; relative time with absolute in a `Tooltip`; currency with symbol, `tabular-nums` |
 
 ## 4. Form UX rules
-Label above input (never placeholder-only); hint below; error replaces hint in `danger`; mark required with `*` (via `Field required`); correct `type`/`inputMode`/`autoComplete`; group related fields; primary action right-aligned (or full-width on mobile); preserve input on error; disable submit only while submitting (not for invalid) so errors can be surfaced; use `Combobox` for >7 options or searchable lists, `NativeSelect` for short lists on mobile, `RadioGroup cards` for 2–4 big choices, `Switch` for instant settings, `Checkbox` for form-submitted options.
+Label above input (never placeholder-only); hint below; error replaces hint in `danger`; mark required with `*` (via `Field required`); correct `type`/`inputMode`/`autoComplete`; group related fields; primary action right-aligned (or full-width on mobile); preserve input on error; disable submit only while submitting (not for invalid) so errors can be surfaced; use `Combobox` for >7 options or searchable lists, `Select`/`DropSelect` for shorter lists, `RadioGroup cards` for 2–4 big choices, `Switch` for instant settings, `Checkbox` for form-submitted options.
+
+**No browser-drawn UI.** It ignores the design system and dark mode. Use the library piece instead:
+
+| Never | Use |
+|---|---|
+| `<select>`, `<datalist>` | `Select`, `DropSelect`, `Combobox` |
+| `<input type="checkbox">`, `<input type="radio">` | `Checkbox`, `Switch`, `RadioGroup` |
+| `<input type="date">`, `type="time"` | `DatePicker`, `DateRangePicker`, `TimePicker` |
+| visible `<input type="file">` | `FileUpload`, or a `Button` that clicks a hidden input |
+| `alert()`, `confirm()`, `prompt()` | `useToast()`, `AlertDialog`, `Dialog` with a `Field` |
+| `title="…"` tooltips | `Tooltip` |
+| browser validation bubbles | `<form noValidate>` plus `Field error` |
+| `<progress>`, `<details>` | `Progress`, `Accordion` |
 
 ## 5. Table/list UX rules
 Left-align text, right-align numbers; sticky header for long tables; sortable columns via `TH sort`; row selection with bulk action bar; status as `Badge`; row actions in `DropdownMenu` (icon button `aria-label="Row actions"`); mobile: horizontal scroll or switch to stacked `Card` list at `<md`.

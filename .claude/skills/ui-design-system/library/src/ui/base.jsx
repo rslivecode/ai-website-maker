@@ -1,7 +1,9 @@
-import { useState, useId, cloneElement } from 'react'
+import { useState, useId, useRef, useEffect, useLayoutEffect, cloneElement } from 'react'
+import { createPortal } from 'react-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Loader2, Inbox, Check } from 'lucide-react'
 import { cn } from '../lib/cn.js'
+import { useIsClient } from '../lib/hooks.js'
 
 /* ───────── Spinner ───────── */
 export function Spinner({ size = 16, className, label = 'Loading' }) {
@@ -88,7 +90,7 @@ export function Avatar({ name = 'User', src, size = 'md', status, className }) {
       <span className={cn('inline-flex items-center justify-center overflow-hidden rounded-full font-semibold', avSizes[size], color)} role="img" aria-label={name}>
         {src && !err ? <img src={src} alt="" onError={() => setErr(true)} className="h-full w-full object-cover" /> : <span aria-hidden data-initials={initials} className="before:content-[attr(data-initials)]" />}
       </span>
-      {status && <span className={cn('absolute bottom-0 right-0 rounded-full ring-2 ring-white', size === '2xl' ? 'h-4 w-4 bottom-1 right-1 ring-[3px]' : 'h-2.5 w-2.5', { online: 'bg-success-600', away: 'bg-warning-600', busy: 'bg-danger-600', offline: 'bg-slate-400' }[status])} title={status} />}
+      {status && <Tooltip content={status[0].toUpperCase() + status.slice(1)} className={cn('absolute', size === '2xl' ? 'bottom-1 right-1' : 'bottom-0 right-0')}><span role="img" aria-label={status} className={cn('rounded-full ring-2 ring-white', size === '2xl' ? 'h-4 w-4 ring-[3px]' : 'h-2.5 w-2.5', { online: 'bg-success-600', away: 'bg-warning-600', busy: 'bg-danger-600', offline: 'bg-slate-400' }[status])} /></Tooltip>}
     </span>
   )
 }
@@ -150,21 +152,41 @@ export function CircularProgress({ value = 0, size = 72, stroke = 7, children })
 }
 
 /* ───────── Tooltip ───────── */
-export function Tooltip({ content, children, side = 'top' }) {
+/** Hover/focus hint; use it instead of the browser's `title` tooltip. Portalled, so scrolling or overflow-hidden parents never clip it; flips when its side has no room. Shows nothing without `content`. */
+export function Tooltip({ content, children, side = 'top', className }) {
   const [open, setOpen] = useState(false)
-  const id = useId()
-  const pos = { top: 'bottom-full left-1/2 -translate-x-1/2 mb-2', bottom: 'top-full left-1/2 -translate-x-1/2 mt-2', left: 'right-full top-1/2 -translate-y-1/2 mr-2', right: 'left-full top-1/2 -translate-y-1/2 ml-2' }[side]
+  const [pos, setPos] = useState({ left: 0, top: 0 })
+  const id = useId(); const ref = useRef(); const tip = useRef(); const client = useIsClient()
+  const show = open && !!content
+  useLayoutEffect(() => {
+    if (!show || !tip.current) return
+    const r = ref.current.getBoundingClientRect(), w = tip.current.offsetWidth, h = tip.current.offsetHeight, gap = 8, pad = 4
+    const vw = document.documentElement.clientWidth, vh = window.innerHeight
+    const room = { top: r.top - gap - h >= pad, bottom: r.bottom + gap + h <= vh - pad, left: r.left - gap - w >= pad, right: r.right + gap + w <= vw - pad }
+    const other = { top: 'bottom', bottom: 'top', left: 'right', right: 'left' }[side]
+    const s = !room[side] && room[other] ? other : side
+    const left = s === 'left' ? r.left - gap - w : s === 'right' ? r.right + gap : r.left + (r.width - w) / 2
+    const top = s === 'top' ? r.top - gap - h : s === 'bottom' ? r.bottom + gap : r.top + (r.height - h) / 2
+    setPos({ left: Math.max(pad, Math.min(left, vw - w - pad)), top })
+  }, [show, content, side])
+  useEffect(() => {
+    if (!show) return
+    const hide = () => setOpen(false)
+    window.addEventListener('scroll', hide, true)
+    return () => window.removeEventListener('scroll', hide, true)
+  }, [show])
   return (
-    <span className="relative inline-flex" onMouseEnter={() => setOpen(true)} onMouseLeave={() => setOpen(false)} onFocus={() => setOpen(true)} onBlur={() => setOpen(false)} onKeyDown={(e) => e.key === 'Escape' && setOpen(false)}>
-      {cloneElement(children, { 'aria-describedby': open ? id : undefined })}
-      <AnimatePresence>
-        {open && (
-          <motion.span id={id} role="tooltip" initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.12 }}
-            className={cn('pointer-events-none absolute z-50 whitespace-nowrap rounded-md bg-slate-900 px-2.5 py-1.5 text-xs font-medium text-white shadow-lg', pos)}>
-            {content}
-          </motion.span>
-        )}
-      </AnimatePresence>
+    <span ref={ref} className={cn('relative inline-flex', className)} onMouseEnter={() => setOpen(true)} onMouseLeave={() => setOpen(false)} onFocus={() => setOpen(true)} onBlur={() => setOpen(false)} onKeyDown={(e) => e.key === 'Escape' && setOpen(false)}>
+      {cloneElement(children, { 'aria-describedby': show && children.props['aria-label'] !== content ? id : undefined })}
+      {client && createPortal(
+        <AnimatePresence>
+          {show && (
+            <motion.span ref={tip} id={id} role="tooltip" initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.12 }} style={{ position: 'fixed', ...pos }}
+              className="pointer-events-none z-[400] w-max max-w-xs rounded-md bg-slate-900 px-2.5 py-1.5 text-xs font-medium text-white shadow-lg">
+              {content}
+            </motion.span>
+          )}
+        </AnimatePresence>, document.body)}
     </span>
   )
 }

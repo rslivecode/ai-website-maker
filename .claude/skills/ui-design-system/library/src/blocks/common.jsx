@@ -1,10 +1,21 @@
-import { useState } from 'react'
+import { useState, useId } from 'react'
 import { Layers, Star, Heart, ShoppingCart, Image as ImageIcon } from 'lucide-react'
 import { cn } from '../lib/cn.js'
 import { Button, Badge, Placeholder, Card } from '../ui/base.jsx'
 import { A } from '../ui/nav.jsx'
 import { money } from '../lib/format.js'
 import { useToast } from '../ui/overlays.jsx'
+
+/** One-field email form with the library's own error text instead of the browser's validation bubble. Spread `form` on <form> and `input` on Input; show `error` (id `errId`) and `done`. */
+export function useEmailForm(onValid) {
+  const [email, setEmail] = useState(''); const [st, setSt] = useState('idle'); const errId = useId()
+  const bad = st === 'error'
+  return {
+    form: { noValidate: true, onSubmit: (e) => { e.preventDefault(); if (!/^\S+@\S+\.\S+$/.test(email)) return setSt('error'); setSt('done'); onValid?.(email) } },
+    input: { type: 'email', autoComplete: 'email', value: email, onChange: (e) => { setEmail(e.target.value); setSt('idle') }, invalid: bad, 'aria-invalid': bad || undefined, 'aria-describedby': bad ? errId : undefined },
+    error: bad ? 'Please enter a valid email address.' : null, errId, done: st === 'done',
+  }
+}
 
 /** Status text → Badge colour (Active, Pending, Suspended, Delivered, Shipped, Processing, Cancelled; anything else is neutral). */
 export const statusBadge = (s) => <Badge variant={{ Active: 'success', Pending: 'warning', Suspended: 'danger', Delivered: 'success', Shipped: 'brand', Processing: 'warning', Cancelled: 'danger' }[s] || 'neutral'} dot>{s}</Badge>

@@ -3,6 +3,7 @@ import { NavLink, Link, Outlet, useNavigate, useParams } from 'react-router-dom'
 import { Menu, Search, Layers, Home } from 'lucide-react'
 import { cn } from '../lib/cn.js'
 import { Button, Kbd, Badge, EmptyState } from '../ui/base.jsx'
+import { SearchInput } from '../ui/forms.jsx'
 import { CommandMenu } from '../ui/nav.jsx'
 import { Sheet } from '../ui/overlays.jsx'
 import { ThemeToggle } from '../ui/theme.jsx'
@@ -20,10 +21,7 @@ function SideNav({ onNavigate, activeSection }) {
         <Badge variant="brand" className="ml-auto">v1.0</Badge><ThemeToggle className="-mr-2" />
       </div>
       <div className="shrink-0 p-3">
-        <div className="relative">
-          <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden />
-          <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search components…" aria-label="Search the library" className="h-10 w-full rounded-md border border-slate-300 bg-white pl-9 pr-3 text-sm placeholder:text-slate-400 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-200" />
-        </div>
+        <SearchInput value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search components…" aria-label="Search the library" />
       </div>
       <nav aria-label="Library" className="scroll-thin flex-1 overflow-y-auto px-3 pb-6">
         {q ? (

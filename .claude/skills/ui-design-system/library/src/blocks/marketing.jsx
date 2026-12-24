@@ -6,18 +6,21 @@ import { Button, Badge, Card, Avatar, AvatarGroup, Placeholder, Progress, Aspect
 import { Input, ToggleGroup } from '../ui/forms.jsx'
 import { Accordion, Dialog, useToast } from '../ui/overlays.jsx'
 import { A } from '../ui/nav.jsx'
-import { Band, SectionHeader, Stars, ProductCard } from './common.jsx'
+import { Band, SectionHeader, Stars, ProductCard, useEmailForm } from './common.jsx'
 import { products } from '../data/sample.js'
 
 /* ───────── Hero ───────── */
 export function Hero({ variant = 'split' }) {
+  const signup = useEmailForm()
   if (variant === 'centered') return (
     <section className="relative overflow-hidden bg-gradient-to-b from-brand-50 via-white to-white py-20 sm:py-28">
       <div className="container-page text-center">
         <Badge variant="brand" className="mb-6">✨ Version 3.0 is here</Badge>
         <h1 className="h-display mx-auto max-w-3xl">Everything you need to launch, in one place</h1>
         <p className="lead mx-auto mt-6 max-w-2xl">Dozens of free tools and templates that help you create, convert and ship — no sign-up required.</p>
-        <form onSubmit={(e) => e.preventDefault()} className="mx-auto mt-8 flex max-w-md flex-col gap-3 sm:flex-row"><Input type="email" placeholder="Enter your work email" aria-label="Work email" /><Button type="submit" className="shrink-0">Start free</Button></form>
+        <form {...signup.form} className="mx-auto mt-8 flex max-w-md flex-col gap-3 sm:flex-row"><Input placeholder="Enter your work email" aria-label="Work email" {...signup.input} /><Button type="submit" className="shrink-0">Start free</Button></form>
+        {signup.error && <p id={signup.errId} role="alert" className="mt-2 text-sm text-danger-600">{signup.error}</p>}
+        {signup.done && <p role="status" className="mt-2 text-sm font-medium text-success-700">Thanks! Check your inbox to continue.</p>}
         <p className="mt-3 text-sm text-slate-500">Free 14-day trial · No credit card required</p>
       </div>
     </section>

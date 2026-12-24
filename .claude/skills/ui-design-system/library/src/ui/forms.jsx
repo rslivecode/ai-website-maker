@@ -1,12 +1,12 @@
 import { useState, useRef, useId, useEffect, useLayoutEffect, useMemo, Children, cloneElement } from 'react'
 import { createPortal } from 'react-dom'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Check, ChevronDown, ChevronLeft, ChevronRight, ChevronsUpDown, Calendar as CalIcon, UploadCloud, File as FileIcon, X, Search, Minus, AlertCircle, CheckCircle2 } from 'lucide-react'
+import { Check, ChevronLeft, ChevronRight, ChevronsUpDown, Calendar as CalIcon, UploadCloud, File as FileIcon, X, Search, Minus, AlertCircle, CheckCircle2 } from 'lucide-react'
 import { cn } from '../lib/cn.js'
 import { useControlled, useOutside, useEscape, useAutoPlace, useIsClient, radioKeys, radioTabIndex } from '../lib/hooks.js'
 import { Button, Spinner } from './base.jsx'
 import { LOCALE } from '../lib/format.js'
-import { weeksOf, dayLabel } from '../lib/date.js'
+import { weeksOf, dayLabel, startOfDay } from '../lib/date.js'
 
 /* ───────── Label + Field ───────── */
 export function Label({ htmlFor, required, children, className }) {
@@ -161,22 +161,11 @@ export function Slider({ min = 0, max = 100, step = 1, value, defaultValue = 50,
   )
 }
 
-/* ───────── Native select ───────── */
-/** Drop-in for NativeSelect that renders the library's own listbox (styled options, dark mode) instead of the browser's native popup. onChange receives `{ target: { value } }`. */
+/* ───────── DropSelect ───────── */
+/** Select with the API of a plain <select>: options may be strings, onChange receives `{ target: { value } }`. */
 export function DropSelect({ options, onChange, value, defaultValue, ...p }) {
   const opts = options.map((o) => (typeof o === 'string' ? { value: o, label: o } : { value: String(o.value ?? o), label: o.label ?? o.value, disabled: o.disabled }))
   return <Select options={opts} value={value === undefined ? undefined : String(value)} defaultValue={defaultValue} onChange={(val) => onChange?.({ target: { value: val } })} {...p} />
-}
-export function NativeSelect({ options, invalid, valid, className, placeholder, ...p }) {
-  return (
-    <div className="relative">
-      <select className={cn(ctlBase, ctlState(invalid, valid), 'h-10 cursor-pointer appearance-none pl-3 pr-9', className)} {...p}>
-        {placeholder && <option value="">{placeholder}</option>}
-        {options.map((o) => <option key={o.value ?? o} value={o.value ?? o}>{o.label ?? o}</option>)}
-      </select>
-      <ChevronDown size={16} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden />
-    </div>
-  )
 }
 
 /* ───────── Listbox popup used by Select and Combobox ───────── */
@@ -185,7 +174,9 @@ function useListNav(count, onPick, open, setOpen) {
   const onKey = (e) => {
     if (!open && ['ArrowDown', 'ArrowUp', 'Enter', ' '].includes(e.key)) { if (e.key !== 'Enter' || e.target.tagName !== 'INPUT') { e.preventDefault(); setOpen(true); return } }
     if (!open) return
-    if (e.key === 'ArrowDown') { e.preventDefault(); setActive((a) => Math.min(a + 1, count - 1)) }
+    // Escape closes only the list, not a dialog around it.
+    if (e.key === 'Escape') { e.stopPropagation(); setOpen(false) }
+    else if (e.key === 'ArrowDown') { e.preventDefault(); setActive((a) => Math.min(a + 1, count - 1)) }
     else if (e.key === 'ArrowUp') { e.preventDefault(); setActive((a) => Math.max(a - 1, 0)) }
     else if (e.key === 'Home') { e.preventDefault(); setActive(0) }
     else if (e.key === 'End') { e.preventDefault(); setActive(count - 1) }
@@ -195,13 +186,23 @@ function useListNav(count, onPick, open, setOpen) {
   return [active, setActive, onKey]
 }
 function Listbox({ id, options, active, setActive, value, onPick, empty = 'No results found.', multi }) {
+  const ref = useRef(); const hovered = useRef(false)
+  // Keep the active option visible in a long list (on open and with the arrow keys, not while hovering).
+  useLayoutEffect(() => {
+    if (hovered.current) { hovered.current = false; return }
+    const ul = ref.current, li = ul?.querySelectorAll('[role="option"]')[active]
+    if (!li) return
+    const u = ul.getBoundingClientRect(), r = li.getBoundingClientRect()
+    if (r.top < u.top) ul.scrollTop -= u.top - r.top + 4
+    else if (r.bottom > u.bottom) ul.scrollTop += r.bottom - u.bottom + 4
+  }, [active])
   return (
-    <ul id={id} role="listbox" aria-multiselectable={multi || undefined} className="scroll-thin max-h-60 overflow-auto p-1">
+    <ul ref={ref} id={id} role="listbox" aria-multiselectable={multi || undefined} className="scroll-thin max-h-60 overflow-auto p-1">
       {options.length === 0 && <li className="px-3 py-6 text-center text-sm text-slate-500">{empty}</li>}
       {options.map((o, i) => {
         const sel = multi ? value.includes(o.value) : value === o.value
         return (
-          <li key={o.value} id={`${id}-${i}`} role="option" aria-selected={sel} aria-disabled={o.disabled || undefined} onMouseEnter={() => setActive(i)} onMouseDown={(e) => { e.preventDefault(); !o.disabled && onPick(i) }}
+          <li key={o.value} id={`${id}-${i}`} role="option" aria-selected={sel} aria-disabled={o.disabled || undefined} onMouseEnter={() => { if (i !== active) { hovered.current = true; setActive(i) } }} onMouseDown={(e) => { e.preventDefault(); !o.disabled && onPick(i) }}
             className={cn('flex cursor-pointer items-center gap-2 rounded-md px-2.5 py-2 text-sm', i === active && 'bg-slate-100', o.disabled && 'cursor-not-allowed opacity-40', sel && 'font-medium text-brand-700')}>
             <Check size={14} className={cn('shrink-0', sel ? 'opacity-100' : 'opacity-0')} aria-hidden />
             <span className="flex-1 truncate">{o.label}</span>
@@ -220,7 +221,8 @@ function Pop({ className, children, ...p }) {
   return <motion.div ref={place.ref} style={place.style} {...popAnim} {...p} className={cn('absolute left-0 z-40', place.flip ? 'bottom-full mb-1.5' : 'top-full mt-1.5', className)}>{children}</motion.div>
 }
 
-export function Select({ options, value, defaultValue, onChange, placeholder = 'Select an option', invalid, valid, disabled, id, required, className, ...aria }) {
+/** Custom listbox select. For a compact trigger: `chevron={false}` hides the icon, `menuWidth` (px) lets the list be wider than the trigger. */
+export function Select({ options, value, defaultValue, onChange, placeholder = 'Select an option', invalid, valid, disabled, id, required, className, chevron = true, menuWidth = 0, ...aria }) {
   const [v, setV] = useControlled(value, defaultValue ?? '', onChange)
   const [open, setOpen] = useState(false)
   const [rect, setRect] = useState(null)
@@ -243,14 +245,16 @@ export function Select({ options, value, defaultValue, onChange, placeholder = '
   let pop
   if (rect) {
     const below = window.innerHeight - rect.bottom, flip = below < listH + 12 && rect.top > below
-    pop = { position: 'fixed', left: rect.left, width: rect.width, ...(flip ? { bottom: window.innerHeight - rect.top + 6 } : { top: rect.bottom + 6 }) }
+    const width = Math.max(rect.width, menuWidth)
+    const left = width > rect.width ? Math.max(8, Math.min(rect.left + (rect.width - width) / 2, document.documentElement.clientWidth - width - 8)) : rect.left
+    pop = { position: 'fixed', left, width, ...(flip ? { bottom: window.innerHeight - rect.top + 6 } : { top: rect.bottom + 6 }) }
   }
   return (
     <div ref={ref} className="relative">
       <button type="button" id={id} role="combobox" aria-haspopup="listbox" aria-required={required || undefined} aria-expanded={open} aria-controls={lid} aria-activedescendant={open ? `${lid}-${active}` : undefined} disabled={disabled} onClick={() => setOpen(!open)} onKeyDown={onKey} {...aria}
         className={cn(ctlBase, ctlState(invalid, valid), 'flex h-10 items-center justify-between px-3 text-left', className)}>
         <span className={cn('truncate', !cur && 'text-slate-400')}>{cur?.label ?? placeholder}</span>
-        <ChevronsUpDown size={16} className="shrink-0 text-slate-400" aria-hidden />
+        {chevron && <ChevronsUpDown size={16} className="shrink-0 text-slate-400" aria-hidden />}
       </button>
       {client && createPortal(<AnimatePresence>{open && pop && <motion.div ref={popRef} style={pop} {...popAnim} className="z-[300] overflow-hidden rounded-lg border border-slate-200 bg-white shadow-lg"><Listbox id={lid} options={options} active={active} setActive={setActive} value={v} onPick={pick} /></motion.div>}</AnimatePresence>, document.body)}
     </div>
@@ -295,27 +299,34 @@ export function Combobox({ options, value, defaultValue, onChange, placeholder =
 /* ───────── Calendar ───────── */
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
 const sameDay = (a, b) => a && b && a.toDateString() === b.toDateString()
-export function Calendar({ value, onChange, min, max }) {
+/** Month grid. `autoFocus` moves focus to the selected day (or today) on mount; min/max are inclusive days. */
+export function Calendar({ value, onChange, min, max, autoFocus }) {
   const today = new Date()
-  const [view, setView] = useState(() => new Date((value || today).getFullYear(), (value || today).getMonth(), 1))
-  const [focus, setFocus] = useState(value || today)
+  const lo = min && startOfDay(min), hi = max && startOfDay(max)
+  const clamp = (d) => (lo && d < lo ? lo : hi && d > hi ? hi : d)
+  const grid = useRef()
+  const [view, setView] = useState(() => { const d = clamp(startOfDay(value || today)); return new Date(d.getFullYear(), d.getMonth(), 1) })
+  const [focus, setFocus] = useState(() => clamp(startOfDay(value || today)))
+  const focusDay = () => grid.current?.querySelector('[role="gridcell"][tabindex="0"]')?.focus({ preventScroll: true })
+  useEffect(() => { if (autoFocus) focusDay() }, []) // eslint-disable-line react-hooks/exhaustive-deps
   const first = new Date(view.getFullYear(), view.getMonth(), 1)
   const start = new Date(first); start.setDate(1 - first.getDay())
   const days = Array.from({ length: 42 }, (_, i) => { const d = new Date(start); d.setDate(start.getDate() + i); return d })
-  const move = (n) => setView(new Date(view.getFullYear(), view.getMonth() + n, 1))
-  const disabled = (d) => (min && d < min) || (max && d > max)
+  // The focusable day follows the visible month, so Tab always reaches the grid.
+  const move = (n) => { const m = new Date(view.getFullYear(), view.getMonth() + n, 1); setView(m); setFocus(clamp(new Date(m.getFullYear(), m.getMonth(), Math.min(focus.getDate(), new Date(m.getFullYear(), m.getMonth() + 1, 0).getDate())))) }
+  const disabled = (d) => (lo && d < lo) || (hi && d > hi)
   const onKey = (e) => {
     const m = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key]
-    if (m) { e.preventDefault(); const d = new Date(focus); d.setDate(d.getDate() + m); setFocus(d); setView(new Date(d.getFullYear(), d.getMonth(), 1)); setTimeout(() => e.currentTarget.querySelector('[tabindex="0"]')?.focus(), 0) }
+    if (m) { e.preventDefault(); const n = new Date(focus); n.setDate(n.getDate() + m); const d = clamp(n); setFocus(d); setView(new Date(d.getFullYear(), d.getMonth(), 1)); setTimeout(focusDay, 0) }
   }
   return (
-    <div className="w-[17.5rem] select-none rounded-xl border border-slate-200 bg-white p-3 shadow-xs" onKeyDown={onKey}>
+    <div ref={grid} className="w-[17.5rem] select-none rounded-xl border border-slate-200 bg-white p-3 shadow-xs">
       <div className="mb-2 flex items-center justify-between">
         <Button variant="ghost" size="icon-sm" aria-label="Previous month" onClick={() => move(-1)}><ChevronLeft size={16} /></Button>
         <div className="text-sm font-semibold" aria-live="polite">{MONTHS[view.getMonth()]} {view.getFullYear()}</div>
         <Button variant="ghost" size="icon-sm" aria-label="Next month" onClick={() => move(1)}><ChevronRight size={16} /></Button>
       </div>
-      <div role="grid" aria-label={`${MONTHS[view.getMonth()]} ${view.getFullYear()}`}>
+      <div role="grid" onKeyDown={onKey} aria-label={`${MONTHS[view.getMonth()]} ${view.getFullYear()}`}>
         <div role="row" className="grid grid-cols-7">{['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].map((d) => <div key={d} role="columnheader" className="py-1 text-center text-xs font-medium text-slate-400">{d}</div>)}</div>
         <div role="rowgroup" className="grid grid-cols-7">
           {weeksOf(days).map((week, wi) => <div key={wi} role="row" className="contents">{week.map((d) => {
@@ -335,17 +346,42 @@ export function Calendar({ value, onChange, min, max }) {
 }
 export const fmtDate = (d) => d?.toLocaleDateString(LOCALE, { month: 'short', day: 'numeric', year: 'numeric' })
 
-export function DatePicker({ value, defaultValue, onChange, placeholder = 'Pick a date', id, invalid, valid, disabled }) {
+/** Button that opens a Calendar; use it instead of <input type="date">. value: Date. min/max are inclusive days. The popover is portalled, so dialogs and cards never clip it. */
+export function DatePicker({ value, defaultValue, onChange, placeholder = 'Pick a date', id, invalid, valid, disabled, min, max, className, 'aria-describedby': describedBy }) {
   const [v, setV] = useControlled(value, defaultValue ?? null, onChange)
   const [open, setOpen] = useState(false)
-  const ref = useRef()
-  useOutside(ref, () => setOpen(false), open); useEscape(() => setOpen(false), open)
+  const [pos, setPos] = useState(null)
+  const ref = useRef(); const btn = useRef(); const popRef = useRef(); const vid = useId(); const client = useIsClient()
+  useOutside([ref, popRef], () => setOpen(false), open)
+  const close = () => { setOpen(false); btn.current?.focus() }
+  useLayoutEffect(() => {
+    if (!open) { setPos(null); return }
+    const upd = () => {
+      const r = btn.current?.getBoundingClientRect(); if (!r) return
+      const w = 280, h = 312, vw = document.documentElement.clientWidth, vh = window.innerHeight
+      const below = r.bottom + 6 + h <= vh - 8, above = r.top - 6 - h >= 8
+      setPos({ position: 'fixed', left: Math.max(8, Math.min(r.left, vw - w - 8)), top: below ? r.bottom + 6 : above ? r.top - 6 - h : Math.max(8, vh - h - 8) })
+    }
+    upd()
+    window.addEventListener('resize', upd); window.addEventListener('scroll', upd, true)
+    return () => { window.removeEventListener('resize', upd); window.removeEventListener('scroll', upd, true) }
+  }, [open])
+  // Escape closes only the calendar (not a dialog around it); Tab stays inside while it is open.
+  const onKey = (e) => {
+    if (!open) return
+    if (e.key === 'Escape') { e.stopPropagation(); close() }
+    else if (e.key === 'Tab' && popRef.current?.contains(e.target)) {
+      e.stopPropagation()
+      const els = [...popRef.current.querySelectorAll('button:not(:disabled):not([tabindex="-1"])')], i = els.indexOf(document.activeElement)
+      if (els.length && (e.shiftKey ? i <= 0 : i === els.length - 1)) { e.preventDefault(); els[e.shiftKey ? els.length - 1 : 0].focus() }
+    }
+  }
   return (
-    <div ref={ref} className="relative w-full sm:w-72">
-      <button type="button" id={id} disabled={disabled} aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(!open)} className={cn(ctlBase, ctlState(invalid, valid), 'flex h-10 items-center gap-2 px-3 text-left')}>
-        <CalIcon size={16} className="text-slate-400" aria-hidden /><span className={cn(!v && 'text-slate-400')}>{v ? fmtDate(v) : placeholder}</span>
+    <div ref={ref} className={cn('relative w-full sm:w-72', className)} onKeyDown={onKey}>
+      <button ref={btn} type="button" id={id} disabled={disabled} aria-haspopup="dialog" aria-expanded={open} aria-describedby={[vid, describedBy].filter(Boolean).join(' ')} onClick={() => setOpen(!open)} className={cn(ctlBase, ctlState(invalid, valid), 'flex h-10 items-center gap-2 px-3 text-left')}>
+        <CalIcon size={16} className="text-slate-400" aria-hidden /><span id={vid} className={cn(!v && 'text-slate-400')}>{v ? fmtDate(v) : placeholder}</span>
       </button>
-      <AnimatePresence>{open && <Pop role="dialog" aria-label="Choose date" className="shadow-lg"><Calendar value={v} onChange={(d) => { setV(d); setOpen(false) }} /></Pop>}</AnimatePresence>
+      {client && createPortal(<AnimatePresence>{open && pos && <motion.div ref={popRef} role="dialog" aria-label="Choose date" style={pos} {...popAnim} className="z-[300] rounded-xl shadow-lg"><Calendar autoFocus value={v} min={min} max={max} onChange={(d) => { setV(d); close() }} /></motion.div>}</AnimatePresence>, document.body)}
     </div>
   )
 }
@@ -454,6 +490,9 @@ export function Questionnaire({ questions, onFinish }) {
   )
 }
 
+/** Search field with the library's own clear button (shown while a controlled `value` is not empty). */
 export function SearchInput({ value, onChange, placeholder = 'Search…', className, ...p }) {
-  return <InputGroup className={className} left={<Search size={16} aria-hidden />} value={value} onChange={onChange} placeholder={placeholder} aria-label={placeholder} type="search" {...p} />
+  const clear = (e) => { const input = e.currentTarget.parentElement.parentElement.querySelector('input'); onChange?.({ target: { value: '' } }); input?.focus() }
+  return <InputGroup className={className} left={<Search size={16} aria-hidden />} value={value} onChange={onChange} placeholder={placeholder} aria-label={placeholder} type="search"
+    right={value && !p.disabled ? <button type="button" aria-label="Clear search" onClick={clear} className="flex h-6 w-6 items-center justify-center rounded hover:bg-slate-100 hover:text-slate-700"><X size={14} aria-hidden /></button> : undefined} {...p} />
 }

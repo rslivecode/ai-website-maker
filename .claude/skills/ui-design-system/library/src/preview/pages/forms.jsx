@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Stage, Row, Grid, demoUpload } from '../kit.jsx'
 import { Button } from '../../ui/base.jsx'
-import { Label, Field, Input, Textarea, InputGroup, Checkbox, RadioGroup, Switch, Toggle, ToggleGroup, Slider, NativeSelect, DropSelect, Select, Combobox, Calendar, DatePicker, InputOTP, FileUpload, Questionnaire, fmtDate } from '../../ui/forms.jsx'
+import { Label, Field, Input, Textarea, InputGroup, Checkbox, RadioGroup, Switch, Toggle, ToggleGroup, Slider, DropSelect, Select, Combobox, Calendar, DatePicker, InputOTP, FileUpload, Questionnaire, fmtDate } from '../../ui/forms.jsx'
 import { useToast } from '../../ui/overlays.jsx'
 import { Search, Eye, EyeOff, DollarSign, Bold, Italic, Underline, AlignLeft, AlignCenter, AlignRight, Bell, Star } from 'lucide-react'
 const countries = ['United States', 'Canada', 'United Kingdom', 'Germany', 'France', 'India', 'Japan', 'Brazil', 'Australia', 'Singapore', 'Sweden', 'Mexico'].map((c) => ({ value: c.toLowerCase().replace(/ /g, '-'), label: c }))
@@ -69,7 +69,7 @@ function SelectDemo() {
   const [multi, setMulti] = useState(['react', 'svelte'])
   return (
     <Grid cols="md:grid-cols-3">
-      <Stage label="Native select"><div className="space-y-4"><Field label="Country"><NativeSelect placeholder="Choose country…" options={countries} /></Field><Field label="Disabled"><NativeSelect disabled options={['One']} /></Field></div></Stage>
+      <Stage label="Simple select"><div className="space-y-4"><Field label="Country"><DropSelect placeholder="Choose country…" options={countries} /></Field><Field label="Disabled"><DropSelect disabled defaultValue="One" options={['One']} /></Field></div></Stage>
       <Stage label="Custom select"><div className="space-y-4"><Field label="Country" hint="Use ↑ ↓ Enter to choose."><Select options={countries} placeholder="Choose country…" /></Field><Field label="Role" error="Select a role"><Select options={[{ value: 'a', label: 'Admin' }, { value: 'e', label: 'Editor', hint: '2 seats' }, { value: 'v', label: 'Viewer', disabled: true }]} /></Field></div></Stage>
       <Stage label="Combobox"><div className="space-y-4"><Field label="Framework (searchable)"><Combobox options={frameworks} placeholder="Search frameworks…" /></Field><Field label="Multi-select"><Combobox multi options={frameworks} value={multi} onChange={setMulti} placeholder="Add…" /></Field></div></Stage>
     </Grid>
@@ -141,10 +141,10 @@ export const sections = [
   { id: 'choice', title: 'Checkbox & Radio Group', description: 'Checkbox supports indeterminate state; radios use roving tabindex with arrow-key navigation.', keywords: 'check radio option', render: ChoiceDemo },
   { id: 'switch-toggle', title: 'Switch, Toggle & Toggle Group', description: 'Binary settings and pressed-state buttons.', keywords: 'on off bold italic', render: SwitchToggleDemo },
   {
-    id: 'slider', title: 'Slider', description: 'Native range input, fully keyboard accessible.', keywords: 'range volume',
+    id: 'slider', title: 'Slider', description: 'Styled range slider, fully keyboard accessible.', keywords: 'range volume',
     render: () => <Stage><div className="grid max-w-2xl gap-8 sm:grid-cols-2"><Slider label="Volume" defaultValue={65} format={(v) => `${v}%`} /><Slider label="Price" min={0} max={500} step={10} defaultValue={180} format={(v) => `$${v}`} /><Slider label="Disabled" disabled defaultValue={30} /></div></Stage>,
   },
-  { id: 'select', title: 'Select, Native Select & Combobox', description: 'Native for simplicity, custom listbox for rich options, combobox for search and multi-select.', keywords: 'dropdown searchable autocomplete', render: SelectDemo },
+  { id: 'select', title: 'Select & Combobox', description: 'DropSelect for plain option lists, Select for rich options, Combobox for search and multi-select.', keywords: 'dropdown searchable autocomplete', render: SelectDemo },
   { id: 'calendar', title: 'Calendar & Date Picker', description: 'Accessible month grid with roving focus.', keywords: 'date time', render: CalendarDemo },
   { id: 'otp', title: 'Input OTP', description: 'Segmented one-time code input with auto-advance, backspace and paste.', keywords: 'code verification pin', render: OTPDemo },
   { id: 'questionnaire', title: 'Questionnaire', description: 'Step-by-step survey with progress and mixed question types.', keywords: 'survey quiz wizard', render: QuestionnaireDemo },

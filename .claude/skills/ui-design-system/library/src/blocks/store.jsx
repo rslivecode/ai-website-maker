@@ -6,7 +6,7 @@ import { Button, Badge, Card, Placeholder, Separator, Alert, EmptyState, Skeleto
 import { Field, Input, DropSelect, Checkbox, RadioGroup, Slider, SearchInput, InputGroup } from '../ui/forms.jsx'
 import { Tabs, A, Breadcrumb, Pagination } from '../ui/nav.jsx'
 import { Sheet, useToast } from '../ui/overlays.jsx'
-import { Logo, SectionHeader, Band, Stars, ProductCard } from './common.jsx'
+import { Logo, SectionHeader, Band, Stars, ProductCard, useEmailForm } from './common.jsx'
 import { CustomerReviews } from './marketing.jsx'
 import { products } from '../data/sample.js'
 import { money } from '../lib/format.js'
@@ -250,11 +250,12 @@ export function RelatedProducts() {
 export const StoreReviews = () => <CustomerReviews />
 
 export function StoreFooter() {
+  const join = useEmailForm()
   return (
     <footer className="bg-slate-900 text-slate-300"><div className="container-page py-12"><div className="grid gap-10 lg:grid-cols-[1.3fr_2fr_1.3fr]">
       <div><Logo name="Northcoast" light /><p className="mt-4 text-sm opacity-80">Considered essentials for everyday life — designed to last.</p><ul className="mt-5 space-y-2 text-sm opacity-80"><li className="flex items-center gap-2"><MapPin size={14} />12 Harbor Rd, Portland, ME</li><li className="flex items-center gap-2"><Phone size={14} />1-800-555-0199</li><li className="flex items-center gap-2"><Mail size={14} />care@northcoast.shop</li></ul></div>
       <div className="grid grid-cols-3 gap-6">{Object.entries({ Shop: ['New in', 'Women', 'Men', 'Sale'], Help: ['Shipping', 'Returns', 'Size guide', 'Contact'], Company: ['About', 'Careers', 'Sustainability', 'Stores'] }).map(([h, l]) => <nav key={h} aria-label={h}><h3 className="text-sm font-semibold text-white">{h}</h3><ul className="mt-4 space-y-2.5">{l.map((x) => <li key={x}><A className="text-sm opacity-80 hover:underline hover:opacity-100">{x}</A></li>)}</ul></nav>)}</div>
-      <div><h3 className="text-sm font-semibold text-white">Join the list</h3><p className="mt-2 text-sm opacity-80">Get 10% off your first order.</p><form onSubmit={(e) => e.preventDefault()} className="mt-4 flex gap-2"><Input aria-label="Email" type="email" placeholder="Email address" className="border-slate-700 bg-slate-800 text-white placeholder:text-slate-500" /><Button type="submit">Subscribe</Button></form></div>
+      <div><h3 className="text-sm font-semibold text-white">Join the list</h3><p className="mt-2 text-sm opacity-80">Get 10% off your first order.</p><form {...join.form} className="mt-4 flex gap-2"><Input aria-label="Email" placeholder="Email address" {...join.input} className={cn('bg-slate-800 text-white placeholder:text-slate-500', !join.error && 'border-slate-700')} /><Button type="submit">Subscribe</Button></form>{join.error && <p id={join.errId} role="alert" className="mt-2 text-sm text-[#fca5a5]">{join.error}</p>}{join.done && <p role="status" className="mt-2 text-sm text-[#6ee7b7]">You’re on the list. Check your inbox.</p>}</div>
     </div>
       <div className="mt-10 flex flex-col items-center justify-between gap-3 border-t border-white/10 pt-6 text-sm sm:flex-row"><p className="opacity-70">© 2026 Northcoast Goods. All rights reserved.</p><div className="flex items-center gap-2 text-xs opacity-80"><CreditCard size={16} />Visa · Mastercard · Amex · PayPal</div></div></div></footer>
   )

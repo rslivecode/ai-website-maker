@@ -50,8 +50,8 @@ Accessible inputs, selection controls, date pickers, OTP, file upload and multi-
 | `label-field` | Label & Field | Field wires label, helper text and error to the control via aria-describedby; the required marker is decorative. | required aria validation | ui/overlays.jsx → useToast; ui/forms.jsx → Field, Input, DropSelect, Checkbox; ui/base.jsx → Button | src/preview/pages/forms.jsx |
 | `choice` | Checkbox & Radio Group | Checkbox supports indeterminate state; radios use roving tabindex with arrow-key navigation. | check radio option | ui/forms.jsx → Checkbox, RadioGroup | src/preview/pages/forms.jsx |
 | `switch-toggle` | Switch, Toggle & Toggle Group | Binary settings and pressed-state buttons. | on off bold italic | ui/forms.jsx → Switch, Toggle, ToggleGroup | src/preview/pages/forms.jsx |
-| `slider` | Slider | Native range input, fully keyboard accessible. | range volume | ui/forms.jsx → Slider | src/preview/pages/forms.jsx |
-| `select` | Select, Native Select & Combobox | Native for simplicity, custom listbox for rich options, combobox for search and multi-select. | dropdown searchable autocomplete | ui/forms.jsx → Field, NativeSelect, Select, Combobox | src/preview/pages/forms.jsx |
+| `slider` | Slider | Styled range slider, fully keyboard accessible. | range volume | ui/forms.jsx → Slider | src/preview/pages/forms.jsx |
+| `select` | Select & Combobox | DropSelect for plain option lists, Select for rich options, Combobox for search and multi-select. | dropdown searchable autocomplete | ui/forms.jsx → Field, DropSelect, Select, Combobox | src/preview/pages/forms.jsx |
 | `calendar` | Calendar & Date Picker | Accessible month grid with roving focus. | date time | ui/forms.jsx → Calendar, Field, DatePicker | src/preview/pages/forms.jsx |
 | `otp` | Input OTP | Segmented one-time code input with auto-advance, backspace and paste. | code verification pin | ui/forms.jsx → Label, InputOTP | src/preview/pages/forms.jsx |
 | `questionnaire` | Questionnaire | Step-by-step survey with progress and mixed question types. | survey quiz wizard | ui/forms.jsx → Questionnaire | src/preview/pages/forms.jsx |

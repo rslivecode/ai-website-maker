@@ -1,9 +1,10 @@
 import { useRef, useState, useEffect, useCallback, useId } from 'react'
 import { Bold, Italic, Underline, Strikethrough, List, ListOrdered, Quote, Code2, Link2, Unlink, Undo2, Redo2, RemoveFormatting, Minus, Check, X } from 'lucide-react'
 import { cn } from '../lib/cn.js'
-import { Button } from './base.jsx'
+import { Button, Tooltip } from './base.jsx'
+import { Select } from './forms.jsx'
 
-const blocks = [['p', 'Paragraph'], ['h1', 'Heading 1'], ['h2', 'Heading 2'], ['h3', 'Heading 3']]
+const blocks = [['p', 'Paragraph'], ['h1', 'Heading 1'], ['h2', 'Heading 2'], ['h3', 'Heading 3']].map(([value, label]) => ({ value, label }))
 const safeUrl = (u) => { const t = u.trim(); if (!t) return null; if (/^(https?:|mailto:|tel:|\/|#)/i.test(t)) return t; if (/^[a-z][a-z0-9+.-]*:/i.test(t)) return null; return 'https://' + t }
 const escapeHtml = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 // DOMParser builds an inert document (no script runs, no image loads); the server has no DOM, so strip tags there.
@@ -11,15 +12,15 @@ const textOf = (html) => (typeof DOMParser === 'undefined' ? html.replace(/<[^>]
 
 function Tool({ label, icon: I, active, onClick, disabled }) {
   return (
-    <button type="button" aria-label={label} title={label} aria-pressed={active === undefined ? undefined : active} disabled={disabled} onMouseDown={(e) => e.preventDefault()} onClick={onClick}
-      className={cn('flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 disabled:opacity-40', active && 'bg-brand-100 text-brand-700 hover:bg-brand-100')}><I size={16} aria-hidden /></button>
+    <Tooltip content={label} className="shrink-0"><button type="button" aria-label={label} aria-pressed={active === undefined ? undefined : active} disabled={disabled} onMouseDown={(e) => e.preventDefault()} onClick={onClick}
+      className={cn('flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 disabled:opacity-40', active && 'bg-brand-100 text-brand-700 hover:bg-brand-100')}><I size={16} aria-hidden /></button></Tooltip>
   )
 }
 const Sep = () => <span aria-hidden className="mx-1 h-5 w-px shrink-0 bg-slate-200" />
 
 /** WYSIWYG editor (contentEditable). value/onChange use an HTML string. */
 export function RichTextEditor({ value, defaultValue = '', onChange, placeholder = 'Start writing…', minHeight = '12rem', maxLength, label = 'Rich text editor', className }) {
-  const ref = useRef(); const saved = useRef(null); const id = useId()
+  const ref = useRef(); const saved = useRef(null); const last = useRef(null); const id = useId()
   const [html, setHtml] = useState(value ?? defaultValue)
   const [fmt, setFmt] = useState({})
   const [link, setLink] = useState(null) // null | string
@@ -31,6 +32,7 @@ export function RichTextEditor({ value, defaultValue = '', onChange, placeholder
   const inside = () => { const s = window.getSelection(); return s.rangeCount && ref.current?.contains(s.anchorNode) }
   const refresh = useCallback(() => {
     if (!inside()) return
+    last.current = window.getSelection().getRangeAt(0).cloneRange()
     const q = (c) => { try { return document.queryCommandState(c) } catch { return false } }
     let block = 'p'; try { block = (document.queryCommandValue('formatBlock') || 'p').toLowerCase().replace(/[<>]/g, '') } catch { /* ignore */ }
     let node = window.getSelection().anchorNode; node = node?.nodeType === 3 ? node.parentElement : node
@@ -40,6 +42,12 @@ export function RichTextEditor({ value, defaultValue = '', onChange, placeholder
 
   const emit = () => { const h = ref.current.innerHTML === '<br>' ? '' : ref.current.innerHTML; setHtml(h); onChange?.(h) }
   const run = (cmd, arg) => { ref.current.focus(); document.execCommand(cmd, false, arg); emit(); refresh() }
+  // The style list takes focus from the text, so put the last selection back before formatting.
+  const setBlock = (tag) => {
+    const r = last.current; ref.current.focus()
+    if (r && ref.current.contains(r.startContainer)) { const s = window.getSelection(); s.removeAllRanges(); s.addRange(r) }
+    run('formatBlock', tag)
+  }
   const toggleBlock = (tag) => run('formatBlock', fmt.block === tag || (tag === 'blockquote' && fmt.quote) || (tag === 'pre' && fmt.code) ? 'p' : tag)
   const openLink = () => {
     const s = window.getSelection(); if (s.rangeCount && inside()) saved.current = s.getRangeAt(0).cloneRange()
@@ -62,7 +70,7 @@ export function RichTextEditor({ value, defaultValue = '', onChange, placeholder
   return (
     <div className={cn('overflow-hidden rounded-lg border bg-white shadow-xs transition-colors', focused ? 'border-brand-600 ring-2 ring-brand-200' : 'border-slate-300', className)}>
       <div role="toolbar" aria-label={`${label} formatting`} aria-controls={id} className="scroll-thin flex items-center gap-0.5 overflow-x-auto border-b border-slate-200 bg-slate-50 p-1.5 sm:flex-wrap">
-        <select aria-label="Text style" value={fmt.block || 'p'} onChange={(e) => run('formatBlock', e.target.value)} className="mr-1 h-8 shrink-0 rounded-md border border-slate-300 bg-white px-2 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-200">{blocks.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
+        <div className="mr-1 w-28 shrink-0"><Select aria-label="Text style" options={blocks} value={fmt.block || 'p'} onChange={setBlock} menuWidth={144} className="h-8 px-2 text-slate-700" /></div>
         <Tool label="Bold" icon={Bold} active={!!fmt.bold} onClick={() => run('bold')} />
         <Tool label="Italic" icon={Italic} active={!!fmt.italic} onClick={() => run('italic')} />
         <Tool label="Underline" icon={Underline} active={!!fmt.underline} onClick={() => run('underline')} />

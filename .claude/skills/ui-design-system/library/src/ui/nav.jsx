@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { ChevronRight, ChevronLeft, ChevronDown, Search, MoreHorizontal, CornerDownLeft, GripVertical, Menu as MenuIcon, X, PanelLeftClose, PanelLeft } from 'lucide-react'
 import { cn } from '../lib/cn.js'
 import { useOutside, useEscape, useControlled, useAutoPlace, useIsClient } from '../lib/hooks.js'
-import { Button, Kbd } from './base.jsx'
+import { Button, Kbd, Tooltip } from './base.jsx'
 import { MenuItems } from './overlays.jsx'
 
 /** Inert link for previews — never navigates the router. */
@@ -19,7 +19,7 @@ export function Breadcrumb({ items, separator = 'chevron', collapse }) {
         {shown.map((it, i) => (
           <li key={i} className="flex items-center gap-1.5">
             {i > 0 && (separator === 'slash' ? <span aria-hidden className="text-slate-300">/</span> : <ChevronRight size={14} className="text-slate-400" aria-hidden />)}
-            {it.collapsed ? <span title={it.collapsed.map((c) => c.label).join(' / ')}><MoreHorizontal size={16} aria-label="Hidden items" /></span>
+            {it.collapsed ? <Tooltip content={it.collapsed.map((c) => c.label).join(' / ')}><span tabIndex={0} role="img" aria-label={`Hidden items: ${it.collapsed.map((c) => c.label).join(' / ')}`} className="rounded"><MoreHorizontal size={16} aria-hidden /></span></Tooltip>
               : i === shown.length - 1 ? <span aria-current="page" className="font-medium text-slate-900">{it.icon && <it.icon size={14} className="mr-1 inline" />}{it.label}</span>
               : <A className="inline-flex items-center gap-1 rounded-md hover:text-slate-900 hover:underline">{it.icon && <it.icon size={14} />}{it.label}</A>}
           </li>
@@ -210,13 +210,14 @@ export function Sidebar({ brand, sections, footer, active, onSelect, collapsible
                 const on = cur === it.label
                 return (
                   <li key={it.label}>
-                    <A onClick={() => sel(it.label)} aria-current={on ? 'page' : undefined} title={collapsed ? it.label : undefined}
-                      className={cn('flex h-10 items-center gap-3 rounded-md px-3 text-sm font-medium transition-colors', collapsed && 'justify-center px-0', on ? 'bg-brand-50 text-brand-700' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900')}>
+                    <Tooltip side="right" content={collapsed ? it.label : undefined} className="flex">
+                    <A onClick={() => sel(it.label)} aria-current={on ? 'page' : undefined} aria-label={collapsed ? it.label : undefined}
+                      className={cn('flex h-10 min-w-0 flex-1 items-center gap-3 rounded-md px-3 text-sm font-medium transition-colors', collapsed && 'justify-center px-0', on ? 'bg-brand-50 text-brand-700' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900')}>
                       {it.icon && <it.icon size={18} className="shrink-0" aria-hidden />}
                       {!collapsed && <span className="flex-1 truncate">{it.label}</span>}
                       {!collapsed && it.badge && <span className="rounded-full bg-brand-600 px-1.5 text-xs text-white">{it.badge}</span>}
-                      <span className={cn(collapsed && 'sr-only')} />
                     </A>
+                    </Tooltip>
                   </li>
                 )
               })}
