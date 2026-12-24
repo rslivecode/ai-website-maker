@@ -32,14 +32,24 @@ const audit = [
 ]
 const statusV = { Active: 'success', Pending: 'warning', Suspended: 'danger' }
 
+// Last 30 days behind each card, ending at the number it shows (uptime averages to it). The graph axis starts at 0,
+// where a few percent looks flat, so plot the height above the lowest value plus half the range.
+const spark = (v) => { const lo = Math.min(...v), pad = (Math.max(...v) - lo) / 2; return v.map((x) => x - lo + pad) }
+const trends = {
+  mrr: spark([117.6, 118.1, 118.0, 119.2, 120.4, 120.1, 121.5, 122.3, 122.0, 123.8, 125.1, 125.9, 127.2, 128.4]),
+  tenants: spark([1250, 1254, 1253, 1258, 1257, 1262, 1267, 1265, 1270, 1269, 1274, 1279, 1278, 1284]),
+  users: spark([46993, 47080, 47240, 47310, 47290, 47520, 47700, 47810, 47790, 48060, 48210, 48480, 48650, 48920]),
+  uptime: spark([100, 100, 99.98, 100, 99.99, 99.82, 99.99, 100, 100, 99.87, 99.97, 100, 99.98, 99.98]),
+}
+
 const Overview = () => (
   <>
     <Alert variant="warning" title="Elevated error rate in EU North">The API gateway in eu-north-1 is returning 1.8% 5xx errors. Engineers are investigating.</Alert>
     <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-      <D.StatCard icon={DollarSign} label="Platform MRR" value="$128.4K" change={9.2} note="vs last month" />
-      <D.StatCard icon={Building2} label="Active tenants" value="1,284" change={2.7} note="vs last month" />
-      <D.StatCard icon={Users} label="Total users" value="48,920" change={4.1} note="vs last month" />
-      <D.StatCard icon={Activity} label="API uptime" value="99.97%" note="Last 30 days" />
+      <D.StatCard icon={DollarSign} label="Platform MRR" value="$128.4K" change={9.2} note="vs last month" data={trends.mrr} color={C[0]} />
+      <D.StatCard icon={Building2} label="Active tenants" value="1,284" change={2.7} note="vs last month" data={trends.tenants} color={C[1]} />
+      <D.StatCard icon={Users} label="Total users" value="48,920" change={4.1} note="vs last month" data={trends.users} color={C[2]} />
+      <D.StatCard icon={Activity} label="API uptime" value="99.97%" note="Last 30 days" data={trends.uptime} color={C[4]} />
     </div>
     <div className="grid gap-4 xl:grid-cols-3">
       <ChartCard className="xl:col-span-2" title="Revenue, expenses & profit" description="Platform financials, year to date" data={monthly} series={FINANCE_SERIES} summary={(d) => `Profit grew from ${money(d[0].profit)} to ${money(d[d.length - 1].profit)}.`}>{(d, s) => <ComposedChartView data={d} series={s} />}</ChartCard>
