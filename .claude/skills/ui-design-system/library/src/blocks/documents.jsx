@@ -49,7 +49,7 @@ export function Invoice({ data }) {
         <div className="mt-8 overflow-x-auto">
           <table className="w-full min-w-[34rem] text-sm">
             <caption className="sr-only">Invoice line items</caption>
-            <thead><tr className="border-y border-slate-200 bg-slate-50 text-left text-xs font-semibold [&>th]:font-semibold uppercase tracking-wide text-slate-500"><th scope="col" className="px-3 py-2.5">Description</th><th scope="col" className="px-3 py-2.5 text-right">Qty</th><th scope="col" className="px-3 py-2.5 text-right">Rate</th><th scope="col" className="px-3 py-2.5 text-right">Amount</th></tr></thead>
+            <thead><tr className="border-y border-slate-200 bg-slate-100 text-left text-xs font-semibold [&>th]:font-semibold uppercase tracking-wide text-slate-500"><th scope="col" className="px-3 py-2.5">Description</th><th scope="col" className="px-3 py-2.5 text-right">Qty</th><th scope="col" className="px-3 py-2.5 text-right">Rate</th><th scope="col" className="px-3 py-2.5 text-right">Amount</th></tr></thead>
             <tbody>{data.items.map((i) => (
               <tr key={i.id} className="border-b border-slate-100"><td className="px-3 py-3"><p className="font-medium">{i.desc}</p><p className="text-xs text-slate-500">{i.note}</p></td><td className="px-3 py-3 text-right tabular-nums">{i.qty}</td><td className="px-3 py-3 text-right tabular-nums">{money(i.rate)}</td><td className="px-3 py-3 text-right font-medium tabular-nums">{money(i.qty * i.rate)}</td></tr>
             ))}</tbody>

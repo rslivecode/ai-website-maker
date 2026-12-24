@@ -230,7 +230,7 @@ export function PricingComparison() {
       <SectionHeader title="Compare plans" description="A detailed look at what's included." />
       <div className="scroll-thin overflow-x-auto rounded-xl border border-slate-200">
         <table className="w-full min-w-[40rem] text-sm"><caption className="sr-only">Plan comparison</caption>
-          <thead><tr className="bg-slate-50"><th scope="col" className="p-4 text-left font-semibold text-slate-500">Features</th>{plans.map((p) => <th scope="col" key={p.id} className={cn('p-4 text-center font-semibold', p.popular && 'bg-brand-50')}><span className="block text-base font-semibold">{p.name}</span><span className="text-xs font-normal text-slate-500">${p.m}/mo</span></th>)}</tr></thead>
+          <thead><tr className="bg-slate-100"><th scope="col" className="p-4 text-left font-semibold text-slate-500">Features</th>{plans.map((p) => <th scope="col" key={p.id} className={cn('p-4 text-center font-semibold', p.popular && 'bg-brand-50')}><span className="block text-base font-semibold">{p.name}</span><span className="text-xs font-normal text-slate-500">${p.m}/mo</span></th>)}</tr></thead>
           <tbody>{rows.map((r) => <tr key={r[0]} className="border-t border-slate-100"><th scope="row" className="p-4 text-left font-medium text-slate-700">{r[0]}</th>{r.slice(1).map((v, i) => <td key={i} className={cn('p-4 text-center text-slate-600', i === 1 && 'bg-brand-50/40')}>{cell(v)}</td>)}</tr>)}</tbody></table>
       </div>
     </Band>

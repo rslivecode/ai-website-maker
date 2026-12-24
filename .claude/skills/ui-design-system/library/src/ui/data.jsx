@@ -13,7 +13,7 @@ export const Table = ({ children, className, caption }) => (
     <table className="w-full min-w-max border-collapse text-left text-sm">{caption && <caption className="sr-only">{caption}</caption>}{children}</table>
   </div>
 )
-export const THead = ({ children }) => <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-600">{children}</thead>
+export const THead = ({ children }) => <thead className="border-b border-slate-200 bg-slate-100 text-xs font-semibold uppercase tracking-wide text-slate-600">{children}</thead>
 export const TH = ({ children, className, sort, onSort, ...p }) => (
   <th scope="col" aria-sort={sort === 'asc' ? 'ascending' : sort === 'desc' ? 'descending' : onSort ? 'none' : undefined} className={cn('whitespace-nowrap px-4 py-3 font-semibold', className)} {...p}>
     {onSort ? <button type="button" onClick={onSort} className="inline-flex min-h-6 items-center gap-1.5 uppercase tracking-wide hover:text-slate-900">{children}{sort === 'asc' ? <ArrowUp size={12} /> : sort === 'desc' ? <ArrowDown size={12} /> : <ArrowUpDown size={12} className="opacity-50" />}</button> : children}
