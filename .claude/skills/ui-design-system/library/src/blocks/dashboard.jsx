@@ -114,7 +114,10 @@ export function QuickActions() {
 }
 
 /* ───────── Search & filter toolbar ───────── */
-export function FilterToolbar() {
+const FILTERS = ['Status: Active', 'Status: Pending', 'Plan: Pro', 'Plan: Enterprise', 'Role: Admin']
+/** `onExport` and `onAdd` run your own actions; without them the buttons show a toast. */
+export function FilterToolbar({ onExport, onAdd }) {
+  const toast = useToast()
   const [q, setQ] = useState(''), [status, setStatus] = useState('all'), [range, setRange] = useState('30'), [chips, setChips] = useState(['Status: Active', 'Plan: Pro'])
   return (
     <Card className="p-4">
@@ -124,7 +127,7 @@ export function FilterToolbar() {
           <div className="min-w-0 flex-1 sm:w-36 sm:flex-none"><DropSelect aria-label="Status" value={status} onChange={(e) => setStatus(e.target.value)} options={[{ value: 'all', label: 'All statuses' }, 'Active', 'Pending', 'Suspended']} /></div>
           <div className="min-w-0 flex-1 sm:w-36 sm:flex-none"><DropSelect aria-label="Date range" value={range} onChange={(e) => setRange(e.target.value)} options={[{ value: '7', label: 'Last 7 days' }, { value: '30', label: 'Last 30 days' }, { value: '90', label: 'Last 90 days' }]} /></div>
         </div>
-        <div className="flex gap-2"><Button variant="outline" size="icon" aria-label="More filters"><Filter size={16} aria-hidden /></Button><Button variant="outline" leftIcon={Download}>Export</Button><Button leftIcon={Plus}>Add</Button></div>
+        <div className="flex gap-2"><Popover align="end" label="More filters" trigger={<Button variant="outline" size="icon" aria-label="More filters"><Filter size={16} aria-hidden /></Button>}><div className="space-y-3">{FILTERS.map((f) => <Checkbox key={f} label={f} checked={chips.includes(f)} onChange={(on) => setChips(on ? [...chips, f] : chips.filter((x) => x !== f))} />)}</div></Popover><Button variant="outline" leftIcon={Download} onClick={onExport ?? (() => toast({ variant: 'success', title: 'Export started' }))}>Export</Button><Button leftIcon={Plus} onClick={onAdd ?? (() => toast({ variant: 'info', title: 'Add record' }))}>Add</Button></div>
       </div>
       {chips.length > 0 && <div className="mt-3 flex flex-wrap items-center gap-2">{chips.map((c) => <Badge key={c} variant="brand" className="gap-1 pr-1">{c}<button type="button" aria-label={`Remove filter ${c}`} onClick={() => setChips(chips.filter((x) => x !== c))} className="-mr-1 flex h-6 w-6 items-center justify-center rounded-full hover:bg-brand-100"><X size={12} /></button></Badge>)}<button type="button" className="h-6 rounded px-1 text-xs font-medium text-slate-600 hover:text-slate-900 hover:underline" onClick={() => setChips([])}>Clear all</button></div>}
     </Card>
@@ -198,6 +201,7 @@ export function Reports() {
 export function SystemSettings() {
   const toast = useToast()
   const [dirty, setDirty] = useState(false)
+  const [linked, setLinked] = useState(['SMTP email', 'PostgreSQL'])
   const mark = () => setDirty(true)
   return (
     <Card>
@@ -209,7 +213,7 @@ export function SystemSettings() {
           ) : v === 'security' ? (
             <div className="max-w-2xl space-y-4"><Switch label="Require two-factor authentication" description="All members must set up 2FA." defaultChecked onChange={mark} /><Switch label="Session timeout" description="Sign out inactive users after 30 minutes." defaultChecked onChange={mark} /><Switch label="IP allow-list" description="Restrict admin access to specific IP ranges." onChange={mark} /><Alert variant="warning" title="Audit logging is always on">Security events are retained for 365 days.</Alert></div>
           ) : (
-            <div className="grid max-w-2xl gap-3">{[[Mail, 'SMTP email', 'Connected', true], [Database, 'PostgreSQL', 'Connected', true], [Globe, 'CDN', 'Not configured', false]].map(([I, n, s, on]) => <Item key={n} icon={I} title={n} description={s} action={<Button size="sm" variant={on ? 'outline' : 'primary'}>{on ? 'Manage' : 'Connect'}</Button>} />)}</div>
+            <div className="grid max-w-2xl gap-3">{[[Mail, 'SMTP email'], [Database, 'PostgreSQL'], [Globe, 'CDN']].map(([I, n]) => { const on = linked.includes(n); return <Item key={n} icon={I} title={n} description={on ? 'Connected' : 'Not configured'} action={<Button size="sm" variant={on ? 'outline' : 'primary'} aria-label={`${on ? 'Disconnect' : 'Connect'} ${n}`} onClick={() => { setLinked(on ? linked.filter((x) => x !== n) : [...linked, n]); mark() }}>{on ? 'Disconnect' : 'Connect'}</Button>} /> })}</div>
           )}
         </Tabs>
         <div className="mt-6 flex items-center justify-end gap-3 border-t border-slate-100 pt-4">{dirty && <span className="text-sm text-slate-500">Unsaved changes</span>}<Button variant="outline" disabled={!dirty} onClick={() => setDirty(false)}>Discard</Button><Button disabled={!dirty} onClick={() => { setDirty(false); toast({ variant: 'success', title: 'Settings saved' }) }}>Save changes</Button></div>

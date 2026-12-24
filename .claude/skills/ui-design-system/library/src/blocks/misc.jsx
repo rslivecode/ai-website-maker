@@ -81,7 +81,7 @@ export function SubscriptionManagement() {
           <CardFooter className="flex-wrap"><Button variant="outline" onClick={() => setPlan(plan === 'pro' ? 'enterprise' : 'pro')}>{plan === 'pro' ? 'Upgrade to Enterprise' : 'Downgrade to Pro'}</Button><Button variant="ghost" className="text-danger-600 hover:bg-danger-50" disabled={cancelled} onClick={() => setCancel(true)}>Cancel subscription</Button></CardFooter></Card>
         <Card><CardHeader><div><CardTitle>Payment method</CardTitle></div></CardHeader><CardContent><Item icon={CreditCard} title="Visa •••• 4242" description="Expires 08/2028" /><Button variant="outline" size="sm" className="mt-3 w-full" onClick={() => toast({ variant: 'info', title: 'Update payment method' })}>Update</Button><p className="mt-4 text-xs text-slate-500">Billing email: billing@acme.io</p></CardContent></Card>
       </div>
-      <Card><CardHeader><CardTitle>Billing history</CardTitle></CardHeader><CardContent><Table caption="Invoices"><THead><tr><TH>Invoice</TH><TH>Date</TH><TH>Status</TH><TH className="text-right">Amount</TH><TH><span className="sr-only">Download</span></TH></tr></THead><tbody>{invoices.map(([id, d, a]) => <TR key={id}><TD className="font-mono text-xs">{id}</TD><TD>{d}</TD><TD><Badge variant="success" dot>Paid</Badge></TD><TD className="text-right tabular-nums">${a}.00</TD><TD className="text-right"><Button variant="ghost" size="icon-sm" aria-label={`Download ${id}`}><Download size={16} /></Button></TD></TR>)}</tbody></Table></CardContent></Card>
+      <Card><CardHeader><CardTitle>Billing history</CardTitle></CardHeader><CardContent><Table caption="Invoices"><THead><tr><TH>Invoice</TH><TH>Date</TH><TH>Status</TH><TH className="text-right">Amount</TH><TH><span className="sr-only">Download</span></TH></tr></THead><tbody>{invoices.map(([id, d, a]) => <TR key={id}><TD className="font-mono text-xs">{id}</TD><TD>{d}</TD><TD><Badge variant="success" dot>Paid</Badge></TD><TD className="text-right tabular-nums">${a}.00</TD><TD className="text-right"><Button variant="ghost" size="icon-sm" aria-label={`Download ${id}`} onClick={() => toast({ variant: 'success', title: `${id} download started` })}><Download size={16} /></Button></TD></TR>)}</tbody></Table></CardContent></Card>
       <AlertDialog open={cancel} onClose={() => setCancel(false)} destructive title="Cancel your subscription?" description="You'll lose access to Pro features at the end of your billing period. You can resume anytime before then." confirmText="Yes, cancel" cancelText="Keep subscription" onConfirm={() => setCancelled(true)} />
     </div>
   )
@@ -89,9 +89,10 @@ export function SubscriptionManagement() {
 
 /* ───────── Profile & settings ───────── */
 export function UserProfile() {
+  const [following, setFollowing] = useState(false)
   return (
     <Card className="overflow-hidden"><div className="h-32 bg-gradient-to-r from-brand-500 via-violet-500 to-fuchsia-500" />
-      <div className="px-6 pb-6"><div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between"><div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:gap-4"><div className="-mt-12 w-fit"><Avatar name="Amelia Hart" size="2xl" className="rounded-full ring-4 ring-white" status="online" /></div><div className="sm:pt-3"><h2 className="h2">Amelia Hart</h2><p className="text-sm text-slate-500">Product Designer · Lisbon, Portugal</p></div></div><div className="flex gap-2"><Button variant="outline">Message</Button><Button>Follow</Button></div></div>
+      <div className="px-6 pb-6"><div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between"><div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:gap-4"><div className="-mt-12 w-fit"><Avatar name="Amelia Hart" size="2xl" className="rounded-full ring-4 ring-white" status="online" /></div><div className="sm:pt-3"><h2 className="h2">Amelia Hart</h2><p className="text-sm text-slate-500">Product Designer · Lisbon, Portugal</p></div></div><div className="flex gap-2"><Button variant="outline">Message</Button><Button variant={following ? 'outline' : 'primary'} aria-pressed={following} onClick={() => setFollowing(!following)}>{following ? 'Following' : 'Follow'}</Button></div></div>
         <p className="mt-5 max-w-2xl text-slate-600">Designing accessible, human-centred interfaces for fintech and productivity products. Mentor, speaker and occasional sketch-noter.</p>
         <dl className="mt-5 flex flex-wrap gap-x-8 gap-y-3 text-sm">{[['Projects', '48'], ['Followers', '2.4k'], ['Following', '312']].map(([l, v]) => <div key={l}><dd className="text-xl font-bold">{v}</dd><dt className="text-slate-500">{l}</dt></div>)}</dl>
         <div className="mt-6"><Tabs tabs={[{ value: 'about', label: 'About' }, { value: 'activity', label: 'Activity' }, { value: 'projects', label: 'Projects', count: 48 }]}>{(v) => v === 'about' ? <div className="grid gap-3 sm:grid-cols-2">{[[Mail, 'amelia@acme.io'], [Globe, 'ameliahart.design'], [MapPin, 'Lisbon, Portugal'], [Calendar, 'Joined March 2024']].map(([I, t]) => <p key={t} className="flex items-center gap-2 text-sm text-slate-600"><I size={16} className="text-slate-400" />{t}</p>)}</div> : v === 'activity' ? <p className="text-sm text-slate-600">Published “Design tokens 101” · Commented on “Onboarding v2” · Joined the Design Systems group.</p> : <div className="grid grid-cols-3 gap-3">{[0, 1, 2].map((i) => <div key={i} className="aspect-video overflow-hidden rounded-lg"><Placeholder i={i + 1} icon={ImageIcon} /></div>)}</div>}</Tabs></div>
@@ -148,13 +149,17 @@ export function HelpCenter() {
 
 /* ───────── Blog article ───────── */
 export function BlogArticle() {
-  const [liked, setLiked] = useState(false), [saved, setSaved] = useState(false)
+  const [vote, setVote] = useState(null), [saved, setSaved] = useState(false)
+  const toast = useToast()
+  const share = async () => {
+    try { await navigator.clipboard.writeText(window.location.href); toast({ variant: 'success', title: 'Link copied' }) } catch { toast({ variant: 'error', title: 'Could not copy the link' }) }
+  }
   return (
     <article className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
       <Breadcrumb items={[{ label: 'Blog' }, { label: 'Design' }, { label: 'Accessible forms' }]} />
       <Badge variant="brand" className="mt-6">Design</Badge>
       <h1 className="h-display mt-4 !text-3xl sm:!text-4xl">Designing accessible forms that actually convert</h1>
-      <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-6"><div className="flex items-center gap-3"><Avatar name="Amelia Hart" size="lg" /><div><p className="text-sm font-semibold">Amelia Hart</p><p className="text-xs text-slate-500">Nov 28, 2026 · 6 min read</p></div></div><div className="flex gap-1"><Button variant="ghost" size="icon" aria-label="Save article" aria-pressed={saved} onClick={() => setSaved(!saved)}><Bookmark size={18} className={saved ? 'fill-brand-600 text-brand-600' : ''} /></Button><Button variant="ghost" size="icon" aria-label="Share"><Share2 size={18} /></Button></div></div>
+      <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-6"><div className="flex items-center gap-3"><Avatar name="Amelia Hart" size="lg" /><div><p className="text-sm font-semibold">Amelia Hart</p><p className="text-xs text-slate-500">Nov 28, 2026 · 6 min read</p></div></div><div className="flex gap-1"><Button variant="ghost" size="icon" aria-label="Save article" aria-pressed={saved} onClick={() => setSaved(!saved)}><Bookmark size={18} className={saved ? 'fill-brand-600 text-brand-600' : ''} /></Button><Button variant="ghost" size="icon" aria-label="Share" onClick={share}><Share2 size={18} /></Button></div></div>
       <div className="my-8 aspect-video overflow-hidden rounded-2xl"><Placeholder i={4} icon={ImageIcon} /></div>
       <div className="space-y-5 text-[17px] leading-8 text-slate-700">
         <p className="text-xl leading-9 text-slate-600">Forms are where intent becomes action — and where many products quietly lose their users.</p>
@@ -163,7 +168,7 @@ export function BlogArticle() {
         <h2 className="h2 !mt-10">Make errors recoverable</h2><p>Explain what went wrong and how to fix it, next to the field. Use <code className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[15px]">aria-describedby</code> so screen readers announce the message too.</p>
         <ul className="list-disc space-y-2 pl-6 marker:text-brand-500"><li>Validate on blur, not on every keystroke.</li><li>Preserve user input after errors.</li><li>Use inline success states sparingly.</li></ul>
       </div>
-      <div className="mt-10 flex items-center justify-between rounded-xl bg-slate-50 p-4"><p className="text-sm font-medium">Was this article helpful?</p><div className="flex gap-2"><Button variant={liked ? 'primary' : 'outline'} size="sm" leftIcon={ThumbsUp} onClick={() => setLiked(!liked)} aria-pressed={liked}>{liked ? 'Thanks!' : 'Yes'}</Button><Button variant="outline" size="sm" leftIcon={ThumbsDown}>No</Button></div></div>
+      <div className="mt-10 flex items-center justify-between rounded-xl bg-slate-50 p-4"><p className="text-sm font-medium" aria-live="polite">{vote ? 'Thanks for your feedback!' : 'Was this article helpful?'}</p><div className="flex gap-2">{[['yes', 'Yes', ThumbsUp], ['no', 'No', ThumbsDown]].map(([k, l, I]) => <Button key={k} variant={vote === k ? 'primary' : 'outline'} size="sm" leftIcon={I} aria-pressed={vote === k} onClick={() => setVote(vote === k ? null : k)}>{l}</Button>)}</div></div>
       <div className="mt-12"><h3 className="h3 mb-5">Keep reading</h3><div className="grid gap-5 sm:grid-cols-2">{posts.slice(1).map((p, i) => <A key={p.t}><Card interactive className="overflow-hidden"><div className="aspect-video"><Placeholder i={i + 1} /></div><div className="p-4"><Badge>{p.c}</Badge><h4 className="mt-2 text-sm font-semibold leading-snug">{p.t}</h4></div></Card></A>)}</div></div>
     </article>
   )
@@ -204,19 +209,23 @@ export function StatusPage({ code, icon: Icon, title, description, actions, tone
   )
 }
 export const NotFound = () => <StatusPage code="404" title="Page not found" description="Sorry, we couldn't find the page you're looking for. It may have moved or no longer exists." actions={<><Button leftIcon={Home}>Back to home</Button><Button variant="outline" leftIcon={Search}>Search the site</Button></>} />
-export function ServerError() {
+/** Pass `onBack`, e.g. () => history.back(). */
+export function ServerError({ onBack }) {
   const [l, setL] = useState(false)
-  return <StatusPage code="500" tone="danger" title="Something went wrong" description="An unexpected error occurred on our end. Our team has been notified — please try again in a moment." actions={<><Button leftIcon={RefreshCw} loading={l} onClick={() => { setL(true); setTimeout(() => setL(false), 1400) }}>Try again</Button><Button variant="outline" leftIcon={ArrowLeft}>Go back</Button></>}><p className="mt-4 rounded-md bg-slate-100 px-3 py-1.5 font-mono text-xs text-slate-500">Error ID: 7f3a-91bc-0e22</p></StatusPage>
+  return <StatusPage code="500" tone="danger" title="Something went wrong" description="An unexpected error occurred on our end. Our team has been notified — please try again in a moment." actions={<><Button leftIcon={RefreshCw} loading={l} onClick={() => { setL(true); setTimeout(() => setL(false), 1400) }}>Try again</Button><Button variant="outline" leftIcon={ArrowLeft} onClick={onBack}>Go back</Button></>}><p className="mt-4 rounded-md bg-slate-100 px-3 py-1.5 font-mono text-xs text-slate-500">Error ID: 7f3a-91bc-0e22</p></StatusPage>
 }
-export function ErrorPage() {
-  return <StatusPage icon={AlertTriangle} title="We couldn't load this page" description="Check your connection and try again. If the problem continues, contact support." actions={<><Button leftIcon={RefreshCw}>Reload</Button><Button variant="outline">Contact support</Button></>} />
+/** Pass `onRetry` to load the data again (it may return a promise). */
+export function ErrorPage({ onRetry }) {
+  const [l, setL] = useState(false)
+  const reload = async () => { setL(true); try { await (onRetry ? onRetry() : new Promise((r) => setTimeout(r, 1400))) } finally { setL(false) } }
+  return <StatusPage icon={AlertTriangle} title="We couldn't load this page" description="Check your connection and try again. If the problem continues, contact support." actions={<><Button leftIcon={RefreshCw} loading={l} onClick={reload}>Reload</Button><Button variant="outline">Contact support</Button></>} />
 }
 export function Maintenance() {
-  const [t, setT] = useState(5400)
+  const [t, setT] = useState(5400), [notify, setNotify] = useState(false)
   useEffect(() => { const i = setInterval(() => setT((x) => (x > 0 ? x - 1 : 0)), 1000); return () => clearInterval(i) }, [])
   const f = (n) => String(n).padStart(2, '0')
   return (
-    <StatusPage icon={Wrench} title="We'll be right back" description="We're performing scheduled maintenance to make things better. Thanks for your patience." actions={<Button variant="outline" leftIcon={Bell}>Notify me when it's back</Button>}>
+    <StatusPage icon={Wrench} title="We'll be right back" description="We're performing scheduled maintenance to make things better. Thanks for your patience." actions={<Button variant="outline" leftIcon={notify ? Check : Bell} aria-pressed={notify} onClick={() => setNotify(!notify)}>{notify ? "We'll let you know" : "Notify me when it's back"}</Button>}>
       <div className="mt-8 flex gap-3" role="timer" aria-label="Time remaining">{[['Hours', Math.floor(t / 3600)], ['Minutes', Math.floor((t % 3600) / 60)], ['Seconds', t % 60]].map(([l, v]) => <div key={l} className="w-20 rounded-xl bg-slate-100 py-3"><p className="text-3xl font-bold tabular-nums">{f(v)}</p><p className="text-xs text-slate-500">{l}</p></div>)}</div>
       <div className="mt-6"><MarkerDot tone="warning" pulse>Status: maintenance in progress</MarkerDot></div>
     </StatusPage>

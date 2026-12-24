@@ -36,12 +36,12 @@ export function StoreHeader({ cartCount = 2, onCart, sticky, categories = ['New'
 }
 
 /* ───────── Hero / banner ───────── */
-export function StoreHero() {
+export function StoreHero({ onShop }) {
   return (
     <section className="bg-slate-50"><div className="container-page grid gap-6 py-6 lg:grid-cols-3 lg:py-10">
       <div className="relative min-h-[22rem] overflow-hidden rounded-2xl lg:col-span-2"><Placeholder i={5} className="absolute inset-0" />
         <div className="absolute inset-0 bg-gradient-to-r from-black/40 to-transparent" />
-        <div className="relative flex h-full flex-col items-start justify-center p-8 text-white sm:p-12"><Badge variant="solid" className="bg-[#ffffff] text-[#0f172a] ring-[#ffffff]">Winter sale</Badge><h1 className="mt-4 max-w-md text-4xl font-bold leading-tight sm:text-5xl">Up to 40% off seasonal essentials</h1><p className="mt-3 max-w-sm text-white/90">Premium basics, built to last. Limited time only.</p><Button size="lg" className="mt-6 bg-[#ffffff] text-[#0f172a] hover:bg-[#f1f5f9] active:bg-[#e2e8f0]">Shop the sale</Button></div></div>
+        <div className="relative flex h-full flex-col items-start justify-center p-8 text-white sm:p-12"><Badge variant="solid" className="bg-[#ffffff] text-[#0f172a] ring-[#ffffff]">Winter sale</Badge><h1 className="mt-4 max-w-md text-4xl font-bold leading-tight sm:text-5xl">Up to 40% off seasonal essentials</h1><p className="mt-3 max-w-sm text-white/90">Premium basics, built to last. Limited time only.</p><Button size="lg" className="mt-6 bg-[#ffffff] text-[#0f172a] hover:bg-[#f1f5f9] active:bg-[#e2e8f0]" onClick={onShop}>Shop the sale</Button></div></div>
       <div className="grid gap-6">{[['New arrivals', 'Fresh styles for the new season', 0], ['Home & living', 'Calm, considered pieces', 3]].map(([t, d, i]) => <div key={t} className="relative min-h-40 overflow-hidden rounded-2xl"><Placeholder i={i} className="absolute inset-0" /><div className="absolute inset-0 bg-black/30" /><div className="relative flex h-full flex-col justify-end p-5 text-white"><h2 className="text-xl font-semibold">{t}</h2><p className="text-sm text-white/90">{d}</p><A className="mt-2 inline-flex items-center gap-1 text-sm font-semibold underline underline-offset-2">Shop now <ChevronRight size={14} /></A></div></div>)}</div>
     </div></section>
   )
@@ -58,8 +58,8 @@ export function ProductCategories() {
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">{c.map(([I, t], i) => <A key={t} className="group text-center"><div className="mx-auto aspect-square w-full overflow-hidden rounded-full border-4 border-white shadow-md ring-1 ring-slate-200 transition-transform group-hover:scale-105"><Placeholder i={i} icon={I} /></div><p className="mt-3 text-sm font-semibold group-hover:text-brand-700">{t}</p></A>)}</div></Band>
   )
 }
-export function FeaturedProducts({ onAdd }) {
-  return <Band tone="muted"><SectionHeader title="Featured products" description="Hand-picked by our editors." align="left" action={<Button variant="outline">Shop all</Button>} /><div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">{products.slice(0, 4).map((p) => <ProductCard key={p.id} p={p} onAdd={onAdd} />)}</div></Band>
+export function FeaturedProducts({ onAdd, onShop }) {
+  return <Band tone="muted"><SectionHeader title="Featured products" description="Hand-picked by our editors." align="left" action={<Button variant="outline" onClick={onShop}>Shop all</Button>} /><div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">{products.slice(0, 4).map((p) => <ProductCard key={p.id} p={p} onAdd={onAdd} />)}</div></Band>
 }
 
 /* ───────── Filters + grid ───────── */
@@ -246,7 +246,7 @@ export const StoreReviews = () => <CustomerReviews />
 export function StoreFooter() {
   const join = useEmailForm()
   return (
-    <footer className="bg-slate-900 text-slate-300"><div className="container-page py-12"><div className="grid gap-10 lg:grid-cols-[1.3fr_2fr_1.3fr]">
+    <footer className="bg-slate-900 text-slate-300"><div className="container-page pb-20 pt-12"><div className="grid gap-10 lg:grid-cols-[1.3fr_2fr_1.3fr]">
       <div><Logo name="Northcoast" light /><p className="mt-4 text-sm opacity-90">Considered essentials for everyday life — designed to last.</p><ul className="mt-5 space-y-2 text-sm opacity-90"><li className="flex items-center gap-2"><MapPin size={14} />12 Harbor Rd, Portland, ME</li><li className="flex items-center gap-2"><Phone size={14} />1-800-555-0199</li><li className="flex items-center gap-2"><Mail size={14} />care@northcoast.shop</li></ul></div>
       <div className="grid grid-cols-2 gap-6 sm:grid-cols-3">{Object.entries({ Shop: ['New in', 'Women', 'Men', 'Sale'], Help: ['Shipping', 'Returns', 'Size guide', 'Contact'], Company: ['About', 'Careers', 'Sustainability', 'Stores'] }).map(([h, l]) => <nav key={h} aria-label={h}><h3 className="text-sm font-semibold text-white">{h}</h3><ul className="mt-4 space-y-2.5">{l.map((x) => <li key={x}><A className="inline-flex min-h-6 items-center text-sm opacity-90 hover:underline hover:opacity-100">{x}</A></li>)}</ul></nav>)}</div>
       <div><h3 className="text-sm font-semibold text-white">Join the list</h3><p className="mt-2 text-sm opacity-90">Get 10% off your first order.</p><form {...join.form} className="mt-4 flex flex-wrap gap-2"><Input aria-label="Email" placeholder="Email address" {...join.input} className={cn('w-auto min-w-44 flex-1 bg-slate-800 text-white placeholder:text-slate-500', !join.error && 'border-slate-700')} /><Button type="submit" className="grow">Subscribe</Button></form>{join.error && <p id={join.errId} role="alert" className="mt-2 text-sm text-[#fca5a5]">{join.error}</p>}{join.done && <p role="status" className="mt-2 text-sm text-[#6ee7b7]">You’re on the list. Check your inbox.</p>}</div>

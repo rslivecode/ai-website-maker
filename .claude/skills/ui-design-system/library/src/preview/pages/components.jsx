@@ -18,11 +18,12 @@ function LoadingButton() {
 }
 
 function ButtonGroupDemo() {
-  const [v, setV] = useState('week')
+  const [v, setV] = useState('week'), [fmt, setFmt] = useState([])
+  const on = 'bg-brand-50 text-brand-700 !border-brand-300 z-10'
   return (
     <Stage><Row className="gap-6">
       <ButtonGroup label="Range">{['day', 'week', 'month'].map((x) => <Button key={x} variant="outline" aria-pressed={v === x} className={v === x ? 'bg-brand-50 text-brand-700 !border-brand-300 z-10' : ''} onClick={() => setV(x)}>{x[0].toUpperCase() + x.slice(1)}</Button>)}</ButtonGroup>
-      <ButtonGroup label="Formatting"><Button variant="outline" size="icon" aria-label="Bold"><Bold size={16} /></Button><Button variant="outline" size="icon" aria-label="Italic"><Italic size={16} /></Button><Button variant="outline" size="icon" aria-label="Underline"><Underline size={16} /></Button></ButtonGroup>
+      <ButtonGroup label="Formatting">{[['Bold', Bold], ['Italic', Italic], ['Underline', Underline]].map(([l, I]) => <Button key={l} variant="outline" size="icon" aria-label={l} aria-pressed={fmt.includes(l)} className={fmt.includes(l) ? on : ''} onClick={() => setFmt(fmt.includes(l) ? fmt.filter((x) => x !== l) : [...fmt, l])}><I size={16} /></Button>)}</ButtonGroup>
       <ButtonGroup label="Split"><Button>Publish</Button><Button size="icon" aria-label="More publish options" className="border-l border-brand-500"><ChevronDown size={16} /></Button></ButtonGroup>
     </Row></Stage>
   )

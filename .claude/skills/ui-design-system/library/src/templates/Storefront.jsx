@@ -18,7 +18,7 @@ export default function Storefront() {
       <nav aria-label="Template views" className="border-b border-slate-100 bg-slate-50"><div className="container-page flex gap-1 overflow-x-auto py-2 text-sm">{[['home', 'Home'], ['shop', 'Shop'], ['product', 'Product page'], ['cart', 'Cart'], ['checkout', 'Checkout']].map(([k, l]) => <button key={k} type="button" aria-current={view === k ? 'page' : undefined} onClick={() => go(k)} className={`whitespace-nowrap rounded-md px-3 py-1.5 font-medium ${view === k ? 'bg-white text-brand-700 shadow-xs ring-1 ring-slate-200' : 'text-slate-600 hover:bg-white'}`}>{l}</button>)}</div></nav>
       <main>
         {view === 'home' && <>
-          <S.StoreHero /><S.ServiceStrip /><S.ProductCategories /><S.FeaturedProducts onAdd={() => setCount((c) => c + 1)} />
+          <S.StoreHero onShop={() => go('shop')} /><S.ServiceStrip /><S.ProductCategories /><S.FeaturedProducts onShop={() => go('shop')} onAdd={() => setCount((c) => c + 1)} />
           <M.Testimonials /><S.RelatedProducts /><M.Newsletter />
         </>}
         {view === 'shop' && <><Band className="!py-6 border-b border-slate-100"><Breadcrumb items={[{ label: 'Home' }, { label: 'Shop' }]} /></Band><S.ProductGrid /></>}

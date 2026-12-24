@@ -3,7 +3,8 @@ import { motion } from 'framer-motion'
 import { ArrowRight, Check, X, Play, Zap, Shield, BarChart3, Globe, Layers, Clock, Users, Code2, Palette, Headphones, Rocket, Lock, BadgeCheck, Award, RotateCcw, Quote, Wrench, FileText, Image as ImageIcon, Calculator, QrCode, Type, Link2, FileCode, Minimize2, Search, Sparkles, TrendingUp, Heart, Mail } from 'lucide-react'
 import { cn } from '../lib/cn.js'
 import { Button, Badge, Card, Avatar, AvatarGroup, Placeholder, Progress, AspectRatio } from '../ui/base.jsx'
-import { Input, ToggleGroup } from '../ui/forms.jsx'
+import { Field, Input, Textarea, ToggleGroup } from '../ui/forms.jsx'
+import { RatingInput } from '../ui/flow.jsx'
 import { Accordion, Dialog, SlideDots, useToast } from '../ui/overlays.jsx'
 import { A } from '../ui/nav.jsx'
 import { Band, SectionHeader, Stars, ProductCard, useEmailForm } from './common.jsx'
@@ -176,15 +177,34 @@ export function Testimonials() {
   )
 }
 export function CustomerReviews({ compact }) {
-  const rv = [['Sofia Alvarez', 5, 'Fantastic quality', 'Setup took ten minutes and the results were instant. Highly recommend.', 'Verified buyer'], ['Kenji Watanabe', 4, 'Great, with minor gaps', 'Love the design. Would like more export options in the free plan.', 'Verified buyer'], ['Hannah Becker', 5, 'Worth every penny', 'The team went above and beyond when we had questions.', 'Verified buyer']]
+  const toast = useToast()
+  const [mine, setMine] = useState([]), [helpful, setHelpful] = useState([]), [reported, setReported] = useState([])
+  const [writing, setWriting] = useState(false), [form, setForm] = useState({ rating: 0, name: '', title: '', text: '' }), [tried, setTried] = useState(false)
+  const err = (k) => (tried && !form[k].trim() ? 'This field is required.' : undefined)
+  const submit = () => {
+    setTried(true)
+    if (!form.rating || !form.name.trim() || !form.title.trim() || !form.text.trim()) return
+    setMine([[form.name.trim(), form.rating, form.title.trim(), form.text.trim(), 'New review'], ...mine])
+    setWriting(false); setTried(false); setForm({ rating: 0, name: '', title: '', text: '' })
+    toast({ variant: 'success', title: 'Thanks for your review' })
+  }
+  const rv = [...mine, ['Sofia Alvarez', 5, 'Fantastic quality', 'Setup took ten minutes and the results were instant. Highly recommend.', 'Verified buyer'], ['Kenji Watanabe', 4, 'Great, with minor gaps', 'Love the design. Would like more export options in the free plan.', 'Verified buyer'], ['Hannah Becker', 5, 'Worth every penny', 'The team went above and beyond when we had questions.', 'Verified buyer']]
   const dist = [[5, 78], [4, 14], [3, 5], [2, 2], [1, 1]]
   return (
     <Band className={compact ? '!p-0' : ''}>
       <div className="grid gap-10 grid-cols-1 lg:grid-cols-[18rem_minmax(0,1fr)]">
         <div><h2 className="h2">Customer reviews</h2><div className="mt-3 flex items-end gap-3"><span className="text-5xl font-bold">4.8</span><div className="pb-1"><Stars value={4.8} size={18} /><p className="text-sm text-slate-500">Based on 1,284 reviews</p></div></div>
-          <div className="mt-5 space-y-2">{dist.map(([s, p]) => <div key={s} className="flex items-center gap-3 text-sm"><span className="w-8 text-slate-600">{s} ★</span><Progress value={p} size="sm" className="flex-1" /><span className="w-9 text-right text-slate-500">{p}%</span></div>)}</div><Button variant="outline" className="mt-6 w-full">Write a review</Button></div>
-        <ul className="divide-y divide-slate-200">{rv.map(([n, s, t, b, v]) => <li key={n} className="py-6 first:pt-0"><div className="flex items-center gap-3"><Avatar name={n} /><div><p className="text-sm font-semibold">{n}</p><p className="flex items-center gap-1 text-xs text-success-600"><BadgeCheck size={12} />{v}</p></div><div className="ml-auto"><Stars value={s} /></div></div><h3 className="mt-3 text-sm font-semibold">{t}</h3><p className="mt-1 text-sm leading-relaxed text-slate-600">{b}</p><div className="-ml-3 mt-2 flex gap-1"><Button variant="ghost" size="sm" className="text-slate-600">Helpful (12)</Button><Button variant="ghost" size="sm" className="text-slate-600">Report</Button></div></li>)}</ul>
+          <div className="mt-5 space-y-2">{dist.map(([s, p]) => <div key={s} className="flex items-center gap-3 text-sm"><span className="w-8 text-slate-600">{s} ★</span><Progress value={p} size="sm" className="flex-1" /><span className="w-9 text-right text-slate-500">{p}%</span></div>)}</div><Button variant="outline" className="mt-6 w-full" onClick={() => setWriting(true)}>Write a review</Button></div>
+        <ul className="divide-y divide-slate-200">{rv.map(([n, s, t, b, v]) => { const id = n + t, liked = helpful.includes(id), flagged = reported.includes(id), base = v === 'New review' ? 0 : 12; return <li key={id} className="py-6 first:pt-0"><div className="flex items-center gap-3"><Avatar name={n} /><div><p className="text-sm font-semibold">{n}</p><p className="flex items-center gap-1 text-xs text-success-600"><BadgeCheck size={12} />{v}</p></div><div className="ml-auto"><Stars value={s} /></div></div><h3 className="mt-3 text-sm font-semibold">{t}</h3><p className="mt-1 text-sm leading-relaxed text-slate-600">{b}</p><div className="-ml-3 mt-2 flex gap-1"><Button variant="ghost" size="sm" className={liked ? 'text-brand-700' : 'text-slate-600'} aria-pressed={liked} onClick={() => setHelpful(liked ? helpful.filter((x) => x !== id) : [...helpful, id])}>Helpful ({base + (liked ? 1 : 0)})</Button><Button variant="ghost" size="sm" className="text-slate-600" disabled={flagged} onClick={() => { setReported([...reported, id]); toast({ variant: 'info', title: 'Review reported', description: 'Our team will take a look.' }) }}>{flagged ? 'Reported' : 'Report'}</Button></div></li> })}</ul>
       </div>
+      <Dialog open={writing} onClose={() => setWriting(false)} title="Write a review" footer={<><Button variant="outline" onClick={() => setWriting(false)}>Cancel</Button><Button onClick={submit}>Submit review</Button></>}>
+        <div className="space-y-4">
+          <div><p className="mb-1.5 text-sm font-medium">Your rating</p><RatingInput label="Your rating" value={form.rating} onChange={(rating) => setForm({ ...form, rating })} />{tried && !form.rating && <p role="alert" className="mt-1.5 text-xs text-danger-600">Choose a star rating.</p>}</div>
+          <Field label="Name" required error={err('name')}><Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></Field>
+          <Field label="Title" required error={err('title')}><Input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} /></Field>
+          <Field label="Review" required error={err('text')}><Textarea rows={4} value={form.text} onChange={(e) => setForm({ ...form, text: e.target.value })} /></Field>
+        </div>
+      </Dialog>
     </Band>
   )
 }
@@ -263,7 +283,7 @@ export function BlogLatest() {
   return (
     <Band tone="muted">
       <SectionHeader eyebrow="Blog" title="Latest articles" align="left" action={<Button variant="outline" rightIcon={ArrowRight}>All articles</Button>} />
-      <div className="grid gap-6 md:grid-cols-3">{posts.map((p, i) => <Card key={p.t} interactive className="overflow-hidden"><div className="aspect-video"><Placeholder i={i + 2} icon={ImageIcon} /></div><div className="p-5"><Badge variant="brand">{p.c}</Badge><h3 className="mt-3 text-lg font-semibold leading-snug"><A className="hover:text-brand-700">{p.t}</A></h3><div className="mt-4 flex items-center gap-3 text-xs text-slate-500"><Avatar name={p.a} size="sm" /><p><span className="block text-sm font-medium text-slate-900">{p.a}</span>{p.d} · {p.r}</p></div></div></Card>)}</div>
+      <div className="grid gap-6 md:grid-cols-3">{posts.map((p, i) => <Card key={p.t} interactive className="flex flex-col overflow-hidden"><div className="aspect-video"><Placeholder i={i + 2} icon={ImageIcon} /></div><div className="flex flex-1 flex-col items-start p-5"><Badge variant="brand">{p.c}</Badge><h3 className="mt-3 text-lg font-semibold leading-snug"><A className="hover:text-brand-700">{p.t}</A></h3><div className="mt-auto flex items-center gap-3 pt-4 text-xs text-slate-500"><Avatar name={p.a} size="sm" /><p><span className="block text-sm font-medium text-slate-900">{p.a}</span>{p.d} · {p.r}</p></div></div></Card>)}</div>
     </Band>
   )
 }

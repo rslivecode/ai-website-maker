@@ -75,7 +75,8 @@ export function SiteFooter({ minimal, dark = true }) {
   const social = [[Rss, 'Blog'], [AtSign, 'Social'], [Video, 'Video'], [Globe, 'Website']]
   return (
     <footer className={cn(dark ? 'bg-slate-900 text-slate-300' : 'border-t border-slate-200 bg-white text-slate-600')}>
-      <div className="container-page py-12">
+      {/* pb-20 leaves room for the fixed BackToTop button under the last row */}
+      <div className={cn('container-page', minimal ? 'py-12' : 'pb-20 pt-12')}>
         {!minimal && (
           <div className="grid gap-10 lg:grid-cols-[1.4fr_2.6fr]">
             <div className="max-w-sm"><Logo light={dark} /><p className="mt-4 text-sm leading-relaxed opacity-90">Tools and templates that help teams ship polished products, faster.</p>
@@ -104,7 +105,7 @@ export function BackToTop({ scrollEl, force }) {
   }, [scrollEl, force])
   return (
     <AnimatePresence>
-      {show && <motion.button type="button" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 12 }} aria-label="Back to top" onClick={() => (scrollEl?.current || window).scrollTo({ top: 0, behavior: 'smooth' })} className={cn('flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-slate-900 text-white shadow-lg hover:bg-slate-700', !force && 'fixed bottom-6 left-6 z-40')}><ArrowUp size={18} /></motion.button>}
+      {show && <motion.button type="button" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 12 }} aria-label="Back to top" onClick={() => (scrollEl?.current || window).scrollTo({ top: 0, behavior: 'smooth' })} className={cn('flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-slate-900 text-white shadow-lg ring-1 ring-white/30 hover:bg-slate-700', !force && 'fixed bottom-6 left-6 z-40')}><ArrowUp size={18} /></motion.button>}
     </AnimatePresence>
   )
 }
