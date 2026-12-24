@@ -44,7 +44,7 @@ export function Welcome({ name = 'Amelia' }) {
       <div className="absolute -right-8 -top-8 h-40 w-40 rounded-full bg-white/10" aria-hidden />
       <div className="relative flex flex-wrap items-center justify-between gap-4">
         <div><p className="text-sm text-white/85">{new Date().toLocaleDateString(LOCALE, { weekday: 'long', day: 'numeric', month: 'long' })}</p><h2 className="mt-1 text-2xl font-bold sm:text-3xl">{new Date().getHours() < 12 ? 'Good morning' : new Date().getHours() < 18 ? 'Good afternoon' : 'Good evening'}, {name}</h2><p className="mt-2 max-w-lg text-white/85">Revenue is up 12.4% this week. You have 5 tasks due today and 3 new customer messages.</p></div>
-        <div className="flex gap-3"><Button className="bg-[#ffffff] text-[var(--color-brand-700)] hover:bg-[#f1f5f9] active:bg-[#e2e8f0]" leftIcon={Plus}>New report</Button><Button variant="ghost" className="text-white hover:bg-white/15 active:bg-white/25">View tasks</Button></div>
+        <div className="flex gap-3"><Button className="bg-[#ffffff] text-[var(--color-brand-700)] hover:bg-[#f1f5f9] active:bg-[#e2e8f0]" leftIcon={Plus}>New report</Button><Button variant="ghost" className="border border-white/40 bg-white/5 text-white hover:border-white/80 hover:bg-white/5 active:bg-transparent">View tasks</Button></div>
       </div>
     </div>
   )
