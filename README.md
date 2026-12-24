@@ -87,6 +87,8 @@ The agent then:
 4. Writes the plan into `project-docs/`, plus `AGENTS.md` and `CLAUDE.md` (the rules every later session loads), and runs the traceability check.
 5. Shows the phase list and tells you to paste Prompt 2.
 
+Want a stronger plan? Let a second AI agent audit it first: see [Tip 1](#tip-1-audit-the-plan-before-you-build).
+
 ## Step 3: Prompt 2, build one phase per session
 
 Open a **new** agent session for every phase and paste this. It is the same text every time, and it also continues a phase that stopped halfway:
@@ -101,6 +103,8 @@ project-docs/STATUS.md poro. "Next" e je phase ache, tar prompt file project-doc
 | `P02-backend-….md` … | database tables, business rules and API, one domain group per phase |
 | `P0x-panel-….md` … | **one panel completely**: public website, user panel, admin panel… (a large panel is split into parts) |
 | `PNN-launch.md` | full tests, security and speed checks, production deploy, launch report |
+
+You can use a different agent for backend and frontend phases: see [Tip 2](#tip-2-use-the-best-agent-for-each-phase).
 
 How many phases you get depends on the size of the project:
 
@@ -121,6 +125,63 @@ website-project-skill use koro. Change request: <ki change ba notun feature chan
 ```
 
 The agent saves it as `project-docs/changes/CR-###.md`, shows the impact (docs, phases, cost, time), asks you before anything that changes cost, scope or brand, updates the docs and adds new phases. Finished phases are never edited.
+
+## Pro tips: better results with more than one AI agent
+
+These steps are optional, but they catch gaps before they turn into bugs. The models named here are examples; use the ones that work best for you.
+
+### Tip 1: audit the plan before you build
+
+Do this after Step 2 and before you paste Prompt 2. One agent writes the plan, a **different** agent audits it, and the first one fixes it. A second model often sees what the first one missed.
+
+| # | Do this | Agent (example) |
+|---|---|---|
+| 1 | Create the plan with Prompt 1 | Claude Code (Opus 5.5) |
+| 2 | Audit the whole plan and write a report | Antigravity (Gemini) |
+| 3 | Update the plan from the report | Claude Code (Opus 5.5) |
+| 4 | Check that every finding was fixed correctly; repeat 3 and 4 until nothing is open | Antigravity (Gemini) |
+| 5 | Optional: settle the assumptions and Owner items | Claude Code (Opus 5.5), new session |
+| 6 | Final audit | Claude Code (Opus 5.5), new session |
+
+**2. Audit** (the report stays outside `project-docs/`, so the traceability check doesn't read it):
+
+```text
+project-docs/ er sob document ar prompts/ er sob prompt poro, tarpor puro plan-er full audit koro. Gap, bug, conflict, missing requirement, security ar legal risk khujo. Kono project file change korba na. Report ta project root-e plan-audit.md file-e lekho: protita finding-er number, severity (High/Medium/Low), file, problem ar suggested fix.
+```
+
+**3. Update the plan:**
+
+```text
+website-project-skill use koro. plan-audit.md te onno ekta AI agent-er audit report ache. Protita finding age project-docs/ er sathe verify koro. Thik hole related sob document ar prompt update koro, bhul hole karon likho. Cost, scope, legal ba brand change hole age amake MCQ koro. Sheshe trace-check chalao ar plan-audit.md te protita finding-er pashe Fixed / Rejected (karon) likho.
+```
+
+**4. Check the fixes:**
+
+```text
+plan-audit.md er finding gulo onujayi project-docs/ update kora hoyeche. Protita finding abar check koro: thik vabe fix hoyeche kina, Rejected-er karon thik kina, ar update korte giye notun kono gap ba conflict hoyeche kina. Result plan-audit.md te lekho. Onno kono file change korba na.
+```
+
+**5. Settle assumptions and Owner items** (optional):
+
+```text
+website-project-skill use koro. CEO, Legal, Finance ar Marketing team-er role niye project-docs/ er sob assumption (ASM-) ar Owner-er decision-er opekkhay thaka item review koro. Jegulo source diye nishchit kora jay segulo final koro. Jegulo nishchit na ba amar decision lagbe segulo ⭐ recommendation soho MCQ kore amake jiggesh koro. Amar answer paoar por document final koro ar trace-check chalao.
+```
+
+The agent can prepare legal text, but it is not a lawyer: have the legal pages reviewed before launch.
+
+**6. Final audit:** open a new session and paste the audit prompt (2) again. When no High or Medium finding is left, delete `plan-audit.md` and start with Prompt 2.
+
+### Tip 2: use the best agent for each phase
+
+Backend and frontend have separate prompt files, and the file name tells you which is which. So you can give each phase to the agent that is best at it:
+
+| Prompt file | Type of work | Agent (example) |
+|---|---|---|
+| `P0x-backend-….md` | Backend: database, business rules, API | Claude Code (Opus 5.5) |
+| `P0x-panel-….md` | Frontend: screens and user flows | Claude Code (Sonnet 5.5) |
+| `P01-foundation.md`, `PNN-launch.md` | Both, plus setup, security and deploy | Your strongest agent |
+
+Look at **Next** in `project-docs/STATUS.md`, open a new session with the agent you want for that phase, and paste Prompt 2. Run the phases in order, one at a time: every agent reads the same `STATUS.md` and `AGENTS.md`, so the next one continues where the last one finished.
 
 ## Your part as the Owner
 
