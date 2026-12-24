@@ -62,7 +62,7 @@ for (const file of files) {
         const rowRefs = new Set(ids.filter((x) => x !== first));
         const prev = defs.get(first);
         if (prev) dupes.push(`${first} defined at ${prev.loc} and ${loc}`);
-        else defs.set(first, { loc, file: rel, refs: rowRefs, dropped: /Status:\s*Dropped\b/i.test(line) });
+        else defs.set(first, { loc, file: rel, refs: rowRefs, row: line, dropped: /Status:\s*Dropped\b/i.test(line) });
         rowRefs.forEach((r) => refs.has(r) ? refs.get(r).push(loc) : refs.set(r, [loc]));
         return;
       }
@@ -85,6 +85,11 @@ const rule = (name, list, msg) => list.forEach((id) => errors.push(`[${name}] ${
 
 dupes.forEach((d) => errors.push(`[DUP] ${d}`));
 errors.push(...rangeErrors);
+for (const t of Object.keys(HOME)) {
+  const nums = new Set([...defs.keys()].filter((k) => type(k) === t).map((k) => Number(k.split('-')[1])));
+  const gaps = Array.from({ length: Math.max(0, ...nums) }, (_, i) => i + 1).filter((n) => !nums.has(n));
+  if (gaps.length) errors.push(`[GAP] ${t}: number ${gaps.slice(0, 10).join(', ')}${gaps.length > 10 ? '…' : ''} is missing (IDs run from 1 without gaps; a cut item keeps its row with "Status: Dropped")`);
+}
 for (const [id, locs] of refs) if (!defs.has(id)) errors.push(`[DANGLING] ${id} referenced at ${locs.slice(0, 3).join(', ')} but never defined (a definition row sits in its home file, in a table whose first header is \`ID\`)`);
 
 rule('KPI→BR', ofType('KPI').filter((x) => !referencedBy(x, ['BR'])), 'is not linked by any BR');
@@ -123,6 +128,15 @@ if (promptText.length) {
   const all = promptText.join('\n');
   rule('PROMPT', ['FR', 'NFR', 'PNL', 'SCR', 'FLOW', 'ENT', 'API', 'TC'].flatMap(ofType).filter((x) => !new RegExp(`\\b${x}\\b`).test(all)), 'is not covered by any phase prompt');
   promptFiles.filter((f) => !/^prompts\/P\d{2}-[\w-]+\.md$/.test(f)).forEach((f) => errors.push(`[PROMPT-NAME] ${f} must be named prompts/PNN-<slug>.md`));
+  // One copy-ready box per prompt: ```text … ```, nothing after it. An inner fence would end the box early.
+  promptFiles.filter((f) => {
+    const t = readFileSync(join(dir, f), 'utf8').trimEnd();
+    const fences = t.match(/^\s*```.*$/gm) || [];
+    return fences.length !== 2 || fences[0].trim() !== '```text' || !t.endsWith('```');
+  }).forEach((f) => errors.push(`[PROMPT-BOX] ${f} must hold exactly one \`\`\`text box, with no code fence inside it and nothing after it`));
+  const phases = new Set(promptFiles.map((f) => basename(f).slice(0, 3)));
+  ofType('US').forEach((x) => (defs.get(x).row.match(/\bP\d{2}\b/g) || []).filter((p) => !phases.has(p))
+    .forEach((p) => errors.push(`[PHASE] ${x} names phase ${p}, but prompts/ has no ${p} file`)));
   promptFiles.filter((f) => /\{\{/.test(readFileSync(join(dir, f), 'utf8'))).forEach((f) => errors.push(`[PROMPT-FILL] ${f} still has {{…}} placeholders`));
 } else warns.push('No prompts/ folder found: prompt coverage not checked');
 if (statusText !== null) {

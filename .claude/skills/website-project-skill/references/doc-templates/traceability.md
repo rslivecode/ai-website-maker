@@ -40,6 +40,9 @@
 - Every `SCR` appears in `07-content-seo.md` (its copy).
 - Every `FR`, `NFR`, `PNL`, `SCR`, `FLOW`, `ENT`, `API` and `TC` appears in at least one `prompts/P*.md`.
 - Every prompt file listed in `STATUS.md` exists, and every prompt file is listed there.
+- IDs of each type run from 1 without a gap (a dropped ID keeps its row).
+- Every phase in a `US` row (`P02`) has a prompt file.
+- Every prompt file has exactly one box: it opens with ` ```text `, closes once, and nothing follows it.
 - No duplicate definitions and no dangling references.
 - The folder holds docs 01–05, otherwise the checker stops with exit 2 (wrong folder).
 

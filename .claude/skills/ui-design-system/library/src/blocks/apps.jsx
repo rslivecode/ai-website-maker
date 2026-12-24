@@ -44,8 +44,8 @@ export function POSScreen() {
         </div>
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
           {list.map((p) => (
-            <li key={p.id}><button type="button" onClick={() => add(p.id)} aria-label={`Add ${p.name}, ${moneyFixed(p.price)}`} className="flex h-full w-full flex-col overflow-hidden rounded-xl border border-slate-200 bg-white text-left transition hover:border-brand-600 hover:shadow-md">
-              <Placeholder i={posItems.indexOf(p)} className="h-20 shrink-0" text={p.name[0]} /><div className="flex w-full flex-1 flex-col justify-between gap-1 p-2.5"><p className="text-sm font-medium leading-snug">{p.name}</p><p className="text-sm font-semibold text-brand-700">{moneyFixed(p.price)}</p></div></button></li>
+            <li key={p.id}><button type="button" onClick={() => add(p.id)} className="flex h-full w-full flex-col overflow-hidden rounded-xl border border-slate-200 bg-white text-left transition hover:border-brand-600 hover:shadow-md">
+              <span aria-hidden="true" className="block h-20 shrink-0"><Placeholder i={posItems.indexOf(p)} className="h-full" text={p.name[0]} /></span><span className="sr-only">Add </span><div className="flex w-full flex-1 flex-col justify-between gap-1 p-2.5"><p className="text-sm font-medium leading-snug">{p.name}</p><p className="text-sm font-semibold text-brand-700">{moneyFixed(p.price)}</p></div></button></li>
           ))}
           {!list.length && <li className="col-span-full py-10 text-center text-sm text-slate-500">No items match.</li>}
         </ul>

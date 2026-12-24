@@ -35,8 +35,8 @@ Adapt the steps to the stack (D- decision), and keep the script names the same:
 | Stack | Change |
 |---|---|
 | Laravel API (TECH-01 = B) | `api` steps become `cd api && php vendor/bin/pint --test` (call PHP tools through `php`: `vendor/bin/…` alone fails in the Windows shell), `php artisan test --parallel` (Laravel creates one database per process, `app_test_test_1`, `app_test_test_2`…, so the test DB user needs CREATE DATABASE permission), `composer audit`; with the coverage gate the API test step is `cd api && php artisan test --parallel --coverage --min=80` (see "Coverage gate"). E2E reset: `php artisan migrate:fresh --seed --force`; run `php artisan schema:dump` once the migrations settle, so the reset stays fast. The API config reads `DB_URL` (and `SANCTUM_STATEFUL_DOMAINS` / CORS for `127.0.0.1:4173` when `APP_ENV=e2e`). |
-| Supabase (TECH-01 = C) | no `api/`: `supabase/` holds migrations, RLS policies and edge functions; run `supabase start` locally, `supabase db reset` before tests and in the E2E global setup, and test RLS and RPCs with integration tests through `supabase-js`. There is one local database: drop `scripts/serve-api.mjs` and its webServer entry (the API is the running `supabase start` stack), point `TEST_DATABASE_URL` and `E2E_DATABASE_URL` at it, and run the API tests and E2E one after the other (never at the same time), since both reset it; the API test step runs without coverage (there is no service layer: the RLS and RPC tests are the check) |
-| No backend (content site) | drop every `api` step, the DB scripts, `scripts/serve-api.mjs`, the coverage gate and both database URL checks |
+| Supabase (TECH-01 = C) | no `api/`: `supabase/` holds migrations, RLS policies and edge functions; run `supabase start` locally, `supabase db reset` before tests and in the E2E global setup, and test RLS and RPCs with integration tests through `supabase-js`. There is one local database: don't create `scripts/serve-api.mjs` (the API is the running `supabase start` stack; Playwright, Lighthouse and the load test skip the file when it doesn't exist), set `API` and `HEALTH` in `e2e/support/auth.js` to the local Supabase URL and to an endpoint that answers 200 without a key (for example a small `health` edge function with `verify_jwt = false`), point `TEST_DATABASE_URL` and `E2E_DATABASE_URL` at it, and run the API tests and E2E one after the other (never at the same time), since both reset it; the API test step runs without coverage (there is no service layer: the RLS and RPC tests are the check) |
+| No backend (content site) | no `api/` and no `supabase/` folder: `ci.mjs`, `playwright.config.js`, `global-setup.js` and `lighthouserc.cjs` see that and skip the API steps, the database reset, the API server and the load test. Don't create `scripts/serve-api.mjs`, `e2e/load.mjs`, `docker-compose.yml`, the `db:*` scripts or the database variables. `dev` starts only the web app, `ROLES` stays empty, `APP` in `lighthouserc.cjs` is `[]`, and the smoke test and the uptime check use only the page |
 
 ## Three databases, never shared
 | Database | Used by | Reset |
@@ -89,7 +89,8 @@ if (verify) {
   if (live) { console.error('The site is live: run "npm run ci:launch" before this push.'); process.exit(1); }
 }
 
-for (const v of ['TEST_DATABASE_URL', 'E2E_DATABASE_URL']) {
+const hasApi = existsSync('api'), hasDb = hasApi || existsSync('supabase');   // a content site has neither
+for (const v of hasDb ? ['TEST_DATABASE_URL', 'E2E_DATABASE_URL'] : []) {
   if (!process.env[v]) { console.error(`${v} is missing in .env. Tests never use the dev or production database.`); process.exit(1); }
 }
 const tree = treeHash();   // the code this run tests
@@ -121,17 +122,17 @@ const services = existsSync('api/artisan') ? 'api/app/Services' : 'api/src/servi
 const hasServices = existsSync(services) && readdirSync(services, { recursive: true }).some((f) => /\.(php|[jt]s)$/.test(f));
 const apiTests = hasServices ? 'npm run coverage --prefix api' : 'npm test --prefix api';
 const steps = [
-  ['lint', 'npm run lint --prefix web && npm run lint --prefix api', test],
-  [hasServices ? 'unit + integration + coverage (api)' : 'unit + integration (api)', apiTests, test],
+  ['lint', `npm run lint --prefix web${hasApi ? ' && npm run lint --prefix api' : ''}`, test],
+  ...(hasApi ? [[hasServices ? 'unit + integration + coverage (api)' : 'unit + integration (api)', apiTests, test]] : []),
   ['unit (web)', 'npm test --prefix web', test],
   ['build (web)', 'npm run build --prefix web', build],
   ['bundle budget', 'node scripts/bundle-budget.mjs', process.env],
   ['e2e specs load (no browser)', 'npx playwright test --list', process.env],
   ...(full ? [
     ['e2e + axe (desktop + mobile)', e2eCommand(), e2e],
-    ['audit', 'npm audit --audit-level=high --prefix web && npm audit --audit-level=high --prefix api', test],
+    ['audit', ['', ' --prefix web', ...(hasApi ? [' --prefix api'] : [])].map((p) => `npm audit --audit-level=high${p}`).join(' && '), test],   // '' = the root tools
     ['lighthouse', 'npx @lhci/cli autorun', test],
-    ['load test', 'node e2e/load.mjs', test],
+    ...(hasDb ? [['load test', 'node e2e/load.mjs', test]] : []),
   ] : []),
 ];
 const results = [];
@@ -284,7 +285,8 @@ export default defineConfig({
     { name: 'mobile', testIgnore: ignore, grep: /@mobile/, dependencies: ['global'], use: devices['Pixel 7'] },
   ],
   webServer: [
-    { command: 'node scripts/serve-api.mjs', url: 'http://127.0.0.1:4100/api/v1/health', timeout: 120_000 },
+    // No serve-api.mjs: a content site, or Supabase (already running).
+    ...(existsSync('scripts/serve-api.mjs') ? [{ command: 'node scripts/serve-api.mjs', url: 'http://127.0.0.1:4100/api/v1/health', timeout: 120_000 }] : []),
     {
       command: `npm run ${preview ? 'preview' : 'dev'} --prefix web -- --host 127.0.0.1 --port 4173 --strictPort`,
       url: 'http://127.0.0.1:4173', timeout: 120_000, env: { VITE_API_URL: 'http://127.0.0.1:4100' },
@@ -311,10 +313,11 @@ const ROLES = [
 
 export default async function globalSetup() {
   const db = process.env.E2E_DATABASE_URL;
-  const laravel = existsSync('api/artisan');
-  execSync(laravel ? 'php artisan migrate:fresh --seed --force' : 'npm run db:reset', {
-    cwd: 'api', stdio: 'inherit', env: { ...process.env, APP_ENV: 'e2e', DATABASE_URL: db, DB_URL: db },
-  });
+  if (existsSync('api')) {
+    execSync(existsSync('api/artisan') ? 'php artisan migrate:fresh --seed --force' : 'npm run db:reset', {
+      cwd: 'api', stdio: 'inherit', env: { ...process.env, APP_ENV: 'e2e', DATABASE_URL: db, DB_URL: db },
+    });
+  } else if (existsSync('supabase')) execSync('npx supabase db reset', { stdio: 'inherit' });
   mkdirSync('e2e/.auth', { recursive: true });
   const browser = await chromium.launch();
   for (const { role, email, home } of ROLES) {
@@ -335,6 +338,7 @@ export default async function globalSetup() {
 import { readFileSync, existsSync } from 'node:fs';
 export const WEB = 'http://127.0.0.1:4173';
 export const API = 'http://127.0.0.1:4100';
+export const HEALTH = `${API}/api/v1/health`;
 // Auth for a request made outside the browser (api fixture, load test) on behalf of a saved session, sent the way
 // the web client sends it: bearer token (localStorage 'token'), or session cookies with the web app's Origin and
 // the X-XSRF-TOKEN header from the XSRF-TOKEN cookie (cookie/session auth such as Laravel Sanctum SPA).
@@ -424,6 +428,30 @@ export const test = base.extend({
 export { expect };
 ```
 
+- `e2e/support/responsive.js`: the check every route gets once, in its panel's `responsive-<panel>.spec.js`: no horizontal scroll at 1280, 768 and 375 px, then axe (contrast included) in light and in dark mode. It loads the page once.
+```js
+import { AxeBuilder } from '@axe-core/playwright';
+import { expect } from './test.js';
+// ready: a locator that is visible only when the screen's data has loaded, so the skeleton isn't what gets checked.
+export async function checkRoute(page, route, ready = page.getByRole('heading', { level: 1 })) {
+  await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: 'light' });   // axe misreads colours in the middle of a fade
+  await page.goto(route);
+  await expect(ready).toBeVisible();
+  for (const width of [1280, 768, 375]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
+      { message: `${route} scrolls sideways at ${width} px` }).toBeLessThanOrEqual(0);
+  }
+  for (const theme of ['light', 'dark']) {
+    await page.evaluate((dark) => document.documentElement.classList.toggle('dark', dark), theme === 'dark');
+    const { violations } = await new AxeBuilder({ page }).analyze();
+    const bad = violations.filter((v) => ['serious', 'critical'].includes(v.impact))
+      .map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(' | ')}`);
+    expect(bad, `${route} accessibility in ${theme} mode`).toEqual([]);
+  }
+}
+```
+
 ## Rules for every E2E test (fast and deterministic)
 - **Own data.** A test that writes creates its own records with `unique()` values (never a hard-coded value that another test or the seed also uses, never a "placeholder" like `ca-pub-1234…`) and registers their removal with `cleanup()`. Seed rows are read-only.
 - **Shared sessions stay valid.** A test that signs out, changes a password, role or profile, or deletes an account uses a user it created itself, never a seed user's saved session.
@@ -432,8 +460,9 @@ export { expect };
 - **Locators:** `getByRole` / `getByLabel` with `{ exact: true }`, scoped to the region (`page.getByRole('dialog')`, a table row). No CSS classes, `nth()` or text that also appears elsewhere on the page.
 - **Waiting:** only web-first assertions (`await expect(locator).toBeVisible()`, `toHaveText`, `toHaveURL`). Never `waitForTimeout`, never `if (await x.isVisible())`. After a save, wait for the response (`const saved = page.waitForResponse(...)` before the click, `await saved` after), then assert the resulting state (the row, the new value), not only the toast. For eventual results (queued email, job) use `await expect(async () => { … }).toPass({ timeout: 15_000 })`.
 - **Focus:** use `fill()` for inputs. A keyboard-only test checks `await expect(el).toBeFocused()` before it presses keys.
+- **Keyboard:** every primary FLOW has one desktop test that finishes it with `page.keyboard` only (Tab, Enter, Space, arrows, Escape; no `click()`).
 - **Clean console.** The `page` fixture fails a test on any console error or uncaught exception. Fix the cause. Only a deliberate error is allowed, with `test.use({ allowedConsoleErrors: [/message/] })` in that spec.
-- **Tags:** every FLOW happy path and each panel's `e2e/responsive-<panel>.spec.js` (every route at 375 px: no horizontal scroll, mobile navigation opens, axe) get `{ tag: '@mobile' }` and run on the phone viewport only. Everything else (validation, permission, CRUD) runs on desktop only. No test runs in both.
+- **Tags:** every FLOW happy path and each panel's `e2e/responsive-<panel>.spec.js` (one test per route that calls `checkRoute()`, plus one test that opens the mobile navigation) get `{ tag: '@mobile' }` and run on the phone viewport only. Everything else (validation, permission, CRUD) runs on desktop only. No test runs in both.
 - **`@smoke`:** exactly one test per panel, its main flow (a FLOW happy path: `{ tag: ['@mobile', '@smoke'] }`), gets `@smoke`. `ci:failed` runs only these when E2E had already passed and a later step (audit, Lighthouse, load test) needed a code fix. P01 tags the panel shell tests; the panel phase moves the tag to the panel's main flow.
 - **Written in the panel phase, run in the Launch phase.** The agent that builds a screen knows it best, so it writes the specs with it, but doesn't run them. That makes these rules more important, not less: a careless spec costs time in the Launch phase. When a later phase changes a screen or an API response, it also updates the specs that cover it.
 - **While a failed run is open,** don't rename or delete its failed tests: `ci:failed` finds them by their title and file.
@@ -442,7 +471,7 @@ export { expect };
 
 ## `playwright` essentials (kept from the plan)
 - Every spec file is named after its FLOW (`e2e/flow-003-book-tutor.spec.js`). Test names start with the TC ID.
-- `@axe-core/playwright` on every route a phase builds: fail on `serious` and `critical` violations.
+- `@axe-core/playwright` on every route a phase builds, through `checkRoute()`: fail on `serious` and `critical` violations.
 
 ## `lighthouserc.cjs` (created in P01; each panel phase adds its routes)
 Needs `@lhci/cli` and `puppeteer` (install with `PUPPETEER_SKIP_DOWNLOAD=1`: Lighthouse uses the Chromium Playwright already installed, so no separate Chrome is needed). It runs on the build from the CI build step and on the `app_e2e` data of the last E2E run: on its own, run `npm run ci:quick` (its build talks to the E2E API) and `npm run e2e -- <one spec>` (it resets and seeds the database) first. Runs only in `npm run ci:launch`; to re-check one page after a fix in the Launch phase, run `npx @lhci/cli autorun`.
@@ -452,11 +481,13 @@ Needs `@lhci/cli` and `puppeteer` (install with `PUPPETEER_SKIP_DOWNLOAD=1`: Lig
 if (require('node:fs').existsSync('.env')) process.loadEnvFile('.env');   // SEED_PASSWORD for the login script when run on its own
 const PUBLIC = ['http://127.0.0.1:4173/', 'http://127.0.0.1:4173/login'];
 const APP = ['http://127.0.0.1:4173/app'];
+const WEB = 'npm run preview --prefix web -- --host 127.0.0.1 --port 4173 --strictPort';
+const ownApi = require('node:fs').existsSync('scripts/serve-api.mjs');   // no: a content site, or Supabase (already running)
 module.exports = {
   ci: {
     collect: {
-      startServerCommand: 'npx concurrently -k -n api,web "node scripts/serve-api.mjs" "npm run preview --prefix web -- --host 127.0.0.1 --port 4173 --strictPort"',
-      startServerReadyPattern: 'API ready',   // printed by serve-api.mjs; vite preview is up long before it
+      startServerCommand: ownApi ? `npx concurrently -k -n api,web "node scripts/serve-api.mjs" "${WEB}"` : WEB,
+      startServerReadyPattern: ownApi ? 'API ready' : 'Local',   // printed by serve-api.mjs (vite preview is up long before it), or by vite preview
       url: [...PUBLIC, ...APP],
       puppeteerScript: './e2e/lighthouse-login.cjs',
       settings: { disableStorageReset: true },   // keep the session the login script created (a token in localStorage, or cookies)
@@ -499,19 +530,20 @@ Starts the E2E API itself (no Playwright server runs at this point), waits for `
 import { spawn, execSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import autocannon from 'autocannon';
-import { authFor, API } from './support/auth.js';
+import { authFor, API, HEALTH } from './support/auth.js';
 if (existsSync('.env')) process.loadEnvFile('.env');
 // Concurrent connections without think time, from TECH-08: A (< 1k users) 10 · B (1k–10k) 25 · C (10k+) 50.
 const CONNECTIONS = 10, DURATION = 20;
 
-const server = spawn('node', ['scripts/serve-api.mjs'], { stdio: 'inherit' });
+const server = existsSync('scripts/serve-api.mjs') ? spawn('node', ['scripts/serve-api.mjs'], { stdio: 'inherit' }) : null;   // Supabase is already running
 const stop = () => {
+  if (!server) return;
   if (process.platform === 'win32') { try { execSync(`taskkill /pid ${server.pid} /T /F`, { stdio: 'ignore' }); } catch {} }
   else server.kill('SIGTERM');
 };
 async function waitForHealth(ms = 60_000) {
   for (const end = Date.now() + ms; Date.now() < end; await new Promise((r) => setTimeout(r, 500))) {
-    try { if ((await fetch(`${API}/api/v1/health`)).ok) return; } catch {}
+    try { if ((await fetch(HEALTH)).ok) return; } catch {}
   }
   throw new Error('API did not become healthy');
 }

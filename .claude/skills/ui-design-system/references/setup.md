@@ -63,33 +63,36 @@ Open `http://localhost:5173/#/design-system`, `/#/components`, `/#/forms`, `/#/n
 2. Add a demo: in `src/preview/pages/*.jsx` export `sections = [{ id, title, description, keywords, render }]` (use `Stage`, `Row`, `Grid`, `BlockFrame`, `StateTabs` from `preview/kit.jsx`).
 3. Register it in `src/preview/registry.js` (category array) — it then appears in sidebar, search and command palette.
 4. Run `npm run docs` in `library/`: it regenerates `references/catalog.md` and the signatures in `references/components-api.md` (never edit those lists by hand).
-5. Run `npm run lint` in `library/`: it must pass with no warnings, so the files a project copies never fail that project's lint (no unused imports or variables).
+5. If the file's imports changed, update its row in section E (`npm run lint` fails when a row misses one).
+6. Run `npm run lint` in `library/`: it must pass with no warnings, so the files a project copies never fail that project's lint (no unused imports or variables).
 
 ## E. Dependency map (what needs what)
 Every file uses `react`, `lucide-react` and `lib/cn.js`, and `ui/base.jsx` uses framer-motion, so those are always installed. Copy a file together with every library file in its row, and those files' own rows in turn.
 
 | File | Also imports |
 |---|---|
+| `ui/base.jsx` | `lib/hooks`, framer-motion |
 | `ui/forms.jsx` | `base`, `lib/hooks`, `lib/date`, `lib/format`, react-dom |
 | `ui/overlays.jsx` | `base`, `lib/hooks` (`useOutside`, `useEscape`, `useAutoPlace`), react-dom |
 | `ui/nav.jsx` | `base`, `overlays`, `lib/hooks`, react-dom |
 | `ui/data.jsx` | `base`, `forms`, `nav`, `lib/hooks` |
-| `ui/charts.jsx` | `base`, `forms`, `lib/format` (colors, compact numbers), recharts |
-| `ui/datetime.jsx` | `base`, `lib/date`, `lib/hooks` |
+| `ui/charts.jsx` | `base`, `forms`, `lib/format` (colors, compact numbers), `lib/hooks`, recharts |
+| `ui/datetime.jsx` | `base`, `forms`, `lib/date`, `lib/hooks` |
 | `ui/calendar.jsx` | `base`, `forms`, `datetime`, `overlays`, `lib/date`, `lib/format`, `lib/hooks` |
-| `ui/dnd.jsx`, `ui/editor.jsx`, `ui/tree.jsx` | `base` |
+| `ui/dnd.jsx`, `ui/editor.jsx` | `base`, `forms` |
+| `ui/tree.jsx` | `base` |
 | `ui/flow.jsx` | `lib/hooks` |
 | `ui/theme.jsx` | `base`, `lib/theme`, `lib/hooks` |
 | `blocks/common.jsx` | `ui/base`, `ui/nav`, `ui/overlays`, `lib/format` |
 | `blocks/auth.jsx`, `blocks/global.jsx` | `common`, `ui/base`, `ui/forms`, `ui/nav` (global also `ui/overlays`) |
-| `blocks/marketing.jsx` | `common`, `ui/base`, `ui/forms`, `ui/nav`, `ui/overlays`, `data/sample.js` (products) |
+| `blocks/marketing.jsx` | `common`, `ui/base`, `ui/flow`, `ui/forms`, `ui/nav`, `ui/overlays`, `data/sample.js` (products) |
 | `blocks/misc.jsx` | `marketing` (posts, plans, faqs), `common`, `ui/base`, `ui/data`, `ui/forms`, `ui/nav`, `ui/overlays` |
-| `blocks/store.jsx` | `marketing` (`CustomerReviews`), `common`, `ui/base`, `ui/forms`, `ui/nav`, `ui/overlays`, `lib/format`, `data/sample.js` |
+| `blocks/store.jsx` | `marketing` (`CustomerReviews`), `common`, `ui/base`, `ui/flow`, `ui/forms`, `ui/nav`, `ui/overlays`, `lib/format`, `data/sample.js` |
 | `blocks/dashboard.jsx` | `common`, `ui/base`, `ui/charts`, `ui/data`, `ui/forms`, `ui/nav`, `ui/overlays`, `lib/format`, `data/sample.js` |
 | `blocks/documents.jsx` | `common`, `ui/base`, `ui/overlays`, `lib/date`, `lib/format`; `printElement` needs the print stylesheet in `index.css` |
-| `blocks/apps.jsx` | `documents`, `ui/base`, `ui/flow`, `ui/forms`, `ui/overlays`, `lib/format`, `lib/hooks` |
+| `blocks/apps.jsx` | `documents`, `ui/base`, `ui/flow`, `ui/forms`, `ui/overlays`, `lib/date`, `lib/format`, `lib/hooks` |
 | `blocks/maps.jsx` | `ui/base`, `ui/forms` |
-| `templates/*.jsx` | `templates/shared.jsx` (all four), plus the blocks each one imports; `shared.jsx` needs react-router-dom, `blocks/dashboard`, `ui/nav`, `ui/overlays`, `lib/theme` |
+| `templates/*.jsx` | `templates/shared.jsx` (all four), plus the blocks and `ui/*` files each one imports (see the top of the file); `shared.jsx` needs react-router-dom, `blocks/dashboard`, `ui/base`, `ui/nav`, `ui/overlays`, `lib/theme` |
 
 Notes:
 - `blocks/maps.jsx` → no network (illustrative SVG map). For real maps swap in Leaflet/Mapbox.

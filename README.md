@@ -28,7 +28,7 @@ This repository holds two skills that the agent loads automatically:
 |---|---|
 | An AI coding agent: [Claude Code](https://claude.com/claude-code) or Antigravity | runs the prompts |
 | [Git](https://git-scm.com) | version history, push to `main` |
-| [Node.js](https://nodejs.org) 22+ | the website, the tests, the local CI |
+| [Node.js](https://nodejs.org) 22.13 or newer (24 LTS works too) | the website, the tests, the local CI |
 | [Docker Desktop](https://www.docker.com/products/docker-desktop/) | the local database |
 | Laravel backend only: PHP 8.3+, Composer, the PCOV extension | the API and its coverage check (the agent tells you if one is missing) |
 

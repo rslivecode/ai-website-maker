@@ -31,10 +31,12 @@ This is the default monorepo. Adapt the `api/` internals to the chosen backend (
 │  ├─ global-setup.js            # reset app_e2e + one saved session per seed role (e2e/.auth/, git-ignored)
 │  ├─ support/auth.js            # auth headers for a saved session (token or cookie + XSRF)
 │  ├─ support/test.js            # test fixtures: unique(), cleanup(), api, page (fails on console errors)
+│  ├─ support/ci-reporter.js     # saves the failed tests for npm run ci:failed
+│  ├─ support/responsive.js      # checkRoute(): 3 widths, axe in light and dark mode
 │  ├─ lighthouse-login.cjs       # signs in before Lighthouse opens a logged-in route
 │  ├─ load.mjs                   # load test (Launch phase)
 │  ├─ global-settings.spec.js    # the only spec that changes site-wide settings (runs first, serial)
-│  └─ responsive-<panel>.spec.js # every route of a panel at 375 px (@mobile)
+│  └─ responsive-<panel>.spec.js # every route of a panel through checkRoute() (@mobile)
 ├─ scripts/                      # ci.mjs (local CI), serve-api.mjs (E2E API), bundle-budget.mjs, smoke.mjs, deploy.mjs (only for a host without auto-deploy)
 ├─ .githooks/pre-push           # ci.mjs --verify: CI must have passed on the pushed code
 ├─ .gitattributes               # * text=auto eol=lf (keeps the hook and scripts LF on Windows)

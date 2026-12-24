@@ -57,7 +57,7 @@ function SwitchToggleDemo() {
     <Grid cols="md:grid-cols-2">
       <Stage label="Switch"><div className="max-w-sm space-y-4"><Switch label="Email notifications" description="Receive weekly digests." defaultChecked /><Switch label="Marketing emails" /><Switch label="Disabled" disabled /><Switch label="Disabled on" disabled defaultChecked /></div></Stage>
       <Stage label="Toggle & Toggle group"><div className="flex flex-col items-start gap-4">
-        <Row><Toggle icon={Bell} label="Notifications">Notify</Toggle><Toggle variant="outline" icon={Star} defaultPressed>Starred</Toggle><Toggle disabled>Disabled</Toggle></Row>
+        <Row><Toggle icon={Bell}>Notify</Toggle><Toggle variant="outline" icon={Star} defaultPressed>Starred</Toggle><Toggle disabled>Disabled</Toggle></Row>
         <ToggleGroup label="Text style" type="multiple" value={bold} onChange={setBold} items={[{ value: 'bold', icon: Bold, label: 'Bold' }, { value: 'italic', icon: Italic, label: 'Italic' }, { value: 'underline', icon: Underline, label: 'Underline' }]} />
         <ToggleGroup label="Alignment" defaultValue="left" items={[{ value: 'left', icon: AlignLeft, label: 'Align left' }, { value: 'center', icon: AlignCenter, label: 'Align center' }, { value: 'right', icon: AlignRight, label: 'Align right' }]} />
         <ToggleGroup label="Billing" defaultValue="m" items={[{ value: 'm', text: 'Monthly', label: 'Monthly' }, { value: 'y', text: 'Yearly', label: 'Yearly' }]} />

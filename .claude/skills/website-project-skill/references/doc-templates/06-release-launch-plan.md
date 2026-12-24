@@ -37,7 +37,7 @@ Lead: DevOps & Security · With: QA · Uses: `product/local-ci.md`, `product/qua
 | 3 | DB backup automated + one restore tested | DevOps | ☐ |
 | 4 | Rollback rehearsed | DevOps | ☐ |
 | 5 | Free uptime check on `/` and `/api/v1/health` (e.g. UptimeRobot) | DevOps | ☐ |
-| 6 | Free-tier error tracking on web + API (e.g. Sentry) | DevOps | ☐ |
+| 6 | Free-tier error tracking on web + API (e.g. Sentry): code in before the launch CI, key set in the host's settings | DevOps | ☐ |
 | 7 | Privacy Policy + Terms live (doc 07 §7, reviewed by the Owner) | Business Ops | ☐ |
 | 8 | Analytics events firing (PRD §9) | Product Lead | ☐ |
 | 9 | Support channel live, FAQ published (doc 07 §6) | Business Ops | ☐ |
