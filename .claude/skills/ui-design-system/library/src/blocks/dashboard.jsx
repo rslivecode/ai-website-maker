@@ -15,12 +15,13 @@ import { statusBadge } from './common.jsx'
 /* ───────── Dashboard header ───────── */
 const defaultAccountMenu = [{ label: 'Profile', icon: User }, { label: 'Settings', icon: Settings }, { label: 'Help', icon: HelpCircle }, { separator: true }, { label: 'Sign out', destructive: true }]
 
+/** title={null} shows only the breadcrumb: the page then starts with its own h1. */
 export function DashboardHeader({ title = 'Dashboard', crumbs, actions, onMenu, user = { name: 'Amelia Hart' }, menuItems = defaultAccountMenu }) {
   const [unread, setUnread] = useState(3)
   return (
     <header className="flex min-h-16 flex-wrap items-center gap-3 border-b border-slate-200 bg-white px-4 py-2 sm:px-6">
       {onMenu && <Button variant="ghost" size="icon" className="lg:hidden" aria-label="Open navigation" onClick={onMenu}><Menu size={20} aria-hidden /></Button>}
-      <div className="min-w-0 flex-1">{crumbs?.length > 1 && <Breadcrumb items={crumbs} />}<h1 className="truncate text-lg font-semibold">{title}</h1></div>
+      <div className="min-w-0 flex-1">{crumbs?.length > 1 && <Breadcrumb items={crumbs} separator={title ? 'chevron' : 'slash'} />}{title && <h1 className="truncate text-lg font-semibold">{title}</h1>}</div>
       <SearchInput className="hidden w-64 md:flex" placeholder="Search…" />
       {actions}
       <Popover align="end" label="Notifications" trigger={<Button variant="ghost" size="icon" aria-label={`Notifications, ${unread} unread`} className="relative"><Bell size={18} />{unread > 0 && <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-danger-600 ring-2 ring-white" />}</Button>} className="w-80 p-0">

@@ -11,6 +11,7 @@ import { MenuItems } from './overlays.jsx'
 export const A = ({ children, className, onClick, ...p }) => <a href="#!" onClick={(e) => { e.preventDefault(); onClick?.(e) }} className={className} {...p}>{children}</a>
 
 /* ───────── Breadcrumb ───────── */
+/** items: [{ label, icon, plain }], last one is the current page; plain: a group name with no page of its own, so not a link. */
 export function Breadcrumb({ items, separator = 'chevron', collapse, label = 'Breadcrumb' }) {
   const shown = collapse && items.length > 3 ? [items[0], { label: '…', collapsed: items.slice(1, -2) }, ...items.slice(-2)] : items
   return (
@@ -21,6 +22,7 @@ export function Breadcrumb({ items, separator = 'chevron', collapse, label = 'Br
             {i > 0 && (separator === 'slash' ? <span aria-hidden className="text-slate-300">/</span> : <ChevronRight size={14} className="text-slate-400" aria-hidden />)}
             {it.collapsed ? <Tooltip content={it.collapsed.map((c) => c.label).join(' / ')}><span tabIndex={0} role="img" aria-label={`Hidden items: ${it.collapsed.map((c) => c.label).join(' / ')}`} className="rounded"><MoreHorizontal size={16} aria-hidden /></span></Tooltip>
               : i === shown.length - 1 ? <span aria-current="page" className="font-medium text-slate-900">{it.icon && <it.icon size={14} className="mr-1 inline" />}{it.label}</span>
+              : it.plain ? <span>{it.label}</span>
               : <A className="inline-flex min-h-6 items-center gap-1 rounded-md hover:text-slate-900 hover:underline">{it.icon && <it.icon size={14} />}{it.label}</A>}
           </li>
         ))}

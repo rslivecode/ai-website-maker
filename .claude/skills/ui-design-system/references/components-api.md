@@ -334,5 +334,5 @@ function StoreLocator()
 ```
 const templates
 function TemplateBar({ current })
-function AdminShell({ current, brand, sections, pages, user, defaultPage })
+function AdminShell({ current, brand, sections, pages, titles = {}, user, defaultPage })
 ```

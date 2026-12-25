@@ -12,6 +12,10 @@ const sections = [
   { title: 'Platform', items: [{ label: 'Overview', icon: LayoutDashboard }, { label: 'Tenants', icon: Building2 }, { label: 'Users', icon: Users }, { label: 'Roles', icon: ShieldCheck }] },
   { title: 'Operations', items: [{ label: 'Analytics', icon: BarChart3 }, { label: 'System health', icon: Server }, { label: 'Audit log', icon: ScrollText }, { label: 'Notifications', icon: Bell, badge: 4 }, { label: 'Settings', icon: Settings }] },
 ]
+const titles = {
+  Overview: 'Platform overview', Tenants: 'Manage tenants', Users: 'Manage users', Roles: 'Set role permissions', Analytics: 'Platform analytics',
+  'System health': 'System status', 'Audit log': 'Administrative activity', Notifications: 'Your notifications', Settings: 'Platform settings',
+}
 
 const tenants = [
   { id: 1, name: 'Northwind Traders', plan: 'Enterprise', seats: 240, mrr: 4800, status: 'Active', region: 'US East' },
@@ -83,9 +87,9 @@ const Audit = () => (
 
 export default function SuperAdmin() {
   return (
-    <AdminShell current="super-admin" brand={<Logo name="Acme Core" />} user={{ name: 'Root Admin', role: 'Platform owner' }} sections={sections} pages={{
+    <AdminShell current="super-admin" brand={<Logo name="Acme Core" />} user={{ name: 'Root Admin', role: 'Platform owner' }} sections={sections} titles={titles} pages={{
       Overview: <Overview />, Tenants: <Tenants />, Users: <D.UserManagement />, Roles: <D.RolePermissions />, Analytics: <Analytics />,
-      'System health': <Health />, 'Audit log': <Audit />, Notifications: <div className="mx-auto max-w-3xl"><D.NotificationCenter /></div>, Settings: <D.SystemSettings />,
+      'System health': <Health />, 'Audit log': <Audit />, Notifications: <div className="max-w-3xl"><D.NotificationCenter /></div>, Settings: <D.SystemSettings />,
     }} />
   )
 }

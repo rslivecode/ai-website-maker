@@ -7,6 +7,10 @@ const sections = [
   { title: 'Workspace', items: [{ label: 'Dashboard', icon: LayoutDashboard }, { label: 'Orders', icon: ShoppingCart }, { label: 'Reports', icon: BarChart3 }, { label: 'Notifications', icon: Bell, badge: 3 }] },
   { title: 'Account', items: [{ label: 'Profile', icon: User }, { label: 'Billing', icon: CreditCard }, { label: 'Settings', icon: Settings }, { label: 'Help', icon: LifeBuoy }] },
 ]
+const titles = {
+  Dashboard: 'Workspace overview', Orders: 'Track orders', Reports: 'Revenue and reports', Notifications: 'Your notifications',
+  Profile: 'Your profile', Billing: 'Plan and billing', Settings: 'Account settings', Help: 'Get help',
+}
 
 const Dashboard = () => (
   <>
@@ -20,11 +24,11 @@ const Dashboard = () => (
 
 export default function UserAdmin() {
   return (
-    <AdminShell current="user-admin" brand={<Logo />} user={{ name: 'Amelia Hart', role: 'Account owner' }} sections={sections} pages={{
+    <AdminShell current="user-admin" brand={<Logo />} user={{ name: 'Amelia Hart', role: 'Account owner' }} sections={sections} titles={titles} pages={{
       Dashboard: <Dashboard />,
       Orders: <><D.FilterToolbar /><D.OrdersTable /></>,
       Reports: <D.Reports />,
-      Notifications: <div className="mx-auto max-w-3xl"><D.NotificationCenter /></div>,
+      Notifications: <div className="max-w-3xl"><D.NotificationCenter /></div>,
       Profile: <X.UserProfile />,
       Billing: <X.SubscriptionManagement />,
       Settings: <X.AccountSettings />,
