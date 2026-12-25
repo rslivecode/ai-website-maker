@@ -39,10 +39,10 @@ export function StoreHeader({ cartCount = 2, onCart, sticky, categories = ['New'
 export function StoreHero({ onShop }) {
   return (
     <section className="bg-slate-50"><div className="container-page grid gap-6 py-6 lg:grid-cols-3 lg:py-10">
-      <div className="relative min-h-[22rem] overflow-hidden rounded-2xl lg:col-span-2"><Placeholder i={5} className="absolute inset-0" />
-        <div className="absolute inset-0 bg-gradient-to-r from-black/40 to-transparent" />
+      <div className="relative min-h-[22rem] overflow-hidden rounded-2xl lg:col-span-2"><Placeholder i={2} className="absolute inset-0" />
+        <div className="absolute inset-0 bg-black/45 sm:bg-transparent sm:bg-gradient-to-r sm:from-black/50 sm:via-black/50 sm:to-black/20" />
         <div className="relative flex h-full flex-col items-start justify-center p-8 text-white sm:p-12"><Badge variant="solid" className="bg-[#ffffff] text-[#0f172a] ring-[#ffffff]">Winter sale</Badge><h1 className="mt-4 max-w-md text-4xl font-bold leading-tight sm:text-5xl">Up to 40% off seasonal essentials</h1><p className="mt-3 max-w-sm text-white/90">Premium basics, built to last. Limited time only.</p><Button size="lg" className="mt-6 bg-[#ffffff] text-[#0f172a] hover:bg-[#f1f5f9] active:bg-[#e2e8f0]" onClick={onShop}>Shop the sale</Button></div></div>
-      <div className="grid gap-6">{[['New arrivals', 'Fresh styles for the new season', 0], ['Home & living', 'Calm, considered pieces', 3]].map(([t, d, i]) => <div key={t} className="relative min-h-40 overflow-hidden rounded-2xl"><Placeholder i={i} className="absolute inset-0" /><div className="absolute inset-0 bg-black/30" /><div className="relative flex h-full flex-col justify-end p-5 text-white"><h2 className="text-xl font-semibold">{t}</h2><p className="text-sm text-white/90">{d}</p><A className="mt-2 inline-flex items-center gap-1 text-sm font-semibold underline underline-offset-2">Shop now <ChevronRight size={14} /></A></div></div>)}</div>
+      <div className="grid gap-6">{[['New arrivals', 'Fresh styles for the new season', 4], ['Home & living', 'Calm, considered pieces', 3]].map(([t, d, i]) => <div key={t} className="relative min-h-40 overflow-hidden rounded-2xl"><Placeholder i={i} className="absolute inset-0" /><div className="absolute inset-0 bg-black/45" /><div className="relative flex h-full flex-col justify-end p-5 text-white"><h2 className="text-xl font-semibold">{t}</h2><p className="text-sm text-white/90">{d}</p><A className="mt-2 inline-flex items-center gap-1 text-sm font-semibold underline underline-offset-2">Shop now <ChevronRight size={14} /></A></div></div>)}</div>
     </div></section>
   )
 }

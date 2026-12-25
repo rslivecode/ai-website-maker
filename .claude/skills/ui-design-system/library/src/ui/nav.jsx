@@ -72,7 +72,7 @@ export function Tabs({ tabs, value, defaultValue, onChange, variant = 'underline
                 variant === 'boxed' && cn('rounded-md border', on ? 'border-brand-600 bg-brand-50 text-brand-700' : 'border-slate-200 text-slate-600 hover:bg-slate-50'))}>
               {t.icon && <t.icon size={16} aria-hidden />}{t.label}
               {t.count !== undefined && <span className="rounded-full bg-slate-100 px-1.5 text-xs text-slate-600">{t.count}</span>}
-              {variant === 'underline' && on && <motion.span layoutId={`${uid}-ul`} className="absolute inset-x-0 bottom-0 h-[1.5px] bg-brand-600" />}
+              {variant === 'underline' && on && <motion.span layoutId={`${uid}-ul`} className="absolute inset-x-0 bottom-0 h-0.5 bg-brand-600" />}
             </button>
           )
         })}
