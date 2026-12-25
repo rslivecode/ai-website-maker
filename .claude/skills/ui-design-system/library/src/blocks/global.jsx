@@ -105,7 +105,7 @@ export function BackToTop({ scrollEl, force }) {
   }, [scrollEl, force])
   return (
     <AnimatePresence>
-      {show && <motion.button type="button" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 12 }} aria-label="Back to top" onClick={() => (scrollEl?.current || window).scrollTo({ top: 0, behavior: 'smooth' })} className={cn('flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-slate-900 text-white shadow-lg ring-1 ring-white/30 hover:bg-slate-700', !force && 'fixed bottom-6 left-6 z-40')}><ArrowUp size={18} /></motion.button>}
+      {show && <motion.button type="button" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 12 }} aria-label="Back to top" onClick={() => (scrollEl?.current || window).scrollTo({ top: 0, behavior: 'smooth' })} className={cn('flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-slate-900 text-white shadow-lg ring-1 ring-white/30 hover:bg-slate-700', !force && 'fixed bottom-6 right-6 z-40')}><ArrowUp size={18} /></motion.button>}
     </AnimatePresence>
   )
 }
